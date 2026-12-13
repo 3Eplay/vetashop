@@ -511,13 +511,46 @@ function fillForm() {
   }
 }
 
-function refresh() {
+function paymentMethods() { return ["Mercado Pago", "Transferencia", "Tarjeta (crédito/débito)", "USDT (Binance)", "Efectivo / acordar por WhatsApp"]; }
+function currencyLabel(c){ return ({ARS:"ARS (pesos argentinos)",PYG:"PYG (guaraníes)",USD:"USD (dólares)"})[c]||c; }
+function syncPaymentOptions() {
+  const region = currentRegion();
+  const cur = $("#order-currency");
+  const pay = $("#order-payment");
+  if (cur) {
+    const prev = cur.value;
+    const codes = ["ARS","PYG","USD"];
+    cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
+    const wanted = (region && region.currency) || prev || "ARS";
+    if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
+    cur.disabled = true;
+  }
+  if (pay) {
+    const prev = pay.value;
+    const opts = paymentMethods();
+    pay.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join("");
+    if ([...pay.options].some(o=>o.value===prev)) pay.value = prev;
+  }
+}
+function syncCountryFromRegion() {
+  const region = currentRegion();
+  const country = $("#order-country");
+  if (!country) return;
+  const map = { ar: "Argentina", py: "Paraguay", global: "Otro país" };
+  country.value = map[region.id] || region.label || "Argentina";
+}
+
+function refresh(opts = {}) {
   syncUrl();
   renderTabs();
   renderCatalog();
   fillForm();
   syncCountryFromRegion();
   syncPaymentOptions();
+  if (opts.syncVerify !== false) {
+    try { window.__applyVerifyUi && window.__applyVerifyUi(); } catch {}
+  }
+  syncFaq();
 }
 
 function syncUrl() {
@@ -585,17 +618,20 @@ function scrollToOrder() {
 
 function initPackPicks() {
   document.addEventListener("click", (event) => {
-    const card = event.target.closest(".pack[data-pick-game], .pack [data-pick-game]");
-    const btn = event.target.closest("[data-pick-game]") || (event.target.closest(".pack") && event.target.closest(".pack").querySelector("[data-pick-game]"));
     const pick = event.target.closest("[data-pick-game]");
     const pack = event.target.closest(".pack");
     const target = pick || (pack ? pack.querySelector("[data-pick-game]") : null);
     if (!target) return;
-    if (event.target.closest("a, input, select, textarea, label")) return;
+    if (event.target.closest("a, input, select, textarea, label, summary")) return;
     state.game = target.dataset.pickGame;
     state.region = target.dataset.pickRegion;
     state.pack = { gi: Number(target.dataset.pickGroup), ii: Number(target.dataset.pickItem) };
     refresh();
+    const packSel = $("#order-pack");
+    const val = `${state.pack.gi}:${state.pack.ii}`;
+    if (packSel && packSel.querySelector(`option[value="${val}"]`)) packSel.value = val;
+    syncCountryFromRegion();
+    syncPaymentOptions();
     scrollToOrder();
     showToast("Pack seleccionado. Completá tu ID y server.");
   });
@@ -626,14 +662,6 @@ function initOrderForm() {
     bloodstrike: { label: "Blood Strike", id: [5, 20], server: null, serverLabel: "Server (no aplica)", idPh: "Ej: 12345678", serverPh: "No aplica", needServer: false, hint: "ID numérico (User ID)." },
   };
 
-  const PAYMENT_METHODS = ["Mercado Pago", "Transferencia", "Tarjeta (crédito/débito)", "USDT (Binance)", "Efectivo / acordar por WhatsApp"];
-  const CURRENCY_OPTIONS = {
-    ARS: "ARS (pesos argentinos)",
-    PYG: "PYG (guaraníes)",
-    USD: "USD (dólares)",
-  };
-
-
   function verifyRule() { return VERIFY[state.game] || { id: [4, 20], server: [2, 8], serverLabel: "Server (si aplica)", idPh: "Tu ID", serverPh: "Server", needServer: false, hint: "Ingresá tu ID para verificar el formato." }; }
 
   function setVerifyStatus(kind, text) {
@@ -641,34 +669,6 @@ function initOrderForm() {
     if (!el) return;
     el.className = "verify-status " + (kind || "");
     el.textContent = text;
-  }
-
-  function syncPaymentOptions(preferRegionCurrency = true) {
-    const region = currentRegion();
-    const cur = $("#order-currency");
-    const pay = $("#order-payment");
-    if (cur) {
-      const prev = cur.value;
-      const codes = ["ARS","PYG","USD"];
-      cur.innerHTML = codes.map(c => `<option value="${c}">${CURRENCY_OPTIONS[c]}</option>`).join("");
-      const wanted = (region && region.currency) || prev || "ARS";
-      if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
-      // Moneda bloqueada al precio del pack/región para evitar cobros equivocados.
-      cur.disabled = true;
-    }
-    if (pay) {
-      const prev = pay.value;
-      pay.innerHTML = PAYMENT_METHODS.map(o => `<option value="${o}">${o}</option>`).join("");
-      if ([...pay.options].some(o=>o.value===prev)) pay.value = prev;
-    }
-  }
-
-  function syncCountryFromRegion() {
-    const region = currentRegion();
-    const country = $("#order-country");
-    if (!country) return;
-    const map = { ar: "Argentina", py: "Paraguay", global: "Otro país" };
-    country.value = map[region.id] || region.label || "Argentina";
   }
 
   function clearNick() {
@@ -697,6 +697,7 @@ function initOrderForm() {
     clearNick();
     setVerifyStatus("", r.hint);
   }
+  window.__applyVerifyUi = applyVerifyUi;
 
   function validatePlayerData(showToastOnError) {
     const r = verifyRule();
@@ -814,31 +815,20 @@ function initOrderForm() {
     const game = currentGame();
     if (!game.regions.some((r) => r.id === state.region)) state.region = game.regions[0].id;
     state.pack = null;
-    renderTabs();
-    renderCatalog();
-    fillForm();
-    syncCountryFromRegion();
-    syncPaymentOptions();
-    applyVerifyUi();
-    syncFaq();
+    refresh();
   });
 
   $("#order-region").addEventListener("change", (event) => {
     state.region = event.target.value;
     state.pack = null;
-    renderTabs();
-    renderCatalog();
-    fillForm();
-    syncCountryFromRegion();
-    syncPaymentOptions(true);
-    clearNick();
-    setVerifyStatus("", verifyRule().hint);
-    syncFaq();
+    refresh();
   });
 
   $("#order-pack").addEventListener("change", (event) => {
     const [gi, ii] = event.target.value.split(":").map(Number);
     state.pack = { gi, ii };
+    syncCountryFromRegion();
+    syncPaymentOptions();
   });
 
   const PROFILE_KEY = "vetashop_profile_v1";
@@ -874,6 +864,8 @@ function initOrderForm() {
     if ($("#order-id") && d.id) $("#order-id").value = d.id;
     if ($("#order-server") && d.server) $("#order-server").value = d.server;
     if ($("#order-payment") && d.payment && [...$("#order-payment").options].some(o => o.value === d.payment)) $("#order-payment").value = d.payment;
+    syncCountryFromRegion();
+    syncPaymentOptions();
     applyVerifyUi();
   }
 
