@@ -1017,7 +1017,7 @@ function initOrderForm() {
     }
     if (checkoutUrl) {
       lines.push(`Pago: ${checkoutUrl}`);
-      window.location.href = checkoutUrl;
+      window.location.assign(checkoutUrl);
       return;
     }
     const manual = /transfer|usdt|efectivo|acordar|whats/i.test(String(payment||''));
@@ -1071,8 +1071,25 @@ function initFromUrl() {
   state.region = region ? region.id : game.regions[0].id;
 }
 
+function handlePaymentReturn() {
+  const p = new URLSearchParams(location.search);
+  const pago = p.get("pago");
+  const orden = p.get("orden");
+  if (!pago) return;
+  const msg = pago === "ok"
+    ? `Pago recibido${orden ? ` (orden ${orden})` : ""}. Te confirmamos por mail.`
+    : pago === "pending"
+      ? `Pago pendiente${orden ? ` (orden ${orden})` : ""}. Cuando se acredite lo confirmamos.`
+      : `El pago no se completó${orden ? ` (orden ${orden})` : ""}. Podés intentar de nuevo.`;
+  showToast(msg);
+  p.delete("pago"); p.delete("orden");
+  const qs = p.toString();
+  history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   initFromUrl();
+  handlePaymentReturn();
   await loadConfig();
   renderTabs();
   renderCatalog();
