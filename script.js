@@ -695,7 +695,7 @@ function initOrderForm() {
     server.value = r.server === null ? "" : server.value;
     serverWrap.style.opacity = r.server === null ? "0.55" : "";
     clearNick();
-    setVerifyStatus("", r.hint);
+    setVerifyStatus("", "Obligatorio: verificá la cuenta. " + r.hint);
   }
   window.__applyVerifyUi = applyVerifyUi;
 
@@ -708,8 +708,8 @@ function initOrderForm() {
     const serverMissing = r.needServer && !server;
 
     if (!id) {
-      setVerifyStatus("warn", "Ingresá tu ID de jugador.");
-      if (showToastOnError) { showToast("Ingresá tu ID de jugador."); $("#order-id").focus(); }
+      setVerifyStatus("warn", "Obligatorio: ingresá tu ID y tocá “Verificar cuenta”.");
+      if (showToastOnError) { showToast("Ingresá tu ID y tocá “Verificar cuenta”."); $("#order-id").focus(); }
       return { ok: false, reason: "id-missing" };
     }
     if (!idOk) {
@@ -908,7 +908,7 @@ function initOrderForm() {
     const v = nickInput.dataset.verified;
     if (CONFIG.verifyEndpoint && v !== "1" && v !== "unverified") {
       const ok = await lookupNick();
-      if (!ok) { showToast('Verificá la cuenta o tocá "Continuar igual" antes de seguir.'); return; }
+      if (!ok) { showToast('Antes de pagar tenés que verificar la cuenta (o tocar “Continuar igual” si aparece).'); $("#verify-btn")?.focus(); return; }
     }
     const id = $("#order-id").value.trim();
 
@@ -955,7 +955,7 @@ function initOrderForm() {
     if (creatorCode) lines.push(`Código creador/caster: ${creatorCode}`);
     saveProfile();
 
-    track("submit_order", { game: game.id, region: region.id, price: item.price, currency: region.currency });
+    try { window.track && window.track("submit_order", { game: game.id, region: region.id, price: item.price, currency: region.currency }); } catch {}
     const btn = $("#order-form button[type=submit]");
     const oldBtn = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Generando pedido...'; }
