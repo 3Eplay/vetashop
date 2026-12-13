@@ -523,7 +523,7 @@ function syncPaymentOptions() {
     cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
     const wanted = (region && region.currency) || prev || "ARS";
     if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
-    cur.disabled = true;
+    cur.disabled = false;
   }
   if (pay) {
     const prev = pay.value;
@@ -831,6 +831,20 @@ function initOrderForm() {
     syncPaymentOptions();
   });
 
+  $("#order-currency").addEventListener("change", (event) => {
+    const wanted = event.target.value;
+    const game = currentGame();
+    const match = game.regions.find(r => r.currency === wanted);
+    if (match) {
+      state.region = match.id;
+      refresh();
+      const cur = $("#order-currency"); if (cur) cur.value = wanted;
+    } else {
+      syncPaymentOptions();
+      showToast(`No hay precios en ${wanted} para este juego. Elegí otra moneda.`);
+    }
+  });
+
   const PROFILE_KEY = "vetashop_profile_v1";
   function loadProfile() {
     try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}") || {}; } catch { return {}; }
@@ -932,6 +946,10 @@ function initOrderForm() {
     const country = $("#order-country").value.trim();
     const payment = $("#order-payment").value;
     const currency = $("#order-currency")?.value || region.currency;
+    if (currency !== region.currency) {
+      showToast(`El cobro se hace en ${region.currency} para esta región/pack.`);
+      $("#order-currency").value = region.currency;
+    }
     const fullName = $("#profile-name")?.value.trim();
     const dni = $("#profile-dni")?.value.trim();
     const email = $("#profile-email")?.value.trim();
