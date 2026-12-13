@@ -470,6 +470,9 @@ function updateAuthUI() {
     const pe = document.getElementById('profile-email');
     if (pe && !pe.value && currentUser.email) pe.value = currentUser.email;
   }
+  if (document.getElementById('packs-grid') && document.getElementById('order-pack')) {
+    try { renderCatalog(); fillForm(); } catch {}
+  }
 }
 async function initAuth() {
   document.body.classList.remove('needs-auth');
