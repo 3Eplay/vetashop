@@ -960,6 +960,7 @@ function initOrderForm() {
     if (btn) { btn.disabled = true; btn.textContent = 'Generando pedido...'; }
     let orderId = '';
     let checkoutUrl = '';
+    let orderErr = '';
     try {
       const endpoint = (CONFIG.createOrderEndpoint || '/api/create-order');
       const res = await fetch(endpoint, {
@@ -978,13 +979,18 @@ function initOrderForm() {
         checkoutUrl = data.checkoutUrl || '';
       } else {
         console.warn('create-order failed', res.status, data);
-        if (data && data.error === 'captcha_failed') showToast('Verificación anti-bot falló. Recargá e intentá de nuevo.');
+        orderErr = (data && data.error) || 'create_order_failed';
+        if (orderErr === 'captcha_failed') showToast('Falló la verificación anti-bot. Recargá e intentá de nuevo.');
+        else if (orderErr === 'rate_limited') showToast('Demasiados intentos. Esperá un momento y probá de nuevo.');
+        else showToast('No se pudo generar la orden automática. Probá de nuevo o escribinos por WhatsApp.');
       }
       if (window.turnstile && turnstileWidgetId !== null) { try { window.turnstile.reset(turnstileWidgetId); } catch {} turnstileToken=''; }
     } catch (err) {
       console.warn('create-order error', err);
+      orderErr = 'network_error';
+      showToast('No se pudo conectar para generar la orden. Probá de nuevo.');
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = oldBtn || 'Pedir por WhatsApp'; }
+      if (btn) { btn.disabled = false; btn.textContent = oldBtn || 'Continuar al pago'; }
     }
     if (orderId) {
       lines.unshift(`Orden: ${orderId}`);
@@ -992,12 +998,24 @@ function initOrderForm() {
     }
     if (checkoutUrl) {
       lines.push(`Pago: ${checkoutUrl}`);
-      window.open(checkoutUrl, "_blank", "noopener");
-      showToast(orderId ? `Orden ${orderId} creada. Te abrí el pago.` : 'Te abrí el pago.');
-    } else {
-      showToast(orderId ? `Orden ${orderId} creada. Te abro WhatsApp.` : 'Abriendo WhatsApp con tu pedido…');
+      window.location.href = checkoutUrl;
+      return;
     }
-    window.open(waLink(lines.join("\n")), "_blank", "noopener");
+    const manual = /transfer|usdt|efectivo|acordar|whats/i.test(String(payment||''));
+    if (orderId && manual) {
+      showToast(`Orden ${orderId} creada. Te abro WhatsApp para coordinar el pago.`);
+      window.open(waLink(lines.join("\n")), "_blank", "noopener");
+      return;
+    }
+    if (!orderId && manual) {
+      showToast('No se pudo crear la orden automática. Te abro WhatsApp para no perder el pedido.');
+      window.open(waLink(lines.join("\n")), "_blank", "noopener");
+      return;
+    }
+    // MP seleccionado pero sin checkout: no abrir WhatsApp silenciosamente.
+    if (orderId && !checkoutUrl) {
+      showToast(`Orden ${orderId} creada, pero el link de pago no está disponible. Escribinos por WhatsApp.`);
+    }
   });
 
 }
