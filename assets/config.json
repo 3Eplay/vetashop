@@ -1,5 +1,6 @@
 {
   "verifyEndpoint": "/api/validate",
   "notifyEndpoint": "/api/order-notify",
-  "createOrderEndpoint": "/api/create-order"
+  "createOrderEndpoint": "/api/create-order",
+  "turnstileSiteKey": ""
 }

@@ -352,12 +352,37 @@ async function loadPromos() {
     if (j && j.games) window.__VETA_PROMOS = j.games;
   } catch (e) { /* fallback banners locales */ }
 }
+let turnstileWidgetId = null;
+let turnstileToken = '';
+function ensureTurnstile() {
+  const key = String(CONFIG.turnstileSiteKey || '').trim();
+  if (!key) return;
+  if (document.querySelector('script[data-turnstile]')) return;
+  window.__vetashopTurnstileCb = function () {
+    const box = document.getElementById('turnstile-box');
+    if (!box || !window.turnstile) return;
+    box.style.display = 'block';
+    turnstileWidgetId = window.turnstile.render(box, {
+      sitekey: key,
+      theme: 'dark',
+      callback: (t) => { turnstileToken = t || ''; },
+      'expired-callback': () => { turnstileToken = ''; },
+      'error-callback': () => { turnstileToken = ''; },
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__vetashopTurnstileCb&render=explicit';
+  s.async = true; s.defer = true; s.dataset.turnstile = '1';
+  document.head.appendChild(s);
+}
+
 async function loadConfig() {
   try {
     const r = await fetch("assets/config.json?ts=" + Date.now(), { cache: "no-store" });
     if (!r.ok) return;
     const j = await r.json();
     if (j && typeof j === "object") Object.assign(CONFIG, j);
+    if (CONFIG.turnstileSiteKey) ensureTurnstile();
   } catch (e) { /* same-origin /api/validate */ }
 }
 
@@ -536,6 +561,7 @@ function initNav() {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 }
+
 
 let toastTimer;
 
@@ -950,7 +976,8 @@ function initOrderForm() {
           name: fullName||'', dni:dni||'', email:email||'', phone:phone||'', country:country||'', payment:payment||'',
           gameId: game.id, regionId: region.id, groupIndex: gi, itemIndex: ii,
           id:String(id), server:String(server||''), nick:String(nick||''), creatorCode,
-          website: ($("#website")?.value || "")
+          website: ($("#website")?.value || ""),
+          turnstileToken: turnstileToken || ''
         })
       });
       const data = await res.json().catch(()=> ({}));
@@ -959,7 +986,9 @@ function initOrderForm() {
         checkoutUrl = data.checkoutUrl || '';
       } else {
         console.warn('create-order failed', res.status, data);
+        if (data && data.error === 'captcha_failed') showToast('Verificación anti-bot falló. Recargá e intentá de nuevo.');
       }
+      if (window.turnstile && turnstileWidgetId !== null) { try { window.turnstile.reset(turnstileWidgetId); } catch {} turnstileToken=''; }
     } catch (err) {
       console.warn('create-order error', err);
     } finally {
