@@ -2,5 +2,7 @@
   "verifyEndpoint": "/api/validate",
   "notifyEndpoint": "/api/order-notify",
   "createOrderEndpoint": "/api/create-order",
-  "turnstileSiteKey": ""
+  "turnstileSiteKey": "",
+  "supabaseUrl": "https://axaamkbvgjdzzyuheuwd.supabase.co",
+  "supabasePublishableKey": "sb_publishable_BptuUPuoELRklaA1SMIsiQ_NJvx76sO"
 }

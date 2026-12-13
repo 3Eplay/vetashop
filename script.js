@@ -1017,7 +1017,7 @@ function initOrderForm() {
     }
     if (checkoutUrl) {
       lines.push(`Pago: ${checkoutUrl}`);
-      window.location.assign(checkoutUrl);
+      window.location.replace(checkoutUrl);
       return;
     }
     const manual = /transfer|usdt|efectivo|acordar|whats/i.test(String(payment||''));
