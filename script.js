@@ -310,9 +310,24 @@ const PRICE_FMT = Object.fromEntries(
 );
 
 let CATALOG_DATA = null;
+let PRICING_TIERS = null;
 const state = { game: (GAMES[0]&&GAMES[0].id)||'mlbb', region: (GAMES[0]&&GAMES[0].regions[0]&&GAMES[0].regions[0].id)||'ar', pack: null };
 const $ = (sel) => document.querySelector(sel);
 
+function tierKey(item) { return item && item.qty != null ? String(item.qty) : String(item.name || ''); }
+function activeRole() { return (typeof userRole==='function' ? userRole() : 'public'); }
+function priceFor(item, gameId, regionId, role) {
+  const base = Number(item?.price || 0);
+  const r = role || activeRole();
+  try {
+    const byRole = (((PRICING_TIERS||{})[gameId]||{})[regionId]||{})[r] || (((PRICING_TIERS||{})[gameId]||{})[regionId]||{}).public;
+    const k = tierKey(item);
+    if (byRole && Object.prototype.hasOwnProperty.call(byRole, k)) {
+      const v = Number(byRole[k]); if (Number.isFinite(v) && v>0) return v;
+    }
+  } catch {}
+  return base;
+}
 function fmtPrice(value, code) {
   return CURRENCIES[code].prefix + PRICE_FMT[code].format(value) + (CURRENCIES[code].suffix || "");
 }
@@ -341,6 +356,7 @@ function packCard(item, group, game, region, gi, ii) {
   const amount = isQty
     ? `<div class="pack-amount"><span class="pack-qty">${QTY_FMT.format(item.qty)}</span><small>${group.unit}</small></div>`
     : `<div class="pack-amount pack-amount-name"><span class="pack-qty">${item.name}</span></div>`;
+  const price = priceFor(item, game.id, region.id, activeRole());
   return `<article class="pack ${item.featured ? "featured" : ""} reveal">
     ${item.featured ? '<span class="pack-badge">Más elegido</span>' : ""}
     <div class="pack-top">
@@ -348,7 +364,7 @@ function packCard(item, group, game, region, gi, ii) {
       <span class="pack-type">${group.name}</span>
     </div>
     ${amount}
-    <div class="pack-price">${fmtPrice(item.price, region.currency)}</div>
+    <div class="pack-price">${fmtPrice(price, region.currency)}</div>
     <button type="button" class="btn btn-primary pack-pick" data-pick-game="${game.id}" data-pick-region="${region.id}" data-pick-group="${gi}" data-pick-item="${ii}">Elegir</button>
   </article>`;
 }
@@ -402,6 +418,12 @@ async function loadCatalog() {
     const j = await r.json();
     if (Array.isArray(j) && j.length) CATALOG_DATA = j;
   } catch (e) { /* fallback GAMES */ }
+  try {
+    const r = await fetch("assets/pricing-tiers.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && typeof j === 'object') PRICING_TIERS = j;
+  } catch (e) { /* base catalog prices */ }
 }
 
 function setAuthMsg(text, kind) {
@@ -623,7 +645,8 @@ function fillForm() {
       group.items
         .map((item, ii) => {
           const value = `${gi}:${ii}`;
-          const label = `${group.name} · ${describeItem(item, group)} — ${fmtPrice(item.price, region.currency)}`;
+          const price = priceFor(item, game.id, region.id, activeRole());
+          const label = `${group.name} · ${describeItem(item, group)} — ${fmtPrice(price, region.currency)}`;
           return `<option value="${value}">${label}</option>`;
         })
         .join("")
@@ -1069,13 +1092,14 @@ function initOrderForm() {
     const item = region.groups[gi]?.items[ii];
     if (!item) return;
 
+    const shownPrice = priceFor(item, game.id, region.id, activeRole());
     const lines = [
       `Hola VetaShop! Quiero hacer una recarga.`,
       "",
       `Juego: ${game.name}`,
       `País/servidor: ${region.label}`,
       `Pack: ${describeItem(item, region.groups[gi])}`,
-      `Precio: ${fmtPrice(item.price, region.currency)}`,
+      `Precio: ${fmtPrice(shownPrice, region.currency)}`,
       `ID: ${id}`,
     ];
     const server = $("#order-server").value.trim();
@@ -1110,7 +1134,7 @@ function initOrderForm() {
     if (creatorCode) lines.push(`Código creador/caster: ${creatorCode}`);
     saveProfile();
 
-    try { window.track && window.track("submit_order", { game: game.id, region: region.id, price: item.price, currency: region.currency }); } catch {}
+    try { window.track && window.track("submit_order", { game: game.id, region: region.id, price: shownPrice, currency: region.currency }); } catch {}
     const btn = $("#order-form button[type=submit]");
     const oldBtn = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Generando pedido...'; }
