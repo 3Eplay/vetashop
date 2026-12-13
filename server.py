@@ -250,6 +250,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self._send_json(400, {"ok": False, "error": "invalid_server"})
         if "@" not in email or "." not in email:
             return self._send_json(400, {"ok": False, "error": "invalid_email"})
+        auth_token = str(data.get("authToken") or "").strip()
+        if not auth_token:
+            return self._send_json(401, {"ok": False, "error": "auth_required"})
 
         catalog_path = os.path.join(ROOT, "assets", "catalog.json")
         try:

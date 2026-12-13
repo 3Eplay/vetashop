@@ -4,7 +4,13 @@ const CONFIG = {
   greeting: "Hola VetaShop! Quiero hacer una recarga.",
   // Verificación real vía backend local (/api/validate -> FiruShop). No expone la API key.
   verifyEndpoint: "/api/validate",
+  supabaseUrl: "",
+  supabasePublishableKey: "",
 };
+
+let supabaseClient = null;
+let currentUser = null;
+let currentProfile = null;
 
 const CURRENCIES = {
   ARS: { prefix: "$", suffix: " ARS", locale: "es-AR", decimals: 0 },
@@ -386,6 +392,89 @@ async function loadConfig() {
   } catch (e) { /* same-origin /api/validate */ }
 }
 
+function setAuthMsg(text, kind) {
+  const el = document.getElementById('auth-msg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'form-note ' + (kind || '');
+}
+function updateAuthUI() {
+  const authed = !!currentUser;
+  document.body.classList.toggle('authed', authed);
+  document.body.classList.toggle('needs-auth', !authed);
+  const pill = document.getElementById('user-pill');
+  const out = document.getElementById('auth-logout');
+  const buy = document.getElementById('nav-buy');
+  if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? (currentUser.email || currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || 'Cuenta') : ''; }
+  if (out) out.style.display = authed ? '' : 'none';
+  if (buy) buy.textContent = authed ? 'Comprar' : 'Ingresar';
+  if (authed) {
+    const pe = document.getElementById('profile-email');
+    if (pe && !pe.value && currentUser.email) pe.value = currentUser.email;
+  }
+}
+async function initAuth() {
+  document.body.classList.add('needs-auth');
+  if (!CONFIG.supabaseUrl || !CONFIG.supabasePublishableKey || !window.supabase) {
+    setAuthMsg('Login no configurado. Avisá al administrador.', 'err');
+    updateAuthUI();
+    return;
+  }
+  supabaseClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabasePublishableKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const applySession = (session) => {
+    currentUser = session?.user || null;
+    updateAuthUI();
+  };
+
+  const { data } = await supabaseClient.auth.getSession();
+  applySession(data?.session || null);
+
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    applySession(session);
+    if (session?.user) setAuthMsg('');
+  });
+
+  document.getElementById('auth-google')?.addEventListener('click', async () => {
+    setAuthMsg('Redirigiendo a Google...');
+    const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname } });
+    if (error) setAuthMsg(error.message || 'No se pudo iniciar con Google.', 'err');
+  });
+  document.getElementById('auth-twitch')?.addEventListener('click', async () => {
+    setAuthMsg('Redirigiendo a Twitch...');
+    const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'twitch', options: { redirectTo: window.location.origin + window.location.pathname } });
+    if (error) setAuthMsg(error.message || 'No se pudo iniciar con Twitch.', 'err');
+  });
+  document.getElementById('auth-email-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('auth-email')?.value.trim();
+    const password = document.getElementById('auth-password')?.value || '';
+    if (!email || !password) { setAuthMsg('Completá email y contraseña.', 'warn'); return; }
+    setAuthMsg('Ingresando...');
+    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    if (error) setAuthMsg(error.message || 'No se pudo iniciar sesión.', 'err');
+    else setAuthMsg('');
+  });
+  document.getElementById('auth-signup')?.addEventListener('click', async () => {
+    const email = document.getElementById('auth-email')?.value.trim();
+    const password = document.getElementById('auth-password')?.value || '';
+    if (!email || !password) { setAuthMsg('Completá email y contraseña (mínimo 6 caracteres).', 'warn'); return; }
+    setAuthMsg('Creando cuenta...');
+    const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    if (error) { setAuthMsg(error.message || 'No se pudo crear la cuenta.', 'err'); return; }
+    if (data?.session) setAuthMsg('Cuenta creada.', 'ok');
+    else setAuthMsg('Cuenta creada. Revisá tu email para confirmar la cuenta.', 'ok');
+  });
+  document.getElementById('auth-logout')?.addEventListener('click', async () => {
+    await supabaseClient.auth.signOut();
+    currentUser = null;
+    updateAuthUI();
+    setAuthMsg('Sesión cerrada.');
+  });
+}
+
 function gameShortName(name) {
   return ({ "Mobile Legends": "MLBB", "Free Fire": "Free Fire", "COD Mobile": "COD", "Blood Strike": "Blood" })[name] || name;
 }
@@ -586,6 +675,16 @@ function wireLinks() {
   $("#footer-wa").href = waLink(hero);
   $("#wa-float").href = waLink(hero);
   $("#custom-wa").href = waLink(custom);
+  ["#hero-wa","#footer-wa","#wa-float","#custom-wa"].forEach(sel => {
+    const el = $(sel); if (!el) return;
+    el.addEventListener('click', (e) => {
+      if (!currentUser) { e.preventDefault(); showToast('Iniciá sesión para continuar.'); document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
+  });
+  const navBuy = document.getElementById('nav-buy');
+  navBuy?.addEventListener('click', (e) => {
+    if (!currentUser) { e.preventDefault(); showToast('Iniciá sesión para continuar.'); document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'}); }
+  });
 }
 
 function initNav() {
@@ -916,6 +1015,11 @@ function initOrderForm() {
   $("#order-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
+    if (!currentUser) {
+      showToast('Iniciá sesión para comprar.');
+      document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
     const check = validatePlayerData(true);
     if (!check.ok) return;
     const nickInput = $("#order-nick");
@@ -981,6 +1085,9 @@ function initOrderForm() {
     let checkoutUrl = '';
     let orderErr = '';
     try {
+      const session = supabaseClient ? (await supabaseClient.auth.getSession())?.data?.session : null;
+      const authToken = session?.access_token || '';
+      if (!authToken) { showToast('Tu sesión venció. Volvé a iniciar sesión.'); document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
       const endpoint = (CONFIG.createOrderEndpoint || '/api/create-order');
       const res = await fetch(endpoint, {
         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
@@ -989,7 +1096,8 @@ function initOrderForm() {
           gameId: game.id, regionId: region.id, groupIndex: gi, itemIndex: ii,
           id:String(id), server:String(server||''), nick:String(nick||''), creatorCode,
           website: ($("#website")?.value || ""),
-          turnstileToken: turnstileToken || ''
+          turnstileToken: turnstileToken || '',
+          authToken
         })
       });
       const data = await res.json().catch(()=> ({}));
@@ -1091,6 +1199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initFromUrl();
   handlePaymentReturn();
   await loadConfig();
+  await initAuth();
   renderTabs();
   renderCatalog();
   fillForm();

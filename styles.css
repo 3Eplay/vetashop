@@ -285,3 +285,25 @@ button,input,select { font:inherit; }
 
 /* turnstile */
 .turnstile-box{display:none;margin:10px 0 4px;min-height:0}
+
+
+/* auth gate */
+.nav-user{display:flex;align-items:center;gap:10px}
+.user-pill{font-size:12px;color:var(--muted);border:1px solid rgba(255,255,255,.1);padding:8px 10px;border-radius:999px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-gate{max-width:760px;margin:28px auto 10px;padding:0 20px}
+.auth-card{background:rgba(20,20,22,.72);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.auth-sub{color:var(--muted);margin:10px 0 18px}
+.auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+.auth-btn{min-width:220px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:18px 0;font-size:13px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:rgba(255,255,255,.1);flex:1}
+.auth-email-form{display:grid;gap:12px}
+.auth-actions-row .btn{min-width:140px}
+#auth-msg{min-height:20px;margin-top:8px}
+.app-locked{display:none}
+body.needs-auth .app-locked{display:none}
+body.authed .auth-gate{display:none}
+body.authed .app-locked{display:block}
+body.needs-auth .wa-float, body.needs-auth .footer, body.needs-auth .nav-links {display:none !important;}
+body.needs-auth .nav-cta#nav-buy{opacity:.9}
+@media (max-width:700px){.auth-btn{width:100%}.user-pill{max-width:120px}}

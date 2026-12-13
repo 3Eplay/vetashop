@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261213f">
+  <link rel="stylesheet" href="styles.css?v=20261213h">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -29,10 +29,41 @@
       <a href="#pedido">Armar pedido</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <a class="btn btn-ghost nav-cta" href="#pedido">Comprar</a>
+    <div class="nav-user">
+      <span id="user-pill" class="user-pill" style="display:none"></span>
+      <button type="button" class="btn btn-ghost nav-cta" id="auth-logout" style="display:none">Salir</button>
+      <a class="btn btn-ghost nav-cta" href="#pedido" id="nav-buy">Comprar</a>
+    </div>
   </header>
 
   <main>
+    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+      <div class="auth-card reveal">
+        <span class="eyebrow">Cuenta VetaShop</span>
+        <h2 id="auth-title">Iniciá sesión para continuar</h2>
+        <p class="auth-sub">Para comprar, ver precios y armar pedidos necesitás una cuenta. Público Nivel 1 por defecto.</p>
+        <div class="auth-actions">
+          <button type="button" class="btn btn-primary auth-btn" id="auth-google">Continuar con Google</button>
+          <button type="button" class="btn btn-outline auth-btn" id="auth-twitch">Continuar con Twitch</button>
+        </div>
+        <div class="auth-divider"><span>o con email</span></div>
+        <form id="auth-email-form" class="auth-email-form" novalidate>
+          <label>Email
+            <input id="auth-email" type="email" autocomplete="email" placeholder="tu@email.com" required>
+          </label>
+          <label>Contraseña
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+          </label>
+          <div class="auth-actions auth-actions-row">
+            <button type="submit" class="btn btn-primary" id="auth-login">Entrar</button>
+            <button type="button" class="btn btn-ghost" id="auth-signup">Crear cuenta</button>
+          </div>
+        </form>
+        <p class="form-note" id="auth-msg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div id="app-locked" class="app-locked">
     <section class="hero" id="inicio">
       <div class="hero-copy reveal">
         <span class="pill"><span class="pill-dot"></span> Stock disponible las 24 hs</span>
@@ -317,6 +348,7 @@
       <h2>Tu próxima recarga está a un mensaje</h2>
       <p>Escribinos y coordinamos el pack que necesitás en el momento.</p>
     </section>
+    </div>
   </main>
 
   <footer class="footer">
@@ -354,6 +386,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20261213g"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js?v=20261213h"></script>
 </body>
 </html>

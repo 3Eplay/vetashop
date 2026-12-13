@@ -45,6 +45,20 @@ function fmtPrice(price, currency) {
 }
 
 export async function onRequestOptions({ request }) { return new Response(null, { headers: corsHeaders(request) }); }
+async function verifySupabaseUser(env, token) {
+  const url = clean(env.SUPABASE_URL || env.SUPABASE_PROJECT_URL, 300).replace(/\/$/, '');
+  const key = clean(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || env.SUPABASE_SECRET_KEY, 400);
+  if (!url || !key || !token) return { ok:false, error:'auth_required' };
+  try {
+    const r = await fetch(url + '/auth/v1/user', { headers: { 'apikey': key, 'Authorization': `Bearer ${token}` } });
+    const j = await r.json().catch(()=>null);
+    if (!r.ok || !j || !j.id) return { ok:false, error:'auth_invalid' };
+    return { ok:true, user:{ id: clean(j.id, 80), email: clean(j.email, 120), role: clean((j.app_metadata&&j.app_metadata.role) || (j.user_metadata&&j.user_metadata.role) || 'public', 30) } };
+  } catch {
+    return { ok:false, error:'auth_check_failed' };
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const ch = corsHeaders(request);
   if (!originOk(request)) return json({ ok:false, error:'forbidden_origin' }, 403, ch);
@@ -56,6 +70,8 @@ export async function onRequestPost({ request, env }) {
   if (!body.ok) return json({ ok:false, error:body.error }, 400, ch);
   const data = body.data || {};
   if (clean(data.website, 50)) return json({ ok:true, ignored:true }, 200, ch);
+  const auth = await verifySupabaseUser(env, clean(data.authToken, 5000));
+  if (!auth.ok) return json({ ok:false, error: auth.error || 'auth_required' }, 401, ch);
   const turnstile = await verifyTurnstile(env, clean(data.turnstileToken, 3000), ip);
   if (!turnstile.ok) return json({ ok:false, error:'captcha_failed' }, 403, ch);
 
@@ -90,6 +106,7 @@ export async function onRequestPost({ request, env }) {
     gameId: game.id, game: game.name, regionId: region.id, region: region.label, currency: region.currency,
     pack: found.name, price: item.price, priceLabel,
     player_id, server, nick, name, dni, email, phone, country, payment, creatorCode, ip,
+    user_id: auth.user.id, user_email: auth.user.email, user_role: auth.user.role || 'public',
   };
 
   let checkoutUrl = '';
