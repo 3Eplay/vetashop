@@ -901,13 +901,14 @@ function initOrderForm() {
 
   $("#order-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    try {
     const check = validatePlayerData(true);
     if (!check.ok) return;
     const nickInput = $("#order-nick");
     const v = nickInput.dataset.verified;
     if (CONFIG.verifyEndpoint && v !== "1" && v !== "unverified") {
       const ok = await lookupNick();
-      if (!ok) return;
+      if (!ok) { showToast('Verificá la cuenta o tocá "Continuar igual" antes de seguir.'); return; }
     }
     const id = $("#order-id").value.trim();
 
@@ -1015,6 +1016,13 @@ function initOrderForm() {
     // MP seleccionado pero sin checkout: no abrir WhatsApp silenciosamente.
     if (orderId && !checkoutUrl) {
       showToast(`Orden ${orderId} creada, pero el link de pago no está disponible. Escribinos por WhatsApp.`);
+    }
+    } catch (e) {
+      console.error('order submit error', e);
+      const msg = (e && e.message) ? `Error al procesar el pedido: ${e.message}` : 'Error al procesar el pedido. Revisá los datos e intentá de nuevo.';
+      showToast(msg);
+      const btn = $("#order-form button[type=submit]");
+      if (btn) { btn.disabled = false; btn.textContent = 'Continuar al pago'; }
     }
   });
 
