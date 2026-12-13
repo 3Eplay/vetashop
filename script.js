@@ -414,27 +414,43 @@ function userRole() {
   const r = (currentUser?.app_metadata?.role || currentUser?.user_metadata?.role || 'public').toString().toLowerCase();
   return ['public','socio','creador'].includes(r) ? r : 'public';
 }
+function openAuthGate(msg) {
+  const g = document.getElementById('auth-gate');
+  if (g) g.style.display = '';
+  if (msg) setAuthMsg(msg);
+  g?.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function closeAuthGate() {
+  const g = document.getElementById('auth-gate');
+  if (g) g.style.display = 'none';
+}
+function requireAuth(msg) {
+  if (currentUser) return true;
+  showToast(msg || 'Iniciá sesión para comprar.');
+  openAuthGate(msg || 'Iniciá sesión para comprar.');
+  return false;
+}
 function updateAuthUI() {
   const authed = !!currentUser;
   document.body.classList.toggle('authed', authed);
-  document.body.classList.toggle('needs-auth', !authed);
   const pill = document.getElementById('user-pill');
   const out = document.getElementById('auth-logout');
-  const buy = document.getElementById('nav-buy');
+  const openBtn = document.getElementById('auth-open');
   const role = userRole();
   const roleLabel = role === 'socio' ? 'Socio' : role === 'creador' ? 'Creador' : 'Público';
   if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? `${(currentUser.email || currentUser.user_metadata?.full_name || 'Cuenta')} · ${roleLabel}` : ''; }
   if (out) out.style.display = authed ? '' : 'none';
-  if (buy) buy.textContent = authed ? 'Comprar' : 'Ingresar';
+  if (openBtn) { openBtn.style.display = authed ? 'none' : ''; openBtn.textContent = 'Ingresar'; }
   const note = document.getElementById('tier-note');
-  if (note) note.textContent = `Precio aplicado: ${roleLabel} (Nivel 1 por defecto).`;
+  if (note) note.textContent = authed ? `Precio aplicado: ${roleLabel} (Nivel 1 por defecto).` : 'Ingresá para comprar. Los precios públicos se muestran por defecto.';
   if (authed) {
+    closeAuthGate();
     const pe = document.getElementById('profile-email');
     if (pe && !pe.value && currentUser.email) pe.value = currentUser.email;
   }
 }
 async function initAuth() {
-  document.body.classList.add('needs-auth');
+  document.body.classList.remove('needs-auth');
   if (!CONFIG.supabaseUrl || !CONFIG.supabasePublishableKey || !window.supabase) {
     setAuthMsg('Login no configurado. Avisá al administrador.', 'err');
     updateAuthUI();
@@ -493,6 +509,8 @@ async function initAuth() {
     updateAuthUI();
     setAuthMsg('Sesión cerrada.');
   });
+  document.getElementById('auth-open')?.addEventListener('click', () => openAuthGate('Iniciá sesión para comprar.'));
+  document.getElementById('auth-close')?.addEventListener('click', () => closeAuthGate());
 }
 
 function gameShortName(name) {
@@ -701,12 +719,8 @@ function wireLinks() {
   ["#hero-wa","#footer-wa","#wa-float","#custom-wa"].forEach(sel => {
     const el = $(sel); if (!el) return;
     el.addEventListener('click', (e) => {
-      if (!currentUser) { e.preventDefault(); showToast('Iniciá sesión para continuar.'); document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'}); }
+      if (!currentUser) { e.preventDefault(); requireAuth('Iniciá sesión para comprar por WhatsApp.'); }
     });
-  });
-  const navBuy = document.getElementById('nav-buy');
-  navBuy?.addEventListener('click', (e) => {
-    if (!currentUser) { e.preventDefault(); showToast('Iniciá sesión para continuar.'); document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'}); }
   });
 }
 
@@ -1038,11 +1052,7 @@ function initOrderForm() {
   $("#order-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
-    if (!currentUser) {
-      showToast('Iniciá sesión para comprar.');
-      document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'});
-      return;
-    }
+    if (!requireAuth('Iniciá sesión para comprar.')) return;
     const check = validatePlayerData(true);
     if (!check.ok) return;
     const nickInput = $("#order-nick");
@@ -1110,7 +1120,7 @@ function initOrderForm() {
     try {
       const session = supabaseClient ? (await supabaseClient.auth.getSession())?.data?.session : null;
       const authToken = session?.access_token || '';
-      if (!authToken) { showToast('Tu sesión venció. Volvé a iniciar sesión.'); document.getElementById('auth-gate')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+      if (!authToken) { requireAuth('Tu sesión venció. Volvé a iniciar sesión.'); return; }
       const endpoint = (CONFIG.createOrderEndpoint || '/api/create-order');
       const res = await fetch(endpoint, {
         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},

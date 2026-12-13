@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261213j">
+  <link rel="stylesheet" href="styles.css?v=20261213k">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -31,14 +31,15 @@
     </nav>
     <div class="nav-user">
       <span id="user-pill" class="user-pill" style="display:none"></span>
+      <button type="button" class="btn btn-outline nav-cta" id="auth-open">Ingresar</button>
       <button type="button" class="btn btn-ghost nav-cta" id="auth-logout" style="display:none">Salir</button>
-      <a class="btn btn-ghost nav-cta" href="#pedido" id="nav-buy">Comprar</a>
     </div>
   </header>
 
   <main>
-    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title" style="display:none">
       <div class="auth-card reveal">
+        <button type="button" class="btn btn-ghost btn-sm auth-close" id="auth-close" aria-label="Cerrar">✕</button>
         <span class="eyebrow">Cuenta VetaShop</span>
         <h2 id="auth-title">Iniciá sesión para continuar</h2>
         <p class="auth-sub">Para comprar, ver precios y armar pedidos necesitás una cuenta. Público Nivel 1 por defecto.</p>
@@ -63,7 +64,6 @@
       </div>
     </section>
 
-    <div id="app-locked" class="app-locked">
     <section class="hero" id="inicio">
       <div class="hero-copy reveal">
         <span class="pill"><span class="pill-dot"></span> Stock disponible las 24 hs</span>
@@ -349,7 +349,6 @@
       <h2>Tu próxima recarga está a un mensaje</h2>
       <p>Escribinos y coordinamos el pack que necesitás en el momento.</p>
     </section>
-    </div>
   </main>
 
   <footer class="footer">
@@ -388,6 +387,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261213j"></script>
+  <script src="script.js?v=20261213k"></script>
 </body>
 </html>
