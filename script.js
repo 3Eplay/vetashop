@@ -309,7 +309,8 @@ const PRICE_FMT = Object.fromEntries(
   ])
 );
 
-const state = { game: GAMES[0].id, region: GAMES[0].regions[0].id, pack: null };
+let CATALOG_DATA = null;
+const state = { game: (GAMES[0]&&GAMES[0].id)||'mlbb', region: (GAMES[0]&&GAMES[0].regions[0]&&GAMES[0].regions[0].id)||'ar', pack: null };
 const $ = (sel) => document.querySelector(sel);
 
 function fmtPrice(value, code) {
@@ -320,8 +321,10 @@ function waLink(message) {
   return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
+function getCatalog() { return (CATALOG_DATA && CATALOG_DATA.length) ? CATALOG_DATA : GAMES; }
 function currentGame() {
-  return GAMES.find((g) => g.id === state.game) || GAMES[0];
+  const games = getCatalog();
+  return games.find((g) => g.id === state.game) || games[0];
 }
 
 function currentRegion() {
@@ -392,11 +395,24 @@ async function loadConfig() {
   } catch (e) { /* same-origin /api/validate */ }
 }
 
+async function loadCatalog() {
+  try {
+    const r = await fetch("assets/catalog.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (Array.isArray(j) && j.length) CATALOG_DATA = j;
+  } catch (e) { /* fallback GAMES */ }
+}
+
 function setAuthMsg(text, kind) {
   const el = document.getElementById('auth-msg');
   if (!el) return;
   el.textContent = text || '';
   el.className = 'form-note ' + (kind || '');
+}
+function userRole() {
+  const r = (currentUser?.app_metadata?.role || currentUser?.user_metadata?.role || 'public').toString().toLowerCase();
+  return ['public','socio','creador'].includes(r) ? r : 'public';
 }
 function updateAuthUI() {
   const authed = !!currentUser;
@@ -405,9 +421,13 @@ function updateAuthUI() {
   const pill = document.getElementById('user-pill');
   const out = document.getElementById('auth-logout');
   const buy = document.getElementById('nav-buy');
-  if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? (currentUser.email || currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || 'Cuenta') : ''; }
+  const role = userRole();
+  const roleLabel = role === 'socio' ? 'Socio' : role === 'creador' ? 'Creador' : 'Público';
+  if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? `${(currentUser.email || currentUser.user_metadata?.full_name || 'Cuenta')} · ${roleLabel}` : ''; }
   if (out) out.style.display = authed ? '' : 'none';
   if (buy) buy.textContent = authed ? 'Comprar' : 'Ingresar';
+  const note = document.getElementById('tier-note');
+  if (note) note.textContent = `Precio aplicado: ${roleLabel} (Nivel 1 por defecto).`;
   if (authed) {
     const pe = document.getElementById('profile-email');
     if (pe && !pe.value && currentUser.email) pe.value = currentUser.email;
@@ -480,10 +500,12 @@ function gameShortName(name) {
 }
 
 function renderTabs() {
+  const games = getCatalog();
+  if (!games.some((g) => g.id === state.game)) state.game = games[0].id;
   const game = currentGame();
   if (!game.regions.some((r) => r.id === state.region)) state.region = game.regions[0].id;
 
-  $("#game-tabs").innerHTML = GAMES.map(
+  $("#game-tabs").innerHTML = games.map(
     (g) => `<button type="button" class="tab ${g.id === state.game ? "active" : ""}" data-game="${g.id}" role="tab" aria-selected="${g.id === state.game}" title="${g.name}">
       <span class="game-tab-icon">${GAME_ICONS[g.id] || ICONS.diamond}</span>
       <span class="game-tab-name">${gameShortName(g.name)}</span>
@@ -565,10 +587,11 @@ function renderCatalog() {
 }
 
 function fillForm() {
+  const games = getCatalog();
   const game = currentGame();
   const region = currentRegion();
 
-  $("#order-game").innerHTML = GAMES.map(
+  $("#order-game").innerHTML = games.map(
     (g) => `<option value="${g.id}" ${g.id === state.game ? "selected" : ""}>${g.name}</option>`
   ).join("");
 
@@ -1097,7 +1120,8 @@ function initOrderForm() {
           id:String(id), server:String(server||''), nick:String(nick||''), creatorCode,
           website: ($("#website")?.value || ""),
           turnstileToken: turnstileToken || '',
-          authToken
+          authToken,
+          role: userRole()
         })
       });
       const data = await res.json().catch(()=> ({}));
@@ -1172,7 +1196,8 @@ function initTilt() {
 
 function initFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  const game = GAMES.find((g) => g.id === params.get("game"));
+  const games = getCatalog();
+  const game = games.find((g) => g.id === params.get("game"));
   if (!game) return;
   state.game = game.id;
   const region = game.regions.find((r) => r.id === params.get("region"));
@@ -1199,6 +1224,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initFromUrl();
   handlePaymentReturn();
   await loadConfig();
+  await loadCatalog();
   await initAuth();
   renderTabs();
   renderCatalog();

@@ -1,4 +1,5 @@
 import { CATALOG } from './_catalog.js';
+import { PRICING_TIERS } from './_pricing-tiers.js';
 import { corsHeaders, json, clean, isEmail, isPhone, originOk, readJson, rateLimit as rlMem } from './_lib.js';
 
 async function verifyTurnstile(env, token, ip) {
@@ -26,15 +27,43 @@ async function rateLimit(ip, env, limit = 8, windowMs = 10 * 60 * 1000) {
   return arr.length <= limit;
 }
 
-function findPack(gameId, regionId, gi, ii) {
+function tierKey(item) {
+  return item && item.qty != null ? String(item.qty) : String(item.name || '');
+}
+function resolveRole(user, requestedRole) {
+  const allowed = new Set(['public','socio','creador']);
+  const fromUser = clean((user && user.role) || '', 30).toLowerCase();
+  if (allowed.has(fromUser)) return fromUser;
+  const req = clean(requestedRole || '', 30).toLowerCase();
+  // Never trust client role unless server can verify it; default public.
+  return 'public';
+}
+function resolvePrice(gameId, regionId, item, role) {
+  const base = Number(item.price);
+  try {
+    const byGame = PRICING_TIERS[gameId] || {};
+    const byRegion = byGame[regionId] || {};
+    const byRole = byRegion[role] || byRegion.public || null;
+    const k = tierKey(item);
+    if (byRole && Object.prototype.hasOwnProperty.call(byRole, k)) {
+      const v = Number(byRole[k]);
+      if (Number.isFinite(v) && v > 0) return v;
+    }
+  } catch {}
+  return base;
+}
+
+function findPack(gameId, regionId, gi, ii, role='public') {
   const game = CATALOG.find(g => g.id === gameId);
   if (!game) return null;
   const region = game.regions.find(r => r.id === regionId) || game.regions[0];
   const group = region.groups[Number(gi)];
   const item = group && group.items[Number(ii)];
   if (!item) return null;
-  const name = item.qty != null ? `${item.qty} ${group.unit || ''}`.trim() : item.name;
-  return { game, region, group, item, name };
+  const price = resolvePrice(game.id, region.id, item, role);
+  const pricedItem = { ...item, price };
+  const name = pricedItem.qty != null ? `${pricedItem.qty} ${group.unit || ''}`.trim() : pricedItem.name;
+  return { game, region, group, item: pricedItem, name, role, basePrice: item.price };
 }
 
 function fmtPrice(price, currency) {
@@ -77,7 +106,8 @@ export async function onRequestPost({ request, env }) {
 
   const gameId = clean(data.gameId, 30).toLowerCase();
   const regionId = clean(data.regionId, 20).toLowerCase();
-  const found = findPack(gameId, regionId, data.groupIndex, data.itemIndex);
+  const role = resolveRole(auth.user, data.role);
+  const found = findPack(gameId, regionId, data.groupIndex, data.itemIndex, role);
   if (!found) return json({ ok:false, error:'invalid_pack' }, 400, ch);
 
   const player_id = clean(data.id, 20);
@@ -104,7 +134,7 @@ export async function onRequestPost({ request, env }) {
   const order = {
     orderId, status:'pending_payment', createdAt: new Date().toISOString(),
     gameId: game.id, game: game.name, regionId: region.id, region: region.label, currency: region.currency,
-    pack: found.name, price: item.price, priceLabel,
+    pack: found.name, price: item.price, priceLabel, basePrice: found.basePrice, tier: found.role,
     player_id, server, nick, name, dni, email, phone, country, payment, creatorCode, ip,
     user_id: auth.user.id, user_email: auth.user.email, user_role: auth.user.role || 'public',
   };
