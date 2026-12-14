@@ -667,7 +667,7 @@ function fillForm() {
   }
 }
 
-function paymentMethods() { return ["Mercado Pago", "Transferencia", "Tarjeta (crédito/débito)", "Binance (USDT)", "Efectivo / acordar por WhatsApp"]; }
+function paymentMethods() { return ["Mercado Pago", "Tarjeta (crédito/débito)", "Transferencia", "Binance (USDT)", "Efectivo / acordar por WhatsApp"]; }
 function currencyLabel(c){ return ({ARS:"ARS (pesos argentinos)",PYG:"PYG (guaraníes)",USD:"USD (dólares)",USDT:"USDT (cripto)"})[c]||c; }
 function syncPaymentOptions() {
   const region = currentRegion();
@@ -1217,7 +1217,7 @@ function initOrderForm() {
       else window.location.assign(checkoutUrl);
       return;
     }
-    const manual = /transfer|usdt|efectivo|acordar|whats/i.test(String(payment||''));
+    const manual = /transfer|binance|usdt|efectivo|acordar|whats|astropay/i.test(String(payment||''));
     if (orderId && manual) {
       showToast(`Orden ${orderId} creada. Te abro WhatsApp para coordinar el pago.`);
       window.open(waLink(lines.join("\n")), "_blank", "noopener");

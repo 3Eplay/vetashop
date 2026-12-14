@@ -140,8 +140,10 @@ export async function onRequestPost({ request, env }) {
   };
 
   let checkoutUrl = '';
+  const payMethod = String(payment || '').toLowerCase();
+  const wantsMP = /mercado|tarjeta|d[eé]bito|debito|cr[eé]dito|credito/.test(payMethod) || !payMethod;
   // Preferencia Mercado Pago (monto real por pack) si hay token.
-  if (env.MP_ACCESS_TOKEN) {
+  if (env.MP_ACCESS_TOKEN && wantsMP) {
     try {
       const pref = {
         external_reference: orderId,
