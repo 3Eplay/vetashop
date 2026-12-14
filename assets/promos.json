@@ -4,10 +4,10 @@
   "games": {
     "mlbb": {
       "title": "Mobile Legends",
-      "kicker": "Collab actual",
-      "sub": "Promo del momento (Avatar x MLBB / Bob Esponja). Recargás diamantes y pases por WhatsApp.",
-      "img": "assets/mlbb-collab.webp",
-      "pos": "center 28%"
+      "kicker": "Promo actual",
+      "sub": "Recargás diamantes y pases de Mobile Legends al mejor precio.",
+      "img": "assets/mlbb-promo.jpg",
+      "pos": "center 35%"
     },
     "freefire": {
       "title": "Free Fire",

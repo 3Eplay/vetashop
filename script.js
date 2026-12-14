@@ -917,7 +917,7 @@ async function initAuth() {
     const login = document.getElementById('auth-login'); if (login) login.style.display = '';
     setAuthMsg('');
   });
-  document.getElementById('auth-open')?.addEventListener('click', () => openAuthGate('Iniciá sesión para comprar.'));
+  document.getElementById('auth-open')?.addEventListener('click', () => openAuthGate('')); 
   document.getElementById('auth-close')?.addEventListener('click', () => closeAuthGate());
 }
 
@@ -927,7 +927,23 @@ function gameShortName(name) {
 
 function applyPromosToBanner() {
   const game = currentGame();
-  applyPromosToBanner();
+  const bannerTitle = document.getElementById("shop-banner-title");
+  const bannerSub = document.getElementById("shop-banner-sub");
+  const bannerImg = document.getElementById("shop-banner-img");
+  const banner = document.getElementById("shop-banner");
+  const GAME_BANNERS = {
+    mlbb: { img: "assets/mlbb-promo.jpg", pos: "center 35%", sub: "Recargás diamantes y pases de Mobile Legends al mejor precio.", kicker: "Promo actual", title:"Mobile Legends" },
+    freefire: { img: "assets/ff-banner.jpg", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
+    cod: { img: "assets/cod-banner.jpg", pos: "center 35%", sub: "Temporada actual (S11 Winter Wasteland / Fallout). Recargás CP y pases por WhatsApp.", kicker: "Temporada actual", title:"Call of Duty: Mobile" },
+    bloodstrike: { img: "assets/bloodstrike-banner.png", pos: "center 35%", sub: "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.", kicker: "Evento actual", title:"Blood Strike" },
+  };
+  const b = (window.__VETA_PROMOS && window.__VETA_PROMOS[game.id]) || GAME_BANNERS[game.id] || GAME_BANNERS.mlbb;
+  const kicker = document.querySelector("#shop-banner .eyebrow");
+  if (bannerTitle) bannerTitle.textContent = b.title || game.name;
+  if (bannerSub) bannerSub.textContent = b.sub;
+  if (kicker) kicker.textContent = b.kicker || "Catálogo";
+  if (bannerImg) { bannerImg.src = b.img; bannerImg.alt = (b.title || game.name) + " promo"; bannerImg.style.objectPosition = b.pos || "center"; }
+  if (banner) banner.dataset.game = game.id;
 }
 
 function renderTabs() {
@@ -943,23 +959,7 @@ function renderTabs() {
     </button>`
   ).join("");
 
-  const bannerTitle = document.getElementById("shop-banner-title");
-  const bannerSub = document.getElementById("shop-banner-sub");
-  const bannerImg = document.getElementById("shop-banner-img");
-  const banner = document.getElementById("shop-banner");
-  const GAME_BANNERS = {
-    mlbb: { img: "assets/mlbb-collab.webp", pos: "center 28%", sub: "Promo del momento (Avatar x MLBB / Bob Esponja). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Mobile Legends" },
-    freefire: { img: "assets/ff-banner.jpg", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
-    cod: { img: "assets/cod-banner.jpg", pos: "center 35%", sub: "Temporada actual (S11 Winter Wasteland / Fallout). Recargás CP y pases por WhatsApp.", kicker: "Temporada actual", title:"Call of Duty: Mobile" },
-    bloodstrike: { img: "assets/bloodstrike-banner.png", pos: "center 35%", sub: "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.", kicker: "Evento actual", title:"Blood Strike" },
-  };
-  const b = (window.__VETA_PROMOS && window.__VETA_PROMOS[game.id]) || GAME_BANNERS[game.id] || GAME_BANNERS.mlbb;
-  const kicker = document.querySelector("#shop-banner .eyebrow");
-  if (bannerTitle) bannerTitle.textContent = b.title || game.name;
-  if (bannerSub) bannerSub.textContent = b.sub;
-  if (kicker) kicker.textContent = b.kicker || "Catálogo";
-  if (bannerImg) { bannerImg.src = b.img; bannerImg.alt = (b.title || game.name) + " promo"; bannerImg.style.objectPosition = b.pos || "center"; }
-  if (banner) banner.dataset.game = game.id;
+  applyPromosToBanner();
 
 
   const regionRow = $("#region-tabs");
