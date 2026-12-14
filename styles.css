@@ -381,3 +381,9 @@ button,input,select { font:inherit; }
 .live-status.is-live{color:#7ef0ad}
 .live-status.is-off{color:#ff9aa3}
 .live-page .section-head .eyebrow{display:inline-flex;align-items:center;gap:10px}
+
+/* auth switch */
+.auth-switch{margin:10px 0 0;color:var(--muted);font-size:14px}
+.link-btn{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.link-btn:hover{color:var(--accent-2)}
+#auth-signup-box{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}

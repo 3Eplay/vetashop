@@ -870,8 +870,18 @@ async function initAuth() {
     if (!email || !password) { setAuthMsg('Completá email y contraseña.', 'warn'); return; }
     setAuthMsg('Ingresando...');
     const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) setAuthMsg(error.message || 'No se pudo iniciar sesión.', 'err');
-    else setAuthMsg('');
+    if (error) {
+      const msg = (error.message || '').toLowerCase();
+      if (msg.includes('invalid login') || msg.includes('invalid credentials')) {
+        setAuthMsg('Email o contraseña incorrectos. ¿No tenés cuenta? Tocá “Crear cuenta”.', 'err');
+        const box = document.getElementById('auth-signup-box');
+        if (box) box.style.display = '';
+        const show = document.getElementById('auth-show-signup'); if (show?.parentElement) show.parentElement.style.display = 'none';
+        const login = document.getElementById('auth-login'); if (login) login.style.display = 'none';
+      } else {
+        setAuthMsg(error.message || 'No se pudo iniciar sesión.', 'err');
+      }
+    } else setAuthMsg('');
   });
   document.getElementById('auth-signup')?.addEventListener('click', async () => {
     const email = document.getElementById('auth-email')?.value.trim();
@@ -892,6 +902,20 @@ async function initAuth() {
     const teamsEl = document.getElementById('teams-list');
     if (teamsEl) teamsEl.innerHTML = '<div class="eco-empty">Iniciá sesión para ver tus equipos.</div>';
     setAuthMsg('Sesión cerrada.');
+  });
+  document.getElementById('auth-show-signup')?.addEventListener('click', () => {
+    const box = document.getElementById('auth-signup-box');
+    if (box) box.style.display = '';
+    document.getElementById('auth-show-signup')?.parentElement?.style && (document.getElementById('auth-show-signup').parentElement.style.display = 'none');
+    document.getElementById('auth-login') && (document.getElementById('auth-login').style.display = 'none');
+    setAuthMsg('Completá email y contraseña y tocá “Crear cuenta”.');
+  });
+  document.getElementById('auth-show-login')?.addEventListener('click', () => {
+    const box = document.getElementById('auth-signup-box');
+    if (box) box.style.display = 'none';
+    const show = document.getElementById('auth-show-signup'); if (show?.parentElement) show.parentElement.style.display = '';
+    const login = document.getElementById('auth-login'); if (login) login.style.display = '';
+    setAuthMsg('');
   });
   document.getElementById('auth-open')?.addEventListener('click', () => openAuthGate('Iniciá sesión para comprar.'));
   document.getElementById('auth-close')?.addEventListener('click', () => closeAuthGate());
