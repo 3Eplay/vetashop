@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214o">
+  <link rel="stylesheet" href="styles.css?v=20261214p">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -473,6 +473,24 @@
         </article>
 
         <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Permisos por rol</h3><span class="eco-pill">Tipo Discord</span></div>
+          <p class="form-note">Activá/desactivá qué puede hacer cada rol.</p>
+          <div id="admin-perms" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Baneos</h3><span class="eco-pill">IP / Email</span></div>
+          <p class="form-note">Bloqueá compras abusivas por IP o email.</p>
+          <form id="admin-ban-form" class="eco-form" novalidate>
+            <label>IP<input id="admin-ban-ip" placeholder="Ej: 1.2.3.4"></label>
+            <label>Email<input id="admin-ban-email" placeholder="opcional"></label>
+            <label>Motivo<input id="admin-ban-reason" placeholder="Motivo"></label>
+            <button type="submit" class="btn btn-outline btn-sm">Agregar baneo</button>
+          </form>
+          <div id="admin-bans" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
           <div class="eco-card-head"><h3>Creadores verificados</h3><span class="eco-pill">Twitch</span></div>
           <p class="form-note">Si el login de Twitch coincide, al iniciar sesión se asigna rol creador.</p>
           <form id="admin-creator-form" class="eco-form" novalidate>
@@ -622,6 +640,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214o"></script>
+  <script src="script.js?v=20261214p"></script>
 </body>
 </html>

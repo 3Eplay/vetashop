@@ -402,3 +402,9 @@ button,input,select { font:inherit; }
 .link-btn{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .link-btn:hover{color:var(--accent-2)}
 #auth-signup-box{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+
+/* perms */
+.perm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.perm-toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:#d7d7db;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);padding:10px 12px;border-radius:10px}
+.perm-toggle input{width:16px;height:16px}
+@media (max-width:760px){.perm-grid{grid-template-columns:1fr}}

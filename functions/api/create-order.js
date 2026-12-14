@@ -94,6 +94,23 @@ async function verifySupabaseUser(env, token) {
   }
 }
 
+async function isBanned(env, { ip, email }) {
+  const url = clean(env.SUPABASE_URL || env.SUPABASE_PROJECT_URL, 300).replace(/\/$/, '');
+  const key = clean(env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY, 400);
+  if (!url || !key) return false;
+  try {
+    const checks = [];
+    if (ip) checks.push(`ip.eq.${encodeURIComponent(ip)}`);
+    if (email) checks.push(`email.eq.${encodeURIComponent(String(email).toLowerCase())}`);
+    if (!checks.length) return false;
+    const q = `/rest/v1/bans?select=id&active=eq.true&or=(${checks.join(',')})&limit=1`;
+    const r = await fetch(url + q, { headers: { apikey:key, Authorization:`Bearer ${key}`, Accept:'application/json' } });
+    if (!r.ok) return false;
+    const j = await r.json().catch(()=>null);
+    return Array.isArray(j) && j.length > 0;
+  } catch { return false; }
+}
+
 export async function onRequestPost({ request, env }) {
   const ch = corsHeaders(request);
   if (!originOk(request)) return json({ ok:false, error:'forbidden_origin' }, 403, ch);
@@ -107,6 +124,8 @@ export async function onRequestPost({ request, env }) {
   if (clean(data.website, 50)) return json({ ok:true, ignored:true }, 200, ch);
   const token = clean(data.authToken, 5000);
   const auth = token ? await verifySupabaseUser(env, token) : { ok:false, skipped:true };
+  const emailForBan = clean(data.email, 120).toLowerCase();
+  if (await isBanned(env, { ip, email: emailForBan })) return json({ ok:false, error:'banned' }, 403, ch);
   const turnstile = await verifyTurnstile(env, clean(data.turnstileToken, 3000), ip);
   if (!turnstile.ok) return json({ ok:false, error:'captcha_failed' }, 403, ch);
 

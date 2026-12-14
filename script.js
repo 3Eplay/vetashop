@@ -595,6 +595,27 @@ function wireEcosystem() {
   document.getElementById('admin-creator-form')?.addEventListener('submit', adminAddCreator);
   document.getElementById('admin-live-form')?.addEventListener('submit', adminAddLive);
   document.getElementById('admin-tournament-form')?.addEventListener('submit', adminCreateTournament);
+  document.getElementById('admin-ban-form')?.addEventListener('submit', adminAddBan);
+}
+
+async function adminApi(action, opts={}) {
+  const token = await getAccessToken();
+  if (!token) throw new Error('auth_required');
+  const base = (CONFIG.adminEndpoint || '/api/admin');
+  const u = new URL(base, window.location.href);
+  const params = opts.params || {};
+  if ((opts.method || 'GET') !== 'POST') {
+    u.searchParams.set('action', action);
+    Object.entries(params).forEach(([k,v]) => { if (v != null && v !== '') u.searchParams.set(k, String(v)); });
+  }
+  const r = await fetch(u.toString(), {
+    method: opts.method || 'GET',
+    headers: { 'Accept':'application/json', 'Content-Type':'application/json', 'Authorization': `Bearer ${token}` },
+    body: (opts.method === 'POST') ? JSON.stringify({ action, ...(opts.body||{}) }) : undefined
+  });
+  const j = await r.json().catch(()=>null);
+  if (!r.ok || !j?.ok) throw new Error(j?.error || 'admin_error');
+  return j;
 }
 
 async function loadAdminPanel() {
@@ -606,38 +627,107 @@ async function loadAdminPanel() {
   };
   if (!supabaseClient) return;
   if (!gate()) return;
-  await Promise.all([loadAdminSuggestions(), loadAdminUsers(), loadAdminCreators(), loadAdminLive(), loadAdminTournaments()]);
+  await Promise.all([loadAdminSuggestions(), loadAdminUsers(), loadAdminPerms(), loadAdminBans(), loadAdminCreators(), loadAdminLive(), loadAdminTournaments()]);
 }
 
 async function loadAdminUsers(emailFilter='') {
   const el = document.getElementById('admin-users'); if (!el) return;
-  let q = supabaseClient.from('profiles').select('id,email,display_name,role,created_at').order('created_at',{ascending:false}).limit(30);
-  const f = (emailFilter||'').trim().toLowerCase();
-  if (f) q = q.ilike('email', `%${f}%`);
-  const { data, error } = await q;
-  if (error) { el.innerHTML = '<div class="eco-empty">No se pudieron cargar usuarios (¿ejecutaste schema-admin-live.sql?).</div>'; return; }
-  const roles = ['public','socio','creador','capitan','admin','coowner','owner'];
-  el.innerHTML = (data && data.length) ? data.map(u => `
-    <div class="eco-item">
-      <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
-      <span class="meta">${escapeHtml(u.email || 'sin email')} · rol: ${escapeHtml(u.role || 'public')}</span>
-      <div class="eco-actions">
-        <select class="admin-role-select" data-role-user="${u.id}">
-          ${roles.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
-        </select>
-        <button class="btn btn-outline btn-sm" data-role-save="${u.id}">Guardar rol</button>
-      </div>
-    </div>`).join('') : '<div class="eco-empty">No se encontraron usuarios.</div>';
-  el.querySelectorAll('[data-role-save]').forEach(btn => btn.addEventListener('click', async () => {
-    const id = btn.dataset.roleSave;
-    const sel = el.querySelector(`[data-role-user="${CSS.escape(id)}"]`);
-    const role = sel?.value || 'public';
-    const { error } = await supabaseClient.from('profiles').update({ role }).eq('id', id);
-    if (error) { showToast('No se pudo cambiar rol.'); console.warn(error); return; }
-    showToast('Rol actualizado.');
-    if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
-    loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
-  }));
+  try {
+    const f = (emailFilter||'').trim().toLowerCase();
+    const j = await adminApi('users', { params: f ? { email: f } : {} });
+    const data = j.users || [];
+    const roles = ['public','socio','creador','capitan','admin','coowner','owner'];
+    el.innerHTML = (data && data.length) ? data.map(u => `
+      <div class="eco-item">
+        <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
+        <span class="meta">${escapeHtml(u.email || 'sin email')} · rol: ${escapeHtml(u.role || 'public')}</span>
+        <div class="eco-actions">
+          <select class="admin-role-select" data-role-user="${u.id}">
+            ${roles.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
+          </select>
+          <button class="btn btn-outline btn-sm" data-role-save="${u.id}">Guardar rol</button>
+        </div>
+      </div>`).join('') : '<div class="eco-empty">No se encontraron usuarios.</div>';
+    el.querySelectorAll('[data-role-save]').forEach(btn => btn.addEventListener('click', async () => {
+      const id = btn.dataset.roleSave;
+      const sel = el.querySelector(`[data-role-user="${CSS.escape(id)}"]`);
+      const role = sel?.value || 'public';
+      try {
+        await adminApi('set_role', { method:'POST', body:{ user_id:id, role } });
+        showToast('Rol actualizado.');
+        if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
+        loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
+      } catch (e) { console.warn(e); showToast('No se pudo cambiar rol.'); }
+    }));
+  } catch (e) {
+    console.warn(e);
+    el.innerHTML = '<div class="eco-empty">No se pudieron cargar usuarios (faltan secrets server-side o SQL).</div>';
+  }
+}
+
+async function loadAdminPerms() {
+  const el = document.getElementById('admin-perms'); if (!el) return;
+  try {
+    const j = await adminApi('perms');
+    const perms = j.perms || [];
+    const fields = [
+      ['can_buy','Comprar'],
+      ['can_create_team','Crear equipos'],
+      ['can_manage_tournaments','Gestionar torneos'],
+      ['can_manage_live','Gestionar en vivo'],
+      ['can_manage_creators','Gestionar creadores'],
+      ['can_manage_roles','Gestionar roles'],
+      ['can_manage_bans','Gestionar baneos'],
+      ['can_view_suggestions','Ver sugerencias'],
+    ];
+    el.innerHTML = perms.map(p => `
+      <div class="eco-item">
+        <strong>${escapeHtml(p.role)}</strong>
+        <div class="perm-grid">
+          ${fields.map(([k,label]) => `<label class="perm-toggle"><input type="checkbox" data-perm-role="${escapeHtml(p.role)}" data-perm-key="${k}" ${p[k]?'checked':''}> <span>${label}</span></label>`).join('')}
+        </div>
+        <div class="eco-actions"><button class="btn btn-outline btn-sm" data-perm-save="${escapeHtml(p.role)}">Guardar permisos</button></div>
+      </div>`).join('') || '<div class="eco-empty">No hay permisos cargados (ejecutá schema-roles-bans.sql).</div>';
+    el.querySelectorAll('[data-perm-save]').forEach(btn => btn.addEventListener('click', async () => {
+      const role = btn.dataset.permSave;
+      const body = { role };
+      el.querySelectorAll(`[data-perm-role="${CSS.escape(role)}"]`).forEach(i => { body[i.dataset.permKey] = !!i.checked; });
+      try { await adminApi('set_perm', { method:'POST', body }); showToast('Permisos guardados.'); }
+      catch (e) { console.warn(e); showToast('No se pudieron guardar permisos.'); }
+    }));
+  } catch (e) { console.warn(e); el.innerHTML = '<div class="eco-empty">No se pudieron cargar permisos (falta schema-roles-bans.sql o secrets).</div>'; }
+}
+
+async function loadAdminBans() {
+  const el = document.getElementById('admin-bans'); if (!el) return;
+  try {
+    const j = await adminApi('bans');
+    const bans = (j.bans||[]).filter(b => b.active !== false);
+    el.innerHTML = bans.length ? bans.map(b => `
+      <div class="eco-item">
+        <strong>${escapeHtml(b.ip || b.email || 'Ban')}</strong>
+        <span class="meta">${escapeHtml([b.email,b.reason].filter(Boolean).join(' · ') || 'Sin detalle')}</span>
+        <div class="eco-actions"><button class="btn btn-ghost btn-sm" data-ban-remove="${b.id}">Quitar</button></div>
+      </div>`).join('') : '<div class="eco-empty">No hay baneos activos.</div>';
+    el.querySelectorAll('[data-ban-remove]').forEach(btn => btn.addEventListener('click', async () => {
+      try { await adminApi('remove_ban', { method:'POST', body:{ id:Number(btn.dataset.banRemove) } }); loadAdminBans(); }
+      catch (e) { console.warn(e); showToast('No se pudo quitar baneo.'); }
+    }));
+  } catch (e) { console.warn(e); el.innerHTML = '<div class="eco-empty">No se pudieron cargar baneos (falta schema-roles-bans.sql o secrets).</div>'; }
+}
+
+async function adminAddBan(e) {
+  e.preventDefault();
+  const ip = document.getElementById('admin-ban-ip')?.value.trim() || null;
+  const email = document.getElementById('admin-ban-email')?.value.trim() || null;
+  const reason = document.getElementById('admin-ban-reason')?.value.trim() || null;
+  if (!ip && !email) { showToast('Poné IP o email.'); return; }
+  try {
+    await adminApi('add_ban', { method:'POST', body:{ ip, email, reason } });
+    e.target.reset();
+    showToast('Baneo agregado.');
+    loadAdminBans();
+  } catch (e2) { console.warn(e2); showToast('No se pudo agregar baneo.'); }
 }
 
 async function loadAdminSuggestions() {
