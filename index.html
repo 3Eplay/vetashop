@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214f">
+  <link rel="stylesheet" href="styles.css?v=20261214g">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -28,7 +28,9 @@
       <a href="#pedido" data-page="shop">Tienda</a>
       <a href="#torneos" data-page="torneos">Torneos</a>
       <a href="#equipos" data-page="equipos">Equipos</a>
+      <a href="#en-vivo" data-page="en-vivo">En vivo</a>
       <a href="#perfil" data-page="perfil">Mi cuenta</a>
+      <a href="#admin" data-page="admin" id="nav-admin" style="display:none">Admin</a>
       <a href="#faq" data-page="faq">FAQ</a>
     </nav>
     <div class="nav-user">
@@ -411,9 +413,96 @@
       </div>
       <div class="eco-page-grid">
         <article class="eco-card reveal">
-          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Próximamente</span></div>
-          <p class="form-note">Inscripciones y brackets disponibles cuando haya torneos publicados.</p>
+          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Oficial</span></div>
+          <p class="form-note">Los torneos se publican cuando el premio está confirmado por administración.</p>
           <div id="tournaments-list" class="eco-list"><div class="eco-empty">Todavía no hay torneos publicados.</div></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-en-vivo" data-page-view="en-vivo">
+    <section class="section" id="en-vivo">
+      <div class="section-head reveal">
+        <span class="eyebrow">Comunidad</span>
+        <h2>En vivo</h2>
+        <p>Streams y transmisiones del ecosistema Veta.</p>
+      </div>
+      <div class="eco-page-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Transmisiones</h3><span class="eco-pill">Twitch</span></div>
+          <p class="form-note">Cuando haya una transmisión, aparece acá.</p>
+          <div id="live-list" class="eco-list"><div class="eco-empty">No hay transmisiones cargadas por ahora.</div></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-admin" data-page-view="admin">
+    <section class="section" id="admin">
+      <div class="section-head reveal">
+        <span class="eyebrow">Administración</span>
+        <h2>Panel admin</h2>
+        <p>Solo para administradores. Gestión de sugerencias, creadores, torneos y en vivo.</p>
+      </div>
+      <div class="admin-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Sugerencias</h3><button type="button" class="btn btn-ghost btn-sm" id="admin-refresh-suggestions">Actualizar</button></div>
+          <div id="admin-suggestions" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Creadores verificados</h3><span class="eco-pill">Twitch</span></div>
+          <p class="form-note">Si el login de Twitch coincide, al iniciar sesión se asigna rol creador.</p>
+          <form id="admin-creator-form" class="eco-form" novalidate>
+            <label>Login de Twitch<input id="admin-creator-login" placeholder="ej: vetashop" required></label>
+            <label>Nombre visible (opcional)<input id="admin-creator-name" placeholder="Nombre del creador"></label>
+            <label>Link Twitch (opcional)<input id="admin-creator-url" placeholder="https://twitch.tv/..."></label>
+            <button type="submit" class="btn btn-primary btn-sm">Agregar creador</button>
+          </form>
+          <div id="admin-creators" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>En vivo</h3><span class="eco-pill">Streams</span></div>
+          <form id="admin-live-form" class="eco-form" novalidate>
+            <label>Título<input id="admin-live-title" placeholder="Ej: Veta Cup en vivo" required></label>
+            <label>Canal Twitch<input id="admin-live-channel" placeholder="ej: vetashop" required></label>
+            <label>URL (opcional)<input id="admin-live-url" placeholder="https://twitch.tv/..."></label>
+            <label class="check-row"><input type="checkbox" id="admin-live-islive"> Marcar como EN VIVO</label>
+            <button type="submit" class="btn btn-primary btn-sm">Guardar stream</button>
+          </form>
+          <div id="admin-live-list" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Premio obligatorio</span></div>
+          <p class="form-note">El organizador debe pagar el premio antes de abrir/publicar el torneo.</p>
+          <form id="admin-tournament-form" class="eco-form" novalidate>
+            <label>Título<input id="admin-tour-title" placeholder="Ej: Veta Cup MLBB" required></label>
+            <label>Juego<input id="admin-tour-game" placeholder="mlbb / freefire / cod / bloodstrike"></label>
+            <label>Organizador<input id="admin-tour-organizer" placeholder="Nombre/creador"></label>
+            <label>Premio<input id="admin-tour-prize" placeholder="Ej: 20000 ARS / Pase + diamantes"></label>
+            <label>Estado del premio
+              <select id="admin-tour-prize-status">
+                <option value="pending">Pendiente (no se publica)</option>
+                <option value="paid">Pagado</option>
+                <option value="released">Entregado</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+            </label>
+            <label>Estado del torneo
+              <select id="admin-tour-status">
+                <option value="draft">Borrador</option>
+                <option value="open">Abierto</option>
+                <option value="live">En vivo</option>
+                <option value="finished">Finalizado</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">Crear torneo</button>
+            <p class="form-note" id="admin-tour-msg" role="status" aria-live="polite"></p>
+          </form>
+          <div id="admin-tournaments" class="eco-list"><div class="eco-empty">Cargando...</div></div>
         </article>
       </div>
     </section>
@@ -512,6 +601,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214f"></script>
+  <script src="script.js?v=20261214g"></script>
 </body>
 </html>
