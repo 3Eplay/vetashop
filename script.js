@@ -782,13 +782,13 @@ function userRole() {
 }
 function openAuthGate(msg) {
   const g = document.getElementById('auth-gate');
-  if (g) g.style.display = '';
+  if (g) g.classList.add('show');
   if (msg) setAuthMsg(msg);
   g?.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function closeAuthGate() {
   const g = document.getElementById('auth-gate');
-  if (g) g.style.display = 'none';
+  if (g) g.classList.remove('show');
 }
 function requireAuth(msg) {
   if (currentUser) return true;
@@ -1740,6 +1740,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   wireLinks();
   initNav();
   initPages();
+  closeAuthGate();
   initTilt();
   observeReveal(document);
   loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
