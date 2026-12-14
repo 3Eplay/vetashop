@@ -495,6 +495,21 @@ async function loadEcosystem() {
   } catch { if (tournEl) tournEl.innerHTML = '<div class="eco-empty">No se pudieron cargar torneos (ejecutá supabase/schema.sql).</div>'; }
 }
 function wireEcosystem() {
+  document.getElementById('suggestion-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = document.getElementById('suggestion-text')?.value.trim();
+    const name = document.getElementById('suggestion-name')?.value.trim() || null;
+    const contact = document.getElementById('suggestion-contact')?.value.trim() || null;
+    const out = document.getElementById('suggestion-msg');
+    if (!message || message.length < 3) { if (out) { out.textContent = 'Escribí una sugerencia (mínimo 3 caracteres).'; out.className='form-note warn'; } return; }
+    if (!supabaseClient) { if (out) { out.textContent = 'No se pudo enviar ahora. Escribinos por WhatsApp.'; out.className='form-note err'; } return; }
+    if (out) { out.textContent = 'Enviando...'; out.className='form-note'; }
+    const { error } = await supabaseClient.from('suggestions').insert({ message, name, contact, user_id: currentUser?.id || null });
+    if (error) { if (out) { out.textContent = 'No se pudo enviar. Probá de nuevo.'; out.className='form-note err'; } console.warn('suggestion', error); return; }
+    document.getElementById('suggestion-form')?.reset();
+    if (out) { out.textContent = '¡Gracias! Recibimos tu sugerencia.'; out.className='form-note ok'; }
+    showToast('Sugerencia enviada.');
+  });
   document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!requireAuth('Iniciá sesión para guardar tu perfil.')) return;

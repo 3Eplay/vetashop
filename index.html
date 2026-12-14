@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214d">
+  <link rel="stylesheet" href="styles.css?v=20261214e">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -451,6 +451,27 @@
           <p>Sí. Si la recarga no llega, te devolvemos el dinero o la completamos sin costo. Cada pedido queda registrado.</p>
         </details>
       </div>
+
+      <div class="suggestion-box reveal">
+        <span class="eyebrow">Sugerencias</span>
+        <h3>¿Tenés una sugerencia?</h3>
+        <p class="form-note">Decinos qué juego, pack o mejora te gustaría ver en VetaShop.</p>
+        <form id="suggestion-form" class="eco-form" novalidate>
+          <label>Tu sugerencia
+            <textarea id="suggestion-text" rows="4" placeholder="Ej: agreguen este pack, este juego, o esta mejora..." maxlength="1000" required></textarea>
+          </label>
+          <div class="field-row">
+            <label>Nombre (opcional)
+              <input id="suggestion-name" placeholder="Tu nombre">
+            </label>
+            <label>Contacto (opcional)
+              <input id="suggestion-contact" placeholder="WhatsApp o email">
+            </label>
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm">Enviar sugerencia</button>
+          <p class="form-note" id="suggestion-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </section>
     </div>
   </main>
@@ -491,6 +512,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214d"></script>
+  <script src="script.js?v=20261214e"></script>
 </body>
 </html>

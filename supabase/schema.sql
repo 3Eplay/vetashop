@@ -89,3 +89,21 @@ create table if not exists public.tournaments (
 alter table public.tournaments enable row level security;
 drop policy if exists "tournaments public read" on public.tournaments;
 create policy "tournaments public read" on public.tournaments for select using (status <> 'draft');
+
+-- suggestions
+create table if not exists public.suggestions (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users(id) on delete set null,
+  name text,
+  contact text,
+  message text not null check (length(trim(message)) between 3 and 1000),
+  created_at timestamptz not null default now()
+);
+alter table public.suggestions enable row level security;
+drop policy if exists "suggestions insert anyone" on public.suggestions;
+create policy "suggestions insert anyone" on public.suggestions for insert to anon, authenticated
+with check (length(trim(message)) between 3 and 1000);
+drop policy if exists "suggestions read admin" on public.suggestions;
+create policy "suggestions read admin" on public.suggestions for select using (
+  exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+);

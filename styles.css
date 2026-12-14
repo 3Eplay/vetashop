@@ -344,3 +344,10 @@ button,input,select { font:inherit; }
 .eco-item span{color:var(--muted);font-size:13px}
 .eco-empty{color:var(--muted);font-size:14px;padding:18px 2px;line-height:1.7;border:1px dashed rgba(255,255,255,.08);border-radius:14px;text-align:center;background:rgba(255,255,255,.02)}
 @media (max-width:980px){.eco-grid{grid-template-columns:1fr;gap:20px}.eco-card{padding:24px}}
+
+/* suggestions */
+.suggestion-box{margin-top:28px;background:linear-gradient(180deg,rgba(24,24,27,.9),rgba(14,14,16,.86));border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:28px;max-width:860px}
+.suggestion-box h3{margin:8px 0 8px;font-size:1.35rem}
+.suggestion-box .form-note{margin:0}
+.eco-form textarea{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;font-size:15px;min-height:110px;resize:vertical;font:inherit}
+.eco-form textarea:focus{outline:none;border-color:rgba(255,61,90,.55);box-shadow:0 0 0 3px rgba(255,61,90,.08)}
