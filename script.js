@@ -598,6 +598,14 @@ function wireEcosystem() {
   document.getElementById('admin-ban-form')?.addEventListener('submit', adminAddBan);
 }
 
+async function getAccessToken() {
+  if (!supabaseClient) return null;
+  try {
+    const { data } = await supabaseClient.auth.getSession();
+    return data?.session?.access_token || null;
+  } catch { return null; }
+}
+
 async function adminApi(action, opts={}) {
   const token = await getAccessToken();
   if (!token) throw new Error('auth_required');
