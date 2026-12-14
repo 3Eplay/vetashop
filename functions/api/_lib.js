@@ -118,6 +118,18 @@ export async function handleGames(env) {
   return json({ ok: true, data: r.data });
 }
 
+export async function handleFiruProducts(url, env) {
+  const game = clean(url.searchParams.get("game"), 30).toLowerCase();
+  if (!GAME_MAP[game]) return json({ ok:false, error:'invalid_game' }, 400);
+  const firuGame = GAME_MAP[game];
+  const r = await firuFetch(env, `/games/${encodeURIComponent(firuGame)}/products`);
+  if (!r.ok) return json({ ok:false, error:'firushop_error', detail:r.data }, r.status);
+  const items = Array.isArray(r.data?.data) ? r.data.data : (Array.isArray(r.data) ? r.data : []);
+  const out = items.map(it => ({ id: it.id, name: it.name, baseUsd: Number(it?.price?.amount||0), currency: it?.price?.currency||'USD' }))
+    .filter(it => it.name && Number.isFinite(it.baseUsd));
+  return json({ ok:true, game, firuGame, items: out }, 200);
+}
+
 export async function sendMail(env, { to, subject, text }) {
   const from = env.NOTIFY_FROM || env.SMTP_USER || 'VetaShop <onboarding@resend.dev>';
   to = to || env.NOTIFY_TO || env.SMTP_USER;

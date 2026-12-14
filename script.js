@@ -420,10 +420,24 @@ async function loadCatalog() {
   } catch (e) { /* fallback GAMES */ }
   try {
     const r = await fetch("assets/pricing-tiers.json?ts=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) return;
-    const j = await r.json();
-    if (j && typeof j === 'object') PRICING_TIERS = j;
+    if (r.ok) {
+      const j = await r.json();
+      if (j && typeof j === 'object') PRICING_TIERS = j;
+    }
   } catch (e) { /* base catalog prices */ }
+  // Live prices from Firu base + % (server calculates). Fallback: static tiers.
+  try {
+    const endpoint = (CONFIG.productsEndpoint || '/api/products');
+    const url = new URL(endpoint, window.location.href);
+    url.searchParams.set('game', state.game || 'mlbb');
+    url.searchParams.set('pricing', '1');
+    const r = await fetch(url.toString(), { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+    const j = await r.json().catch(()=>null);
+    if (r.ok && j && j.ok && j.tiers && typeof j.tiers === 'object') {
+      PRICING_TIERS = { ...(PRICING_TIERS||{}), ...j.tiers };
+      window.__VETA_PRICING_META = { updatedAt: j.updatedAt, usdArsRate: j.usdArsRate, source: j.source || 'firu_live' };
+    }
+  } catch (e) { /* keep static */ }
 }
 
 function setAuthMsg(text, kind) {
@@ -717,13 +731,25 @@ function syncUrl() {
 }
 
 function initTabs() {
-  $("#game-tabs").addEventListener("click", (event) => {
+  $("#game-tabs").addEventListener("click", async (event) => {
     const btn = event.target.closest("[data-game]");
     if (!btn || btn.dataset.game === state.game) return;
     state.game = btn.dataset.game;
     state.region = currentGame().regions[0].id;
     state.pack = null;
     refresh();
+    try {
+      const endpoint = (CONFIG.productsEndpoint || '/api/products');
+      const url = new URL(endpoint, window.location.href);
+      url.searchParams.set('game', state.game);
+      url.searchParams.set('pricing', '1');
+      const r = await fetch(url.toString(), { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+      const j = await r.json().catch(()=>null);
+      if (r.ok && j && j.ok && j.tiers && typeof j.tiers === 'object') {
+        PRICING_TIERS = { ...(PRICING_TIERS||{}), ...j.tiers };
+        renderCatalog(); fillForm();
+      }
+    } catch {}
   });
 
   $("#region-tabs").addEventListener("click", (event) => {

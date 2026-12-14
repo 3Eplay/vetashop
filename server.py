@@ -22,6 +22,14 @@ NOTIFY_FROM = os.environ.get("NOTIFY_FROM", SMTP_USER)
 NOTIFY_TO = os.environ.get("NOTIFY_TO", SMTP_USER)
 PUBLIC_SITE = os.environ.get("PUBLIC_SITE", "https://lordlauti.github.io/vetashop/")
 _RATE = {}
+_PRICING_CACHE = {}
+
+def _norm_name(s):
+    import unicodedata
+    s=str(s or '').lower().strip()
+    s=unicodedata.normalize('NFD', s)
+    s=''.join(ch for ch in s if unicodedata.category(ch) != 'Mn')
+    return ' '.join(s.split())
 
 
 def send_mail(subject, body, to_addr=None):
@@ -80,6 +88,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.handle_validate(parsed)
         if parsed.path == "/api/games":
             return self.handle_games()
+        if parsed.path == "/api/products":
+            return self.handle_products(parsed)
         return super().do_GET()
 
     def _read_json_body(self, max_bytes=20000):
@@ -167,6 +177,88 @@ class Handler(SimpleHTTPRequestHandler):
         "bloodstrike": "bloodestrike1",
         "bloodestrike1": "bloodestrike1",
     }
+
+    def _live_pricing(self, game):
+        game = (game or '').lower()
+        rules_path = os.path.join(ROOT, 'assets', 'pricing-rules.json')
+        if not os.path.exists(rules_path):
+            return None
+        rules = json.load(open(rules_path, encoding='utf-8'))
+        cfg = (rules.get(game) or None)
+        if not cfg:
+            return None
+        rate = float(os.environ.get('USD_ARS_RATE') or cfg.get('usd_ars_rate') or 1760)
+        ck = f"{game}:{rate}"
+        now = time.time()
+        cached = _PRICING_CACHE.get(ck)
+        if cached and now - cached['ts'] < 600:
+            return cached['data']
+        if not FIRU_KEY:
+            return None
+        firu_game = self.GAME_MAP.get(game)
+        req = Request(FIRU_BASE + f"/games/{firu_game}/products", headers=self._firu_headers())
+        with urlopen(req, timeout=20) as res:
+            data = json.loads(res.read().decode() or "{}")
+        items = data.get('data') if isinstance(data, dict) else data
+        products = []
+        for it in (items or []):
+            p = it.get('price') or {}
+            products.append({'name': it.get('name'), 'baseUsd': float(p.get('amount') or 0)})
+        out = {}
+        for region_id, rcfg in (cfg.get('regions') or {}).items():
+            out[region_id] = {'public':{},'socio':{},'creador':{}}
+            for item in (rcfg.get('items') or []):
+                target = _norm_name(item.get('firuName'))
+                match = next((p for p in products if _norm_name(p.get('name')) == target), None)
+                base_usd = float((match or {}).get('baseUsd') or item.get('baseUsd') or 0)
+                if base_usd <= 0: continue
+                for role in ('public','socio','creador'):
+                    pct = float(((item.get('pct') or {}).get(role)) or 0)
+                    raw = base_usd * (1 + pct/100)
+                    if region_id == 'ar':
+                        raw = raw * rate
+                        out[region_id][role][item['key']] = int(round(raw/10)*10)
+                    else:
+                        out[region_id][role][item['key']] = round(raw, 2)
+        data_out = {'ok':True,'game':game,'updatedAt':time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),'usdArsRate':rate,'tiers':{game:out}}
+        _PRICING_CACHE[ck] = {'ts': now, 'data': data_out}
+        return data_out
+
+    def handle_products(self, parsed):
+        qs = parse_qs(parsed.query)
+        game = (qs.get("game") or [""])[0].strip().lower()
+        want = (qs.get("pricing") or [""])[0].strip().lower()
+        firu_game = self.GAME_MAP.get(game)
+        if not firu_game:
+            return self._send_json(400, {"ok": False, "error": "invalid_game"})
+        if want in ('1','true','yes'):
+            try:
+                live = self._live_pricing(game)
+                if live: return self._send_json(200, live)
+                # fallback to static tiers
+                tiers = json.load(open(os.path.join(ROOT,'assets','pricing-tiers.json'), encoding='utf-8'))
+                return self._send_json(200, {'ok':True,'game':game,'source':'static','tiers':{game: (tiers.get(game) or {})}})
+            except Exception as e:
+                return self._send_json(502, {"ok": False, "error": "pricing_error", "message": str(e)[:200]})
+        if not FIRU_KEY:
+            return self._send_json(500, {"ok": False, "error": "FIRUSHOP_API_KEY no configurada"})
+        try:
+            req = Request(FIRU_BASE + f"/games/{firu_game}/products", headers=self._firu_headers())
+            with urlopen(req, timeout=20) as res:
+                data = json.loads(res.read().decode() or "{}")
+            items = data.get('data') if isinstance(data, dict) else data
+            out = []
+            for it in (items or []):
+                price = it.get('price') or {}
+                out.append({'id': it.get('id'), 'name': it.get('name'), 'baseUsd': float(price.get('amount') or 0), 'currency': price.get('currency') or 'USD'})
+            return self._send_json(200, {"ok": True, "game": game, "firuGame": firu_game, "items": out})
+        except HTTPError as e:
+            raw = e.read().decode(errors="ignore")
+            try: data = json.loads(raw)
+            except Exception: data = {"raw": raw[:500]}
+            return self._send_json(e.code, {"ok": False, "error": "firushop_error", "detail": data})
+        except Exception as e:
+            return self._send_json(502, {"ok": False, "error": "upstream_error", "message": str(e)})
 
     def handle_validate(self, parsed):
         qs = parse_qs(parsed.query)
@@ -275,6 +367,14 @@ class Handler(SimpleHTTPRequestHandler):
         group = groups[gi]
         pack = f"{item.get('qty')} {group.get('unit','')}".strip() if item.get('qty') is not None else str(item.get('name') or '')
         price = item.get('price')
+        # local live pricing (Firu base + %) when available
+        try:
+            live = self._live_pricing(game_id)
+            key = str(item.get('qty')) if item.get('qty') is not None else str(item.get('name') or '')
+            lp = (((live or {}).get('tiers') or {}).get(game_id) or {}).get(region_id, {}).get('public', {}).get(key)
+            if lp: price = lp
+        except Exception:
+            pass
         currency = region.get('currency')
 
         import time, secrets

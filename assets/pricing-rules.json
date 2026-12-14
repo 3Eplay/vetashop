@@ -1,0 +1,817 @@
+{
+  "mlbb": {
+    "usd_ars_rate": 1760,
+    "regions": {
+      "ar": {
+        "currency": "ARS",
+        "items": [
+          {
+            "key": "Pase Semanal",
+            "firuName": "Pase semanal",
+            "baseUsd": 1.58,
+            "pct": {
+              "public": 15.794,
+              "socio": 10.7595,
+              "creador": 1.7693
+            }
+          },
+          {
+            "key": "Pase Semanal x2",
+            "firuName": "Pase semanal X2",
+            "baseUsd": 3.43,
+            "pct": {
+              "public": 13.4707,
+              "socio": 9.3294,
+              "creador": 0.3843
+            }
+          },
+          {
+            "key": "Pase Semanal x3",
+            "firuName": "Pase semanal Triple",
+            "baseUsd": 4.74,
+            "pct": {
+              "public": 14.8351,
+              "socio": 10.6396,
+              "creador": 1.0501
+            }
+          },
+          {
+            "key": "Paquete Élite Semanal",
+            "firuName": "Paquete elite semanal ",
+            "baseUsd": 0.81,
+            "pct": {
+              "public": 26.9641,
+              "socio": 10.8305,
+              "creador": 3.8159
+            }
+          },
+          {
+            "key": "Paquete Épico Mensual",
+            "firuName": "Paquete épico mensual ",
+            "baseUsd": 4.06,
+            "pct": {
+              "public": 33.6487,
+              "socio": 10.5575,
+              "creador": 4.3999
+            }
+          },
+          {
+            "key": "Pase Crepuscular",
+            "firuName": "Pase crepusculo",
+            "baseUsd": 7.52,
+            "pct": {
+              "public": 12.4275,
+              "socio": 10.9163,
+              "creador": 1.4718
+            }
+          },
+          {
+            "key": "172 Diamantes + Pase Semanal",
+            "firuName": "172 Diamantes + pase semanal ",
+            "baseUsd": 4.11,
+            "pct": {
+              "public": 11.9774,
+              "socio": 10.042,
+              "creador": 5.48
+            }
+          },
+          {
+            "key": "11",
+            "firuName": "10 + 1 Diamonds",
+            "baseUsd": 0.26,
+            "pct": {
+              "public": 11.451,
+              "socio": 9.2657,
+              "creador": 4.8951
+            }
+          },
+          {
+            "key": "14",
+            "firuName": "14 Diamonds",
+            "baseUsd": 0.25,
+            "pct": {
+              "public": 11.3636,
+              "socio": 9.0909,
+              "creador": 4.5455
+            }
+          },
+          {
+            "key": "22",
+            "firuName": "20 + 2 Diamonds",
+            "baseUsd": 0.54,
+            "pct": {
+              "public": 11.532,
+              "socio": 10.4798,
+              "creador": 5.2189
+            }
+          },
+          {
+            "key": "42",
+            "firuName": "42 Diamonds",
+            "baseUsd": 0.72,
+            "pct": {
+              "public": 12.0581,
+              "socio": 9.6907,
+              "creador": 5.7449
+            }
+          },
+          {
+            "key": "55",
+            "firuName": "55 Diamantes",
+            "baseUsd": 0.81,
+            "pct": {
+              "public": 12.2334,
+              "socio": 10.1291,
+              "creador": 8.7262
+            }
+          },
+          {
+            "key": "86",
+            "firuName": "86 diamantes",
+            "baseUsd": 1.27,
+            "pct": {
+              "public": 11.8468,
+              "socio": 10.0573,
+              "creador": 6.0308
+            }
+          },
+          {
+            "key": "165",
+            "firuName": "165 Diamantes",
+            "baseUsd": 2.42,
+            "pct": {
+              "public": 11.9929,
+              "socio": 9.8798,
+              "creador": 5.8884
+            }
+          },
+          {
+            "key": "172",
+            "firuName": "172 Diamantes",
+            "baseUsd": 2.53,
+            "pct": {
+              "public": 12.0643,
+              "socio": 10.0431,
+              "creador": 6.0007
+            }
+          },
+          {
+            "key": "257",
+            "firuName": "257 Diamantes",
+            "baseUsd": 3.69,
+            "pct": {
+              "public": 11.9426,
+              "socio": 9.9409,
+              "creador": 5.6295
+            }
+          },
+          {
+            "key": "275",
+            "firuName": "275 Diamantes",
+            "baseUsd": 3.9,
+            "pct": {
+              "public": 12.0338,
+              "socio": 9.9942,
+              "creador": 5.4779
+            }
+          },
+          {
+            "key": "344",
+            "firuName": "Paquete 312+32 Diamantes",
+            "baseUsd": 5.05,
+            "pct": {
+              "public": 11.9487,
+              "socio": 10.036,
+              "creador": 5.5356
+            }
+          },
+          {
+            "key": "429",
+            "firuName": "429 Diamond ( 390 + 39 Bonus )",
+            "baseUsd": 6.42,
+            "pct": {
+              "public": 11.8663,
+              "socio": 9.8308,
+              "creador": 5.3172
+            }
+          },
+          {
+            "key": "514",
+            "firuName": "Paquete 468+46 Diamantes",
+            "baseUsd": 7.38,
+            "pct": {
+              "public": 12.0196,
+              "socio": 10.0179,
+              "creador": 5.4755
+            }
+          },
+          {
+            "key": "565",
+            "firuName": "565 Diamantes",
+            "baseUsd": 8.0,
+            "pct": {
+              "public": 12.0028,
+              "socio": 10.0142,
+              "creador": 5.6818
+            }
+          },
+          {
+            "key": "600",
+            "firuName": "Paquete 546+54 Diamantes",
+            "baseUsd": 8.66,
+            "pct": {
+              "public": 11.9961,
+              "socio": 10.0278,
+              "creador": 5.5007
+            }
+          },
+          {
+            "key": "706",
+            "firuName": "706 Diamantes",
+            "baseUsd": 9.96,
+            "pct": {
+              "public": 11.982,
+              "socio": 9.9854,
+              "creador": 5.4787
+            }
+          },
+          {
+            "key": "878",
+            "firuName": "878 Diamond ( 781 + 97 Bonus )",
+            "baseUsd": 12.81,
+            "pct": {
+              "public": 11.9065,
+              "socio": 9.9106,
+              "creador": 5.4308
+            }
+          },
+          {
+            "key": "963",
+            "firuName": "963 Diamond ( 859 + 104 Bonus )",
+            "baseUsd": 14.09,
+            "pct": {
+              "public": 11.8217,
+              "socio": 9.8458,
+              "creador": 5.3697
+            }
+          },
+          {
+            "key": "1050",
+            "firuName": "Paquete 937+113 Diamantes",
+            "baseUsd": 15.01,
+            "pct": {
+              "public": 12.0087,
+              "socio": 10.0024,
+              "creador": 5.6114
+            }
+          },
+          {
+            "key": "1220",
+            "firuName": "1220 Diamond ( 1093 + 127 Bonus )",
+            "baseUsd": 17.92,
+            "pct": {
+              "public": 11.9242,
+              "socio": 9.9267,
+              "creador": 5.4561
+            }
+          },
+          {
+            "key": "1412",
+            "firuName": "Paquete 1250+162 Diamantes",
+            "baseUsd": 19.92,
+            "pct": {
+              "public": 12.0105,
+              "socio": 10.0139,
+              "creador": 5.5928
+            }
+          },
+          {
+            "key": "1669",
+            "firuName": "1669 Diamond ( 1484 + 185 Bonus )",
+            "baseUsd": 24.33,
+            "pct": {
+              "public": 11.9082,
+              "socio": 9.8999,
+              "creador": 5.4161
+            }
+          },
+          {
+            "key": "2195",
+            "firuName": "2195 Diamantes",
+            "baseUsd": 30.11,
+            "pct": {
+              "public": 11.9947,
+              "socio": 9.9944,
+              "creador": 5.5033
+            }
+          },
+          {
+            "key": "2539",
+            "firuName": "2539 Diamond ( 2172 + 367 Bonus )",
+            "baseUsd": 35.69,
+            "pct": {
+              "public": 11.9011,
+              "socio": 9.9111,
+              "creador": 5.4058
+            }
+          },
+          {
+            "key": "3688",
+            "firuName": "3688 Diamantes",
+            "baseUsd": 50.23,
+            "pct": {
+              "public": 11.9962,
+              "socio": 10.0053,
+              "creador": 5.5033
+            }
+          },
+          {
+            "key": "4394",
+            "firuName": "4394 Diamond ( 3724 + 670 Bonus )",
+            "baseUsd": 61.23,
+            "pct": {
+              "public": 11.8733,
+              "socio": 9.8782,
+              "creador": 5.3776
+            }
+          },
+          {
+            "key": "5532",
+            "firuName": "5532 Diamantes",
+            "baseUsd": 75.78,
+            "pct": {
+              "public": 12.0018,
+              "socio": 9.9999,
+              "creador": 5.5013
+            }
+          },
+          {
+            "key": "6238",
+            "firuName": "6238 Diamond ( 5274 + 964 Bonus )",
+            "baseUsd": 87.24,
+            "pct": {
+              "public": 11.8974,
+              "socio": 9.898,
+              "creador": 5.4041
+            }
+          },
+          {
+            "key": "7727",
+            "firuName": "7727 Diamond ( 6509 + 1218 Bonus )",
+            "baseUsd": 107.56,
+            "pct": {
+              "public": 11.8984,
+              "socio": 9.8964,
+              "creador": 5.401
+            }
+          },
+          {
+            "key": "9288",
+            "firuName": "9288 Diamantes",
+            "baseUsd": 125.92,
+            "pct": {
+              "public": 11.9984,
+              "socio": 9.9995,
+              "creador": 5.5008
+            }
+          },
+          {
+            "key": "12976",
+            "firuName": "12976 Diamond ( 10839 + 2137 Bonus )",
+            "baseUsd": 178.85,
+            "pct": {
+              "public": 11.8859,
+              "socio": 9.8908,
+              "creador": 5.3924
+            }
+          },
+          {
+            "key": "14820",
+            "firuName": "14820 Diamond ( 12389 + 2431 Bonus )",
+            "baseUsd": 204.88,
+            "pct": {
+              "public": 11.8864,
+              "socio": 9.8869,
+              "creador": 5.3915
+            }
+          },
+          {
+            "key": "18576",
+            "firuName": "18576 Diamond ( 15480 + 3096 Bonus )",
+            "baseUsd": 255.74,
+            "pct": {
+              "public": 11.8857,
+              "socio": 9.8883,
+              "creador": 5.3938
+            }
+          }
+        ]
+      },
+      "global": {
+        "currency": "USD",
+        "items": [
+          {
+            "key": "Paquete Élite Semanal",
+            "firuName": "Paquete elite semanal ",
+            "baseUsd": 0.81,
+            "pct": {
+              "public": 13.5802,
+              "socio": 11.1111,
+              "creador": 3.7037
+            }
+          },
+          {
+            "key": "Pase Semanal",
+            "firuName": "Pase semanal",
+            "baseUsd": 1.58,
+            "pct": {
+              "public": 12.6582,
+              "socio": 11.3924,
+              "creador": 1.8987
+            }
+          },
+          {
+            "key": "Pase Semanal x2",
+            "firuName": "Pase semanal X2",
+            "baseUsd": 3.43,
+            "pct": {
+              "public": 10.7872,
+              "socio": 9.3294,
+              "creador": 0.2915
+            }
+          },
+          {
+            "key": "Pase Semanal x3",
+            "firuName": "Pase semanal Triple",
+            "baseUsd": 4.74,
+            "pct": {
+              "public": 12.0253,
+              "socio": 10.7595,
+              "creador": 1.0549
+            }
+          },
+          {
+            "key": "Paquete Épico Mensual",
+            "firuName": "Paquete épico mensual ",
+            "baseUsd": 4.06,
+            "pct": {
+              "public": 12.069,
+              "socio": 10.0985,
+              "creador": 4.4335
+            }
+          },
+          {
+            "key": "Pase Crepuscular",
+            "firuName": "Pase crepusculo",
+            "baseUsd": 7.52,
+            "pct": {
+              "public": 4.3883,
+              "socio": 2.6596,
+              "creador": 1.4628
+            }
+          },
+          {
+            "key": "172 Diamantes + Pase Semanal",
+            "firuName": "172 Diamantes + pase semanal ",
+            "baseUsd": 4.11,
+            "pct": {
+              "public": 10.219,
+              "socio": 9.7324,
+              "creador": 5.5961
+            }
+          },
+          {
+            "key": "11",
+            "firuName": "10 + 1 Diamonds",
+            "baseUsd": 0.26,
+            "pct": {
+              "public": 11.5385,
+              "socio": 11.5385,
+              "creador": 3.8462
+            }
+          },
+          {
+            "key": "14",
+            "firuName": "14 Diamonds",
+            "baseUsd": 0.25,
+            "pct": {
+              "public": 12.0,
+              "socio": 12.0,
+              "creador": 4.0
+            }
+          },
+          {
+            "key": "22",
+            "firuName": "20 + 2 Diamonds",
+            "baseUsd": 0.54,
+            "pct": {
+              "public": 11.1111,
+              "socio": 9.2593,
+              "creador": 5.5556
+            }
+          },
+          {
+            "key": "42",
+            "firuName": "42 Diamonds",
+            "baseUsd": 0.72,
+            "pct": {
+              "public": 12.5,
+              "socio": 9.7222,
+              "creador": 5.5556
+            }
+          },
+          {
+            "key": "55",
+            "firuName": "55 Diamantes",
+            "baseUsd": 0.81,
+            "pct": {
+              "public": 18.5185,
+              "socio": 16.0494,
+              "creador": 8.642
+            }
+          },
+          {
+            "key": "86",
+            "firuName": "86 diamantes",
+            "baseUsd": 1.27,
+            "pct": {
+              "public": 12.5984,
+              "socio": 10.2362,
+              "creador": 6.2992
+            }
+          },
+          {
+            "key": "165",
+            "firuName": "165 Diamantes",
+            "baseUsd": 2.42,
+            "pct": {
+              "public": 12.3967,
+              "socio": 10.3306,
+              "creador": 5.7851
+            }
+          },
+          {
+            "key": "172",
+            "firuName": "172 Diamantes",
+            "baseUsd": 2.53,
+            "pct": {
+              "public": 12.253,
+              "socio": 10.2767,
+              "creador": 5.9289
+            }
+          },
+          {
+            "key": "257",
+            "firuName": "257 Diamantes",
+            "baseUsd": 3.69,
+            "pct": {
+              "public": 11.9241,
+              "socio": 10.0271,
+              "creador": 5.6911
+            }
+          },
+          {
+            "key": "275",
+            "firuName": "275 Diamantes",
+            "baseUsd": 3.9,
+            "pct": {
+              "public": 12.0513,
+              "socio": 10.0,
+              "creador": 5.3846
+            }
+          },
+          {
+            "key": "344",
+            "firuName": "Paquete 312+32 Diamantes",
+            "baseUsd": 5.05,
+            "pct": {
+              "public": 12.0792,
+              "socio": 10.099,
+              "creador": 5.5446
+            }
+          },
+          {
+            "key": "429",
+            "firuName": "429 Diamond ( 390 + 39 Bonus )",
+            "baseUsd": 6.42,
+            "pct": {
+              "public": 11.838,
+              "socio": 9.9688,
+              "creador": 5.296
+            }
+          },
+          {
+            "key": "514",
+            "firuName": "Paquete 468+46 Diamantes",
+            "baseUsd": 7.38,
+            "pct": {
+              "public": 12.0596,
+              "socio": 10.1626,
+              "creador": 5.5556
+            }
+          },
+          {
+            "key": "565",
+            "firuName": "565 Diamantes",
+            "baseUsd": 8.0,
+            "pct": {
+              "public": 12.125,
+              "socio": 10.125,
+              "creador": 5.5
+            }
+          },
+          {
+            "key": "600",
+            "firuName": "Paquete 546+54 Diamantes",
+            "baseUsd": 8.66,
+            "pct": {
+              "public": 12.1247,
+              "socio": 10.0462,
+              "creador": 5.5427
+            }
+          },
+          {
+            "key": "706",
+            "firuName": "706 Diamantes",
+            "baseUsd": 9.96,
+            "pct": {
+              "public": 12.1486,
+              "socio": 10.1406,
+              "creador": 5.5221
+            }
+          },
+          {
+            "key": "878",
+            "firuName": "878 Diamond ( 781 + 97 Bonus )",
+            "baseUsd": 12.81,
+            "pct": {
+              "public": 12.0219,
+              "socio": 9.9922,
+              "creador": 5.3864
+            }
+          },
+          {
+            "key": "963",
+            "firuName": "963 Diamond ( 859 + 104 Bonus )",
+            "baseUsd": 14.09,
+            "pct": {
+              "public": 11.8524,
+              "socio": 9.8652,
+              "creador": 5.3229
+            }
+          },
+          {
+            "key": "1050",
+            "firuName": "Paquete 937+113 Diamantes",
+            "baseUsd": 15.01,
+            "pct": {
+              "public": 11.992,
+              "socio": 9.9933,
+              "creador": 5.5296
+            }
+          },
+          {
+            "key": "1220",
+            "firuName": "1220 Diamond ( 1093 + 127 Bonus )",
+            "baseUsd": 17.92,
+            "pct": {
+              "public": 11.942,
+              "socio": 10.0446,
+              "creador": 5.4129
+            }
+          },
+          {
+            "key": "1412",
+            "firuName": "Paquete 1250+162 Diamantes",
+            "baseUsd": 19.92,
+            "pct": {
+              "public": 11.998,
+              "socio": 9.99,
+              "creador": 5.5221
+            }
+          },
+          {
+            "key": "1669",
+            "firuName": "1669 Diamond ( 1484 + 185 Bonus )",
+            "baseUsd": 24.33,
+            "pct": {
+              "public": 11.9194,
+              "socio": 9.9055,
+              "creador": 5.4254
+            }
+          },
+          {
+            "key": "2195",
+            "firuName": "2195 Diamantes",
+            "baseUsd": 30.11,
+            "pct": {
+              "public": 11.9894,
+              "socio": 9.9967,
+              "creador": 5.5131
+            }
+          },
+          {
+            "key": "2539",
+            "firuName": "2539 Diamond ( 2172 + 367 Bonus )",
+            "baseUsd": 35.69,
+            "pct": {
+              "public": 11.9081,
+              "socio": 9.9187,
+              "creador": 5.4077
+            }
+          },
+          {
+            "key": "3688",
+            "firuName": "3688 Diamantes",
+            "baseUsd": 50.23,
+            "pct": {
+              "public": 12.0048,
+              "socio": 9.994,
+              "creador": 5.4947
+            }
+          },
+          {
+            "key": "4394",
+            "firuName": "4394 Diamond ( 3724 + 670 Bonus )",
+            "baseUsd": 61.23,
+            "pct": {
+              "public": 11.8733,
+              "socio": 9.8808,
+              "creador": 5.3732
+            }
+          },
+          {
+            "key": "5532",
+            "firuName": "5532 Diamantes",
+            "baseUsd": 75.78,
+            "pct": {
+              "public": 11.9952,
+              "socio": 10.0026,
+              "creador": 5.5028
+            }
+          },
+          {
+            "key": "6238",
+            "firuName": "6238 Diamond ( 5274 + 964 Bonus )",
+            "baseUsd": 87.24,
+            "pct": {
+              "public": 11.8982,
+              "socio": 9.9037,
+              "creador": 5.3989
+            }
+          },
+          {
+            "key": "7727",
+            "firuName": "7727 Diamond ( 6509 + 1218 Bonus )",
+            "baseUsd": 107.56,
+            "pct": {
+              "public": 11.9003,
+              "socio": 9.9015,
+              "creador": 5.4016
+            }
+          },
+          {
+            "key": "9288",
+            "firuName": "9288 Diamantes",
+            "baseUsd": 125.92,
+            "pct": {
+              "public": 11.9997,
+              "socio": 9.9984,
+              "creador": 5.5035
+            }
+          },
+          {
+            "key": "12976",
+            "firuName": "12976 Diamond ( 10839 + 2137 Bonus )",
+            "baseUsd": 178.85,
+            "pct": {
+              "public": 11.8871,
+              "socio": 9.891,
+              "creador": 5.3956
+            }
+          },
+          {
+            "key": "14820",
+            "firuName": "14820 Diamond ( 12389 + 2431 Bonus )",
+            "baseUsd": 204.88,
+            "pct": {
+              "public": 11.885,
+              "socio": 9.8887,
+              "creador": 5.3934
+            }
+          },
+          {
+            "key": "18576",
+            "firuName": "18576 Diamond ( 15480 + 3096 Bonus )",
+            "baseUsd": 255.74,
+            "pct": {
+              "public": 11.8871,
+              "socio": 9.8889,
+              "creador": 5.3922
+            }
+          }
+        ]
+      }
+    }
+  }
+}
