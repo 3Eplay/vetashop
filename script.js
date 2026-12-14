@@ -473,15 +473,19 @@ async function loadEcosystem() {
 
   try {
     const { data, error } = await supabaseClient.from('live_streams').select('id,title,platform,channel,channel_url,is_live,starts_at').order('is_live', {ascending:false}).order('created_at', {ascending:false}).limit(20);
-    if (!error && liveEl) {
+    if (!error) {
       const anyLive = !!(data || []).some(s => s.is_live);
       const dot = document.getElementById('live-page-dot');
       const pill = document.getElementById('live-page-pill');
       const note = document.getElementById('live-page-note');
+      const navDot = document.getElementById('nav-live-dot');
+      const navLink = document.querySelector('.nav-live-link');
       if (dot) { dot.classList.toggle('is-live', anyLive); dot.classList.toggle('is-off', !anyLive); }
       if (pill) { pill.textContent = anyLive ? 'EN VIVO' : 'OFFLINE'; pill.classList.toggle('is-live', anyLive); }
       if (note) note.textContent = anyLive ? 'Hay una transmisión en vivo ahora mismo.' : 'Cuando haya una transmisión en vivo, aparece acá.';
-      liveEl.innerHTML = (data && data.length)
+      if (navDot) { navDot.classList.toggle('is-live', anyLive); navDot.classList.toggle('is-off', !anyLive); }
+      if (navLink) navLink.classList.toggle('is-live-now', anyLive);
+      if (liveEl) liveEl.innerHTML = (data && data.length)
         ? data.map(s => {
             const url = s.channel_url || (s.platform === 'twitch' && s.channel ? `https://twitch.tv/${encodeURIComponent(s.channel)}` : '#');
             const live = !!s.is_live;
@@ -585,6 +589,8 @@ function wireEcosystem() {
   });
 
   document.getElementById('admin-refresh-suggestions')?.addEventListener('click', () => loadAdminPanel());
+  document.getElementById('admin-refresh-users')?.addEventListener('click', () => loadAdminUsers());
+  document.getElementById('admin-user-search-form')?.addEventListener('submit', (e)=>{ e.preventDefault(); loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || ''); });
   document.getElementById('admin-creator-form')?.addEventListener('submit', adminAddCreator);
   document.getElementById('admin-live-form')?.addEventListener('submit', adminAddLive);
   document.getElementById('admin-tournament-form')?.addEventListener('submit', adminCreateTournament);
@@ -599,7 +605,38 @@ async function loadAdminPanel() {
   };
   if (!supabaseClient) return;
   if (!gate()) return;
-  await Promise.all([loadAdminSuggestions(), loadAdminCreators(), loadAdminLive(), loadAdminTournaments()]);
+  await Promise.all([loadAdminSuggestions(), loadAdminUsers(), loadAdminCreators(), loadAdminLive(), loadAdminTournaments()]);
+}
+
+async function loadAdminUsers(emailFilter='') {
+  const el = document.getElementById('admin-users'); if (!el) return;
+  let q = supabaseClient.from('profiles').select('id,email,display_name,role,created_at').order('created_at',{ascending:false}).limit(30);
+  const f = (emailFilter||'').trim().toLowerCase();
+  if (f) q = q.ilike('email', `%${f}%`);
+  const { data, error } = await q;
+  if (error) { el.innerHTML = '<div class="eco-empty">No se pudieron cargar usuarios (¿ejecutaste schema-admin-live.sql?).</div>'; return; }
+  const roles = ['public','socio','creador','admin'];
+  el.innerHTML = (data && data.length) ? data.map(u => `
+    <div class="eco-item">
+      <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
+      <span class="meta">${escapeHtml(u.email || 'sin email')} · rol: ${escapeHtml(u.role || 'public')}</span>
+      <div class="eco-actions">
+        <select class="admin-role-select" data-role-user="${u.id}">
+          ${roles.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
+        </select>
+        <button class="btn btn-outline btn-sm" data-role-save="${u.id}">Guardar rol</button>
+      </div>
+    </div>`).join('') : '<div class="eco-empty">No se encontraron usuarios.</div>';
+  el.querySelectorAll('[data-role-save]').forEach(btn => btn.addEventListener('click', async () => {
+    const id = btn.dataset.roleSave;
+    const sel = el.querySelector(`[data-role-user="${CSS.escape(id)}"]`);
+    const role = sel?.value || 'public';
+    const { error } = await supabaseClient.from('profiles').update({ role }).eq('id', id);
+    if (error) { showToast('No se pudo cambiar rol.'); console.warn(error); return; }
+    showToast('Rol actualizado.');
+    if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
+    loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
+  }));
 }
 
 async function loadAdminSuggestions() {
@@ -862,6 +899,11 @@ async function initAuth() {
 
 function gameShortName(name) {
   return ({ "Mobile Legends": "MLBB", "Free Fire": "Free Fire", "COD Mobile": "COD", "Blood Strike": "Blood" })[name] || name;
+}
+
+function applyPromosToBanner() {
+  const game = currentGame();
+  applyPromosToBanner();
 }
 
 function renderTabs() {
@@ -1463,7 +1505,6 @@ function initOrderForm() {
     clearNick(); setVerifyStatus("", verifyRule().hint); showToast("Datos borrados de este dispositivo.");
   });
 
-  loadPromos().then(() => { renderTabs(); });
   applyProfile();
   syncFaq();
 
@@ -1675,5 +1716,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   initPages();
   initTilt();
   observeReveal(document);
+  loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
   $("#year").textContent = new Date().getFullYear();
 });

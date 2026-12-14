@@ -357,6 +357,11 @@ button,input,select { font:inherit; }
 .eco-item .meta{display:block;color:var(--muted);font-size:13px;margin-top:4px;line-height:1.6}
 .eco-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .eco-actions .btn{min-height:38px;padding:8px 12px}
+.admin-role-select{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff}
+.admin-role-select option{color:#111}
+.nav-live-link{display:inline-flex;align-items:center;gap:8px}
+.nav-live-link .live-dot{width:8px;height:8px}
+.nav-live-link.is-live-now{color:#dfffee}
 @media (max-width:980px){.admin-grid{grid-template-columns:1fr}}
 
 /* live */
