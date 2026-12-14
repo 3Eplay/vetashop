@@ -680,11 +680,10 @@ function syncPaymentOptions() {
     if ([...pay.options].some(o=>o.value===prev)) pay.value = prev;
   }
   if (cur) {
-    const prev = cur.value;
-    const codes = ["ARS","PYG","USD","USDT"];
-    cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
     const isBinance = /binance/i.test(String(pay?.value || ''));
-    const wanted = isBinance ? 'USDT' : ((region && region.currency) || prev || 'ARS');
+    const codes = isBinance ? ["USDT"] : ["ARS","PYG","USD"];
+    cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
+    const wanted = isBinance ? 'USDT' : ((region && region.currency) || 'ARS');
     if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
     cur.disabled = isBinance;
   }
@@ -996,13 +995,6 @@ function initOrderForm() {
 
   $("#order-currency").addEventListener("change", (event) => {
     const wanted = event.target.value;
-    if (wanted === 'USDT') {
-      // USDT es moneda de pago (Binance), no moneda de catálogo.
-      const cur = $("#order-currency");
-      showToast('USDT se usa con método Binance. El precio del pack sigue en la moneda de la región.');
-      if (cur) cur.value = currentRegion().currency;
-      return;
-    }
     const game = currentGame();
     const match = game.regions.find(r => r.currency === wanted);
     if (match) {
