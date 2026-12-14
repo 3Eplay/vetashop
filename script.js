@@ -699,7 +699,8 @@ async function loadAdminUsers(emailFilter='') {
     }));
   } catch (e) {
     console.warn(e);
-    el.innerHTML = '<div class="eco-empty">No se pudieron cargar usuarios (faltan secrets server-side o SQL).</div>';
+    const msg = (e && e.message) ? e.message : 'error';
+    el.innerHTML = `<div class="eco-empty">No se pudieron cargar usuarios (${escapeHtml(msg)}). Revisá SUPABASE_SECRET_KEY (service_role) en Cloudflare y SQL.</div>`;
   }
 }
 
