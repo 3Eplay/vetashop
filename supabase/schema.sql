@@ -5,7 +5,7 @@ create table if not exists public.profiles (
   display_name text,
   whatsapp text,
   favorite_game text,
-  role text not null default 'public' check (role in ('public','socio','creador','capitan','admin','coowner','owner')),
+  role text not null default 'public' check (role in ('public','socio','creador','capitan','admin','programador','coowner','owner')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -78,7 +78,7 @@ create policy "teams manager insert" on public.teams for insert
 with check (
   auth.uid() = owner_id and exists (
     select 1 from public.profiles p
-    where p.id = auth.uid() and p.role in ('capitan','admin','owner','coowner')
+    where p.id = auth.uid() and p.role in ('capitan','admin','owner','coowner','programador')
   )
 );
 drop policy if exists "teams owner update" on public.teams;

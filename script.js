@@ -644,8 +644,8 @@ async function loadAdminUsers(emailFilter='') {
     const f = (emailFilter||'').trim().toLowerCase();
     const j = await adminApi('users', { params: f ? { email: f } : {} });
     const data = j.users || [];
-    const roles = ['public','socio','creador','capitan','admin','coowner','owner'];
-    const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',coowner:'Co-Owner',owner:'Owner'}[r]||r);
+    const roles = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
+    const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',coowner:'Co-Owner',owner:'Owner',programador:'Programador'}[r]||r);
     el.innerHTML = (data && data.length) ? data.map(u => `
       <div class="eco-item">
         <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
@@ -928,7 +928,7 @@ function requireAuth(msg) {
   return false;
 }
 function roleLabel(role = userRole()) {
-  return ({public:'Público', socio:'Socio', creador:'Creador', capitan:'Capitán', admin:'Admin', coowner:'Co-Owner', owner:'Owner'})[role] || 'Público';
+  return ({public:'Público', socio:'Socio', creador:'Creador', capitan:'Capitán', admin:'Admin', coowner:'Co-Owner', owner:'Owner', programador:'Programador'})[role] || 'Público';
 }
 function updateAuthUI() {
   const authed = !!currentUser;

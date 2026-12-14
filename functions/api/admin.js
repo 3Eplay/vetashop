@@ -30,7 +30,7 @@ async function getProfile(env, userId) {
 }
 
 function allowedByRole(role) {
-  return ['admin','owner','coowner'].includes(String(role||'').toLowerCase());
+  return ['admin','owner','coowner','programador'].includes(String(role||'').toLowerCase());
 }
 
 export async function onRequestOptions({ request }) { return new Response(null, { headers: corsHeaders(request) }); }
@@ -81,7 +81,7 @@ export async function onRequestPost({ request, env }) {
   if (action === 'set_role') {
     const id = clean(data.user_id, 80);
     const role = clean(data.role, 30).toLowerCase();
-    const allowed = ['public','socio','creador','capitan','admin','coowner','owner'];
+    const allowed = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
     if (!id || !allowed.includes(role)) return json({ ok:false, error:'bad_input' }, 400, ch);
     if (role === 'owner' && profile.role !== 'owner') return json({ ok:false, error:'only_owner_can_assign_owner' }, 403, ch);
     const r = await sb(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, { method:'PATCH', prefer:'return=representation', body:{ role } });
@@ -90,7 +90,7 @@ export async function onRequestPost({ request, env }) {
 
   if (action === 'set_perm') {
     const role = clean(data.role, 30).toLowerCase();
-    const allowed = ['public','socio','creador','capitan','admin','coowner','owner'];
+    const allowed = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
     const fields = ['can_buy','can_create_team','can_manage_tournaments','can_manage_live','can_manage_creators','can_manage_roles','can_manage_bans','can_view_suggestions'];
     if (!allowed.includes(role)) return json({ ok:false, error:'bad_role' }, 400, ch);
     const patch = {};

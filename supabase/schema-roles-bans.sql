@@ -1,7 +1,7 @@
 -- Roles, permissions, bans (run in Supabase SQL editor)
 
 create table if not exists public.role_permissions (
-  role text primary key check (role in ('public','socio','creador','capitan','admin','coowner','owner')),
+  role text primary key check (role in ('public','socio','creador','capitan','admin','programador','coowner','owner')),
   can_buy boolean not null default true,
   can_create_team boolean not null default false,
   can_manage_tournaments boolean not null default false,
@@ -20,6 +20,7 @@ values
   ('creador', true, false, false, false, false, false, false, false),
   ('capitan', true, true, false, false, false, false, false, false),
   ('admin', true, true, true, true, true, false, false, true),
+  ('programador', true, true, true, true, true, true, true, true),
   ('coowner', true, true, true, true, true, true, true, true),
   ('owner', true, true, true, true, true, true, true, true)
 on conflict (role) do nothing;

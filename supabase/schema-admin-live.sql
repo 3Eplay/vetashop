@@ -7,7 +7,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin','owner','coowner'));
+  select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin','owner','coowner','programador'));
 $$;
 
 -- Profiles: allow admins to read/update roles
@@ -127,7 +127,7 @@ begin
   if is_creator then
     update public.profiles
       set role = 'creador', updated_at = now()
-      where id = auth.uid() and role not in ('admin','owner','coowner','capitan');
+      where id = auth.uid() and role not in ('admin','owner','coowner','programador','capitan');
   end if;
 end;
 $$;
@@ -141,13 +141,13 @@ create policy "teams manager insert" on public.teams for insert
 with check (
   auth.uid() = owner_id and exists (
     select 1 from public.profiles p
-    where p.id = auth.uid() and p.role in ('capitan','admin','owner','coowner')
+    where p.id = auth.uid() and p.role in ('capitan','admin','owner','coowner','programador')
   )
 );
 
 -- Expand profiles role check safely (if table already existed)
 alter table public.profiles drop constraint if exists profiles_role_check;
-alter table public.profiles add constraint profiles_role_check check (role in ('public','socio','creador','capitan','admin','coowner','owner'));
+alter table public.profiles add constraint profiles_role_check check (role in ('public','socio','creador','capitan','admin','programador','coowner','owner'));
 
 
 -- Remove old permissive team insert policy (run once)
