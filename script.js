@@ -505,7 +505,11 @@ function wireEcosystem() {
     if (!supabaseClient) { if (out) { out.textContent = 'No se pudo enviar ahora. Escribinos por WhatsApp.'; out.className='form-note err'; } return; }
     if (out) { out.textContent = 'Enviando...'; out.className='form-note'; }
     const { error } = await supabaseClient.from('suggestions').insert({ message, name, contact, user_id: currentUser?.id || null });
-    if (error) { if (out) { out.textContent = 'No se pudo enviar. Probá de nuevo.'; out.className='form-note err'; } console.warn('suggestion', error); return; }
+    if (error) {
+      console.warn('suggestion', error);
+      if (out) { out.textContent = 'No se pudo enviar (falta configurar tabla suggestions en Supabase).'; out.className='form-note err'; }
+      return;
+    }
     document.getElementById('suggestion-form')?.reset();
     if (out) { out.textContent = '¡Gracias! Recibimos tu sugerencia.'; out.className='form-note ok'; }
     showToast('Sugerencia enviada.');
@@ -915,6 +919,10 @@ function initPages() {
   });
   const hash = (location.hash || '').replace('#','').toLowerCase();
   goPage(map[hash] || 'home', false);
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace('#','').toLowerCase();
+    if (map[h]) goPage(map[h], false);
+  });
   if ((hash === 'pedido' || hash === 'packs') && (map[hash] === 'shop')) {
     requestAnimationFrame(() => { const el = document.getElementById(hash); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
   }
@@ -1449,9 +1457,9 @@ function handlePaymentReturn() {
 document.addEventListener("DOMContentLoaded", async () => {
   initFromUrl();
   handlePaymentReturn();
-  await loadConfig();
-  await loadCatalog();
-  await initAuth();
+  try { await loadConfig(); } catch {}
+  try { await loadCatalog(); } catch {}
+  try { await initAuth(); } catch (e) { console.warn('initAuth', e); }
   wireEcosystem();
   renderTabs();
   renderCatalog();
