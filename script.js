@@ -11,6 +11,7 @@ const CONFIG = {
 let supabaseClient = null;
 let currentUser = null;
 let currentProfile = null;
+let ecoLoadedFor = '';
 
 const CURRENCIES = {
   ARS: { prefix: "$", suffix: " ARS", locale: "es-AR", decimals: 0 },
@@ -446,9 +447,87 @@ function setAuthMsg(text, kind) {
   el.textContent = text || '';
   el.className = 'form-note ' + (kind || '');
 }
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function loadEcosystem() {
+  const teamsEl = document.getElementById('teams-list');
+  const tournEl = document.getElementById('tournaments-list');
+  if (!supabaseClient) return;
+  if (!currentUser) {
+    currentProfile = null;
+    if (teamsEl) teamsEl.innerHTML = '<div class="eco-empty">Iniciá sesión para ver tus equipos.</div>';
+    const pmsg = document.getElementById('eco-profile-msg'); if (pmsg) pmsg.textContent = 'Iniciá sesión para editar tu perfil.';
+    return;
+  }
+  if (ecoLoadedFor === currentUser.id) return;
+  ecoLoadedFor = currentUser.id;
+  try {
+    const prof = await supabaseClient.from('profiles').select('id,email,display_name,whatsapp,favorite_game,role').eq('id', currentUser.id).maybeSingle();
+    if (!prof.error && prof.data) {
+      currentProfile = prof.data;
+      const n = document.getElementById('eco-name'); if (n) n.value = prof.data.display_name || '';
+      const w = document.getElementById('eco-whatsapp'); if (w) w.value = prof.data.whatsapp || '';
+      const g = document.getElementById('eco-game'); if (g) g.value = prof.data.favorite_game || '';
+      updateAuthUI();
+    } else {
+      // create minimal profile if table exists but row missing
+      const payload = { id: currentUser.id, email: currentUser.email || null, display_name: currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || '' };
+      const ins = await supabaseClient.from('profiles').upsert(payload, { onConflict: 'id' }).select().maybeSingle();
+      if (!ins.error && ins.data) { currentProfile = ins.data; updateAuthUI(); }
+    }
+  } catch {}
+  try {
+    const { data, error } = await supabaseClient.from('teams').select('id,name,game,tag,created_at').eq('owner_id', currentUser.id).order('created_at', { ascending:false }).limit(10);
+    if (!error && teamsEl) {
+      teamsEl.innerHTML = (data && data.length)
+        ? data.map(t => `<div class="eco-item"><strong>${escapeHtml(t.name)}</strong><span>${escapeHtml((t.game||'Juego').toUpperCase())}${t.tag ? ' · '+escapeHtml(t.tag):''}</span></div>`).join('')
+        : '<div class="eco-empty">Todavía no creaste equipos.</div>';
+    }
+  } catch { if (teamsEl) teamsEl.innerHTML = '<div class="eco-empty">No se pudieron cargar equipos (ejecutá supabase/schema.sql).</div>'; }
+  try {
+    const { data, error } = await supabaseClient.from('tournaments').select('id,title,game,status,starts_at,prize').neq('status','draft').order('starts_at', { ascending:true }).limit(10);
+    if (!error && tournEl) {
+      tournEl.innerHTML = (data && data.length)
+        ? data.map(t => `<div class="eco-item"><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml((t.game||'Multi').toUpperCase())} · ${escapeHtml(t.status||'')}</span></div>`).join('')
+        : '<div class="eco-empty">Todavía no hay torneos publicados.</div>';
+    }
+  } catch { if (tournEl) tournEl.innerHTML = '<div class="eco-empty">No se pudieron cargar torneos (ejecutá supabase/schema.sql).</div>'; }
+}
+function wireEcosystem() {
+  document.getElementById('profile-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireAuth('Iniciá sesión para guardar tu perfil.')) return;
+    const payload = {
+      id: currentUser.id,
+      email: currentUser.email || null,
+      display_name: document.getElementById('eco-name')?.value.trim() || null,
+      whatsapp: document.getElementById('eco-whatsapp')?.value.trim() || null,
+      favorite_game: document.getElementById('eco-game')?.value || null,
+    };
+    const { data, error } = await supabaseClient.from('profiles').upsert(payload, { onConflict:'id' }).select().maybeSingle();
+    if (error) { showToast('No se pudo guardar el perfil.'); console.warn('profile save', error); return; }
+    currentProfile = data || payload;
+    updateAuthUI();
+    showToast('Perfil guardado.');
+  });
+  document.getElementById('team-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireAuth('Iniciá sesión para crear un equipo.')) return;
+    const name = document.getElementById('team-name')?.value.trim();
+    const game = document.getElementById('team-game')?.value || null;
+    if (!name) { showToast('Poné un nombre para el equipo.'); return; }
+    const { error } = await supabaseClient.from('teams').insert({ name, game, owner_id: currentUser.id });
+    if (error) { showToast('No se pudo crear el equipo.'); console.warn('team create', error); return; }
+    document.getElementById('team-name').value = '';
+    ecoLoadedFor = '';
+    await loadEcosystem();
+    showToast('Equipo creado.');
+  });
+}
 function userRole() {
-  const r = (currentUser?.app_metadata?.role || currentUser?.user_metadata?.role || 'public').toString().toLowerCase();
-  return ['public','socio','creador'].includes(r) ? r : 'public';
+  const r = (currentProfile?.role || currentUser?.app_metadata?.role || currentUser?.user_metadata?.role || 'public').toString().toLowerCase();
+  return ['public','socio','creador','admin'].includes(r) ? r : 'public';
 }
 function openAuthGate(msg) {
   const g = document.getElementById('auth-gate');
@@ -473,12 +552,14 @@ function updateAuthUI() {
   const out = document.getElementById('auth-logout');
   const openBtn = document.getElementById('auth-open');
   const role = userRole();
-  const roleLabel = role === 'socio' ? 'Socio' : role === 'creador' ? 'Creador' : 'Público';
+  const roleLabel = role === 'socio' ? 'Socio' : role === 'creador' ? 'Creador' : role === 'admin' ? 'Admin' : 'Público';
   if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? `${(currentUser.email || currentUser.user_metadata?.full_name || 'Cuenta')} · ${roleLabel}` : ''; }
   if (out) out.style.display = authed ? '' : 'none';
   if (openBtn) { openBtn.style.display = authed ? 'none' : ''; openBtn.textContent = 'Ingresar'; }
   const note = document.getElementById('tier-note');
   if (note) note.textContent = authed ? `Precio aplicado: ${roleLabel} (Nivel 1 por defecto).` : 'Ingresá para comprar. Los precios públicos se muestran por defecto.';
+  const ecoRole = document.getElementById('eco-role'); if (ecoRole) ecoRole.textContent = roleLabel;
+  const ecoMsg = document.getElementById('eco-profile-msg'); if (ecoMsg) ecoMsg.textContent = authed ? 'Perfil de tu cuenta VetaShop.' : 'Iniciá sesión para editar tu perfil.';
   if (authed) {
     closeAuthGate();
     const pe = document.getElementById('profile-email');
@@ -499,9 +580,16 @@ async function initAuth() {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
-  const applySession = (session) => {
+  const applySession = async (session) => {
     currentUser = session?.user || null;
+    ecoLoadedFor = '';
     updateAuthUI();
+    if (currentUser) await loadEcosystem();
+    else {
+      currentProfile = null;
+      const teamsEl = document.getElementById('teams-list');
+      if (teamsEl) teamsEl.innerHTML = '<div class="eco-empty">Iniciá sesión para ver tus equipos.</div>';
+    }
   };
 
   const { data } = await supabaseClient.auth.getSession();
@@ -545,7 +633,11 @@ async function initAuth() {
   document.getElementById('auth-logout')?.addEventListener('click', async () => {
     await supabaseClient.auth.signOut();
     currentUser = null;
+    currentProfile = null;
+    ecoLoadedFor = '';
     updateAuthUI();
+    const teamsEl = document.getElementById('teams-list');
+    if (teamsEl) teamsEl.innerHTML = '<div class="eco-empty">Iniciá sesión para ver tus equipos.</div>';
     setAuthMsg('Sesión cerrada.');
   });
   document.getElementById('auth-open')?.addEventListener('click', () => openAuthGate('Iniciá sesión para comprar.'));
@@ -1309,6 +1401,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadConfig();
   await loadCatalog();
   await initAuth();
+  wireEcosystem();
   renderTabs();
   renderCatalog();
   fillForm();

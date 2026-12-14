@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261213t">
+  <link rel="stylesheet" href="styles.css?v=20261214a">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -26,6 +26,7 @@
     <nav class="nav-links" aria-label="Principal">
       <a href="#como">Cómo comprar</a>
       <a href="#packs">Packs</a>
+      <a href="#ecosistema">Ecosistema</a>
       <a href="#pedido">Armar pedido</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -320,6 +321,58 @@
       </div>
     </section>
 
+    <section class="section" id="ecosistema">
+      <div class="section-head reveal">
+        <span class="eyebrow">Ecosistema Veta</span>
+        <h2>Tu cuenta, tu equipo, tus torneos</h2>
+        <p>Una sola cuenta para comprar, competir y representar a tu comunidad.</p>
+      </div>
+      <div class="eco-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Mi perfil</h3><span id="eco-role" class="eco-pill">Público</span></div>
+          <p class="form-note" id="eco-profile-msg">Iniciá sesión para editar tu perfil.</p>
+          <form id="profile-form" class="eco-form" novalidate>
+            <label>Nombre visible<input id="eco-name" placeholder="Tu nick o nombre"></label>
+            <label>WhatsApp<input id="eco-whatsapp" placeholder="+54 9 ..." inputmode="tel"></label>
+            <label>Juego principal
+              <select id="eco-game">
+                <option value="">Elegir...</option>
+                <option value="mlbb">Mobile Legends</option>
+                <option value="freefire">Free Fire</option>
+                <option value="cod">COD Mobile</option>
+                <option value="bloodstrike">Blood Strike</option>
+              </select>
+            </label>
+            <div class="auth-actions auth-actions-row">
+              <button type="submit" class="btn btn-primary btn-sm">Guardar perfil</button>
+            </div>
+          </form>
+        </article>
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Equipos</h3><span class="eco-pill">Beta</span></div>
+          <p class="form-note">Creá tu equipo para futuros torneos.</p>
+          <form id="team-form" class="eco-form" novalidate>
+            <label>Nombre del equipo<input id="team-name" placeholder="Ej: Veta Esports"></label>
+            <label>Juego
+              <select id="team-game">
+                <option value="mlbb">Mobile Legends</option>
+                <option value="freefire">Free Fire</option>
+                <option value="cod">COD Mobile</option>
+                <option value="bloodstrike">Blood Strike</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-outline btn-sm">Crear equipo</button>
+          </form>
+          <div id="teams-list" class="eco-list"><div class="eco-empty">Iniciá sesión para ver tus equipos.</div></div>
+        </article>
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Próximamente</span></div>
+          <p class="form-note">Próximas competencias del ecosistema Veta.</p>
+          <div id="tournaments-list" class="eco-list"><div class="eco-empty">Todavía no hay torneos publicados.</div></div>
+        </article>
+      </div>
+    </section>
+
     <section class="section" id="faq">
       <div class="section-head reveal">
         <span class="eyebrow">Dudas frecuentes</span>
@@ -397,6 +450,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261213t"></script>
+  <script src="script.js?v=20261214a"></script>
 </body>
 </html>
