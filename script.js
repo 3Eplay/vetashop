@@ -667,15 +667,15 @@ function fillForm() {
   }
 }
 
-function paymentMethods() { return ["Mercado Pago", "Transferencia", "Tarjeta (crédito/débito)", "USDT (Binance)", "Efectivo / acordar por WhatsApp"]; }
-function currencyLabel(c){ return ({ARS:"ARS (pesos argentinos)",PYG:"PYG (guaraníes)",USD:"USD (dólares)"})[c]||c; }
+function paymentMethods() { return ["Mercado Pago", "Transferencia", "Tarjeta (crédito/débito)", "Binance (USDT)", "Efectivo / acordar por WhatsApp"]; }
+function currencyLabel(c){ return ({ARS:"ARS (pesos argentinos)",PYG:"PYG (guaraníes)",USD:"USD (dólares)",USDT:"USDT (cripto)"})[c]||c; }
 function syncPaymentOptions() {
   const region = currentRegion();
   const cur = $("#order-currency");
   const pay = $("#order-payment");
   if (cur) {
     const prev = cur.value;
-    const codes = ["ARS","PYG","USD"];
+    const codes = ["ARS","PYG","USD","USDT"];
     cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
     const wanted = (region && region.currency) || prev || "ARS";
     if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
@@ -809,7 +809,7 @@ function syncFaq() {
   const del = ({ mlbb:'Suele ser instantánea después de confirmar el pago.', freefire:'Normalmente entre 5 y 15 minutos después de confirmar el pago.', cod:'Normalmente entre 2 y 10 minutos después de confirmar el pago.', bloodstrike:'Normalmente entre 2 y 10 minutos después de confirmar el pago.' })[g.id] || 'Normalmente entre 2 y 10 minutos después de confirmar el pago.';
   const dat = ({ mlbb:'Solo tu ID y Server/Zone ID. Nunca te pedimos contraseña.', freefire:'Solo tu ID de jugador (Player ID). Nunca te pedimos contraseña.', cod:'Solo tu UID. Nunca te pedimos contraseña.', bloodstrike:'Solo tu ID de usuario (User ID). Nunca te pedimos contraseña.' })[g.id] || 'Solo tu ID de jugador y, si aplica, el server. Nunca te pedimos contraseña.';
   const money = ({ ARS:'pesos argentinos (ARS)', PYG:'guaraníes (PYG)', USD:'dólares (USD)' })[r.currency] || `la moneda de la región (${r.currency})`;
-  const payTxt = ({ ARS:'Podés pagar con transferencia o Mercado Pago (y también USDT si coordinamos).', PYG:'Coordinamos pago local en PYG o USDT según disponibilidad.', USD:'Coordinamos pago en USD/USDT según disponibilidad.' })[r.currency] || 'Coordinamos el método de pago según tu país antes de la recarga.';
+  const payTxt = ({ ARS:'Podés pagar con transferencia o Mercado Pago (y también Binance/USDT si coordinamos).', PYG:'Coordinamos pago local en PYG o Binance/USDT según disponibilidad.', USD:'Coordinamos pago en USD o Binance/USDT según disponibilidad.' })[r.currency] || 'Coordinamos el método de pago según tu país antes de la recarga.';
   if (delivery) delivery.textContent = del + ' En horarios de alta demanda puede demorar un poco más.';
   if (data) data.textContent = dat;
   if (pay) pay.textContent = payTxt;
@@ -995,6 +995,13 @@ function initOrderForm() {
 
   $("#order-currency").addEventListener("change", (event) => {
     const wanted = event.target.value;
+    if (wanted === 'USDT') {
+      // USDT es moneda de pago (Binance), no moneda de catálogo.
+      const cur = $("#order-currency");
+      showToast('USDT se usa con método Binance. El precio del pack sigue en la moneda de la región.');
+      if (cur) cur.value = currentRegion().currency;
+      return;
+    }
     const game = currentGame();
     const match = game.regions.find(r => r.currency === wanted);
     if (match) {
@@ -1004,6 +1011,17 @@ function initOrderForm() {
     } else {
       syncPaymentOptions();
       showToast(`No hay precios en ${wanted} para este juego. Elegí otra moneda.`);
+    }
+  });
+
+  $("#order-payment").addEventListener("change", (event) => {
+    const p = String(event.target.value || '');
+    const cur = $("#order-currency");
+    if (/binance/i.test(p) && cur) {
+      cur.value = 'USDT';
+      showToast('Método Binance: se paga en USDT.');
+    } else if (cur && cur.value === 'USDT') {
+      cur.value = currentRegion().currency;
     }
   });
 
@@ -1109,10 +1127,15 @@ function initOrderForm() {
     const nick = nickInput.value.trim();
     const country = $("#order-country").value.trim();
     const payment = $("#order-payment").value;
-    const currency = $("#order-currency")?.value || region.currency;
-    if (currency !== region.currency) {
+    let currency = $("#order-currency")?.value || region.currency;
+    const isBinance = /binance/i.test(String(payment||''));
+    if (isBinance) {
+      currency = 'USDT';
+      const cur = $("#order-currency"); if (cur) cur.value = 'USDT';
+    } else if (currency !== region.currency) {
       showToast(`El cobro se hace en ${region.currency} para esta región/pack.`);
       $("#order-currency").value = region.currency;
+      currency = region.currency;
     }
     const fullName = $("#profile-name")?.value.trim();
     const dni = $("#profile-dni")?.value.trim();
@@ -1186,7 +1209,9 @@ function initOrderForm() {
     }
     if (checkoutUrl) {
       lines.push(`Pago: ${checkoutUrl}`);
-      window.location.replace(checkoutUrl);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobile) window.location.href = checkoutUrl;
+      else window.location.assign(checkoutUrl);
       return;
     }
     const manual = /transfer|usdt|efectivo|acordar|whats/i.test(String(payment||''));
