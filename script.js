@@ -673,19 +673,20 @@ function syncPaymentOptions() {
   const region = currentRegion();
   const cur = $("#order-currency");
   const pay = $("#order-payment");
-  if (cur) {
-    const prev = cur.value;
-    const codes = ["ARS","PYG","USD","USDT"];
-    cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
-    const wanted = (region && region.currency) || prev || "ARS";
-    if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
-    cur.disabled = false;
-  }
   if (pay) {
     const prev = pay.value;
     const opts = paymentMethods();
     pay.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join("");
     if ([...pay.options].some(o=>o.value===prev)) pay.value = prev;
+  }
+  if (cur) {
+    const prev = cur.value;
+    const codes = ["ARS","PYG","USD","USDT"];
+    cur.innerHTML = codes.map(c => `<option value="${c}">${currencyLabel(c)}</option>`).join("");
+    const isBinance = /binance/i.test(String(pay?.value || ''));
+    const wanted = isBinance ? 'USDT' : ((region && region.currency) || prev || 'ARS');
+    if ([...cur.options].some(o=>o.value===wanted)) cur.value = wanted;
+    cur.disabled = isBinance;
   }
 }
 function syncCountryFromRegion() {
@@ -1019,9 +1020,11 @@ function initOrderForm() {
     const cur = $("#order-currency");
     if (/binance/i.test(p) && cur) {
       cur.value = 'USDT';
-      showToast('Método Binance: se paga en USDT.');
-    } else if (cur && cur.value === 'USDT') {
-      cur.value = currentRegion().currency;
+      cur.disabled = true;
+      showToast('Método Binance: moneda fijada en USDT.');
+    } else if (cur) {
+      cur.disabled = false;
+      if (cur.value === 'USDT') cur.value = currentRegion().currency;
     }
   });
 
