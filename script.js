@@ -868,6 +868,42 @@ function wireLinks() {
   });
 }
 
+function goPage(page, pushHash = true) {
+  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq']);
+  const target = allowed.has(page) ? page : 'home';
+  document.querySelectorAll('[data-page-view]').forEach(p => p.classList.toggle('active', p.dataset.pageView === target));
+  document.querySelectorAll('.nav-links [data-page]').forEach(a => a.classList.toggle('active', a.dataset.page === target));
+  document.querySelectorAll(`[data-page-view="${target}"] .reveal`).forEach(el => el.classList.add('show'));
+  if (pushHash) {
+    const hash = target === 'home' ? '#inicio' : (target === 'shop' ? '#tienda' : '#' + target);
+    history.replaceState(null, '', hash);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (target === 'perfil' || target === 'equipos' || target === 'torneos') loadEcosystem();
+}
+function initPages() {
+  document.querySelectorAll('.nav-links [data-page]').forEach(a => {
+    a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page); });
+  });
+  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq' };
+  document.querySelectorAll('a[href="#pedido"], a[href="#packs"], a[href="#tienda"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      goPage('shop');
+      const id = a.getAttribute('href').replace('#','');
+      requestAnimationFrame(() => { const el = document.getElementById(id === 'tienda' ? 'packs' : id); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
+    });
+  });
+  document.querySelectorAll('a[href="#inicio"]').forEach(a => {
+    if (a.closest('.nav-links')) return;
+    a.addEventListener('click', (e) => { e.preventDefault(); goPage('home'); });
+  });
+  const hash = (location.hash || '').replace('#','').toLowerCase();
+  goPage(map[hash] || 'home', false);
+  if ((hash === 'pedido' || hash === 'packs') && (map[hash] === 'shop')) {
+    requestAnimationFrame(() => { const el = document.getElementById(hash); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
+  }
+}
 function initNav() {
   const nav = document.querySelector(".nav");
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 24);
@@ -1410,6 +1446,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initPackPicks();
   wireLinks();
   initNav();
+  initPages();
   initTilt();
   observeReveal(document);
   $("#year").textContent = new Date().getFullYear();

@@ -34,7 +34,14 @@ button,input,select { font:inherit; }
 .brand-text em { font-style:normal; color:var(--muted-2); }
 .nav-links { display:flex; gap:26px; margin-left:auto; font-size:.9rem; font-weight:500; color:var(--muted); }
 .nav-links a:hover { color:var(--ink); }
+.nav-links a.active { color:var(--ink); }
+.nav-links a.active::after { width:100%; }
 .nav-cta { margin-left:8px; }
+.page-view{display:none}
+.page-view.active{display:block;animation:pageFade .22s ease}
+@keyframes pageFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eco-page-grid{display:grid;grid-template-columns:1fr;gap:24px;max-width:900px}
+
 
 .btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:46px; padding:12px 22px; border-radius:12px; border:1px solid transparent; font-weight:700; font-size:.92rem; cursor:pointer; transition:transform .2s, background .2s, border-color .2s, color .2s; white-space:nowrap; }
 .btn:hover { transform:translateY(-1px); }

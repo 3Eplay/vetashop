@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214b">
+  <link rel="stylesheet" href="styles.css?v=20261214d">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -24,11 +24,12 @@
       <span class="brand-text">Veta<em>Shop</em></span>
     </a>
     <nav class="nav-links" aria-label="Principal">
-      <a href="#como">Cómo comprar</a>
-      <a href="#packs">Packs</a>
-      <a href="#ecosistema">Ecosistema</a>
-      <a href="#pedido">Armar pedido</a>
-      <a href="#faq">FAQ</a>
+      <a href="#inicio" data-page="home" class="active">Inicio</a>
+      <a href="#pedido" data-page="shop">Tienda</a>
+      <a href="#torneos" data-page="torneos">Torneos</a>
+      <a href="#equipos" data-page="equipos">Equipos</a>
+      <a href="#perfil" data-page="perfil">Mi cuenta</a>
+      <a href="#faq" data-page="faq">FAQ</a>
     </nav>
     <div class="nav-user">
       <span id="user-pill" class="user-pill" style="display:none"></span>
@@ -75,6 +76,7 @@
       </div>
     </section>
 
+    <div class="page-view active" id="page-home" data-page-view="home">
     <section class="hero" id="inicio">
       <div class="hero-copy reveal">
         <span class="pill"><span class="pill-dot"></span> Stock disponible las 24 hs</span>
@@ -163,6 +165,52 @@
       </div>
     </section>
 
+    <section class="section benefits-section">
+      <div class="section-head reveal">
+        <span class="eyebrow">Por qué elegirnos</span>
+        <h2>Confianza de jugador a jugador</h2>
+      </div>
+      <div class="benefits">
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+          </div>
+          <h3>Coordinación rápida</h3>
+          <p>Te respondemos por WhatsApp y coordinamos la recarga al momento.</p>
+        </article>
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5Z"/><path d="m9 12 2 2 4-5"/></svg>
+          </div>
+          <h3>Compra segura</h3>
+          <p>Verificamos tu ID y nick antes de coordinar el pago. Cero errores.</p>
+        </article>
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+          </div>
+          <h3>Moneda por región</h3>
+          <p>Mostramos la moneda de tu país. Si no está, consultanos.</p>
+        </article>
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>
+          </div>
+          <h3>Trato directo</h3>
+          <p>Sin bots ni formularios eternos. Hablás con una persona real.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta-final reveal">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <img class="cta-logo" src="assets/logo-full-light.png" alt="VetaShop" width="640" height="707">
+      <h2>Tu próxima recarga está a un mensaje</h2>
+      <p>Escribinos y coordinamos el pack que necesitás en el momento.</p>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-shop" data-page-view="shop">
     <section class="section" id="packs">
       <div class="section-head reveal">
         <span class="eyebrow">Elegí tu juego</span>
@@ -291,43 +339,16 @@
         </form>
       </div>
     </section>
+    </div>
 
-    <section class="section benefits-section">
+    <div class="page-view" id="page-perfil" data-page-view="perfil">
+    <section class="section" id="perfil">
       <div class="section-head reveal">
-        <span class="eyebrow">Por qué elegirnos</span>
-        <h2>Confianza de jugador a jugador</h2>
+        <span class="eyebrow">Mi cuenta</span>
+        <h2>Tu perfil VetaShop</h2>
+        <p>Tu cuenta para comprar, competir y representar a tu comunidad.</p>
       </div>
-      <div class="benefits">
-        <article class="benefit reveal">
-          <div class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9 22l8.5-11.5H11L13 2Z"/></svg></div>
-          <h3>Entrega express</h3>
-          <p>Promedio de 2 a 10 minutos desde que confirmás el pago.</p>
-        </article>
-        <article class="benefit reveal">
-          <div class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg></div>
-          <h3>Operación segura</h3>
-          <p>Sin pedir contraseñas. Solo tu ID de jugador.</p>
-        </article>
-        <article class="benefit reveal">
-          <div class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></div>
-          <h3>Soporte real</h3>
-          <p>Atención directa por WhatsApp antes y después de comprar.</p>
-        </article>
-        <article class="benefit reveal">
-          <div class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><path d="M7.5 7.5h.01"/></svg></div>
-          <h3>Mejor precio</h3>
-          <p>Tarifas en tu moneda local, sin cargos ocultos ni comisiones extra.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="ecosistema">
-      <div class="section-head reveal">
-        <span class="eyebrow">Ecosistema Veta</span>
-        <h2>Tu cuenta, tu equipo, tus torneos</h2>
-        <p>Una sola cuenta para comprar, competir y representar a tu comunidad.</p>
-      </div>
-      <div class="eco-grid">
+      <div class="eco-page-grid">
         <article class="eco-card reveal">
           <div class="eco-card-head"><h3>Mi perfil</h3><span id="eco-role" class="eco-pill">Público</span></div>
           <p class="form-note" id="eco-profile-msg">Iniciá sesión para editar tu perfil.</p>
@@ -348,9 +369,21 @@
             </div>
           </form>
         </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-equipos" data-page-view="equipos">
+    <section class="section" id="equipos">
+      <div class="section-head reveal">
+        <span class="eyebrow">Comunidad</span>
+        <h2>Equipos</h2>
+        <p>Creá tu equipo para futuros torneos.</p>
+      </div>
+      <div class="eco-page-grid">
         <article class="eco-card reveal">
-          <div class="eco-card-head"><h3>Equipos</h3><span class="eco-pill">Beta</span></div>
-          <p class="form-note">Creá tu equipo para futuros torneos.</p>
+          <div class="eco-card-head"><h3>Mis equipos</h3><span class="eco-pill">Beta</span></div>
+          <p class="form-note">Gestioná los equipos donde sos capitán.</p>
           <form id="team-form" class="eco-form" novalidate>
             <label>Nombre del equipo<input id="team-name" placeholder="Ej: Veta Esports"></label>
             <label>Juego
@@ -365,14 +398,28 @@
           </form>
           <div id="teams-list" class="eco-list"><div class="eco-empty">Iniciá sesión para ver tus equipos.</div></div>
         </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-torneos" data-page-view="torneos">
+    <section class="section" id="torneos">
+      <div class="section-head reveal">
+        <span class="eyebrow">Competitivo</span>
+        <h2>Torneos</h2>
+        <p>Próximas competencias del ecosistema Veta.</p>
+      </div>
+      <div class="eco-page-grid">
         <article class="eco-card reveal">
           <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Próximamente</span></div>
-          <p class="form-note">Próximas competencias del ecosistema Veta.</p>
+          <p class="form-note">Inscripciones y brackets disponibles cuando haya torneos publicados.</p>
           <div id="tournaments-list" class="eco-list"><div class="eco-empty">Todavía no hay torneos publicados.</div></div>
         </article>
       </div>
     </section>
+    </div>
 
+    <div class="page-view" id="page-faq" data-page-view="faq">
     <section class="section" id="faq">
       <div class="section-head reveal">
         <span class="eyebrow">Dudas frecuentes</span>
@@ -405,13 +452,7 @@
         </details>
       </div>
     </section>
-
-    <section class="cta-final reveal">
-      <div class="cta-glow" aria-hidden="true"></div>
-      <img class="cta-logo" src="assets/logo-full-light.png" alt="VetaShop" width="640" height="707">
-      <h2>Tu próxima recarga está a un mensaje</h2>
-      <p>Escribinos y coordinamos el pack que necesitás en el momento.</p>
-    </section>
+    </div>
   </main>
 
   <footer class="footer">
@@ -450,6 +491,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214a"></script>
+  <script src="script.js?v=20261214d"></script>
 </body>
 </html>
