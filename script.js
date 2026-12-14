@@ -645,21 +645,51 @@ async function loadAdminUsers(emailFilter='') {
     const j = await adminApi('users', { params: f ? { email: f } : {} });
     const data = j.users || [];
     const roles = ['public','socio','creador','capitan','admin','coowner','owner'];
+    const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',coowner:'Co-Owner',owner:'Owner'}[r]||r);
     el.innerHTML = (data && data.length) ? data.map(u => `
       <div class="eco-item">
         <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
-        <span class="meta">${escapeHtml(u.email || 'sin email')} · rol: ${escapeHtml(u.role || 'public')}</span>
+        <span class="meta">${escapeHtml(u.email || 'sin email')} · rol: ${escapeHtml(roleLabel(u.role || 'public'))}</span>
         <div class="eco-actions">
-          <select class="admin-role-select" data-role-user="${u.id}">
-            ${roles.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
-          </select>
+          <div class="role-picker" data-role-picker="${u.id}" data-value="${escapeHtml(u.role || 'public')}">
+            <button type="button" class="role-picker-btn" data-role-toggle="${u.id}">
+              <span class="role-picker-left"><span class="role-dot role-${escapeHtml(u.role || 'public')}"></span><span class="role-picker-text">${escapeHtml(roleLabel(u.role || 'public'))}</span></span>
+              <span class="role-picker-caret">▾</span>
+            </button>
+            <div class="role-picker-menu">
+              ${roles.map(r=>`<button type="button" class="role-option ${u.role===r?'selected':''}" data-role-pick="${u.id}" data-role-value="${r}"><span class="role-dot role-${r}"></span><span>${roleLabel(r)}</span></button>`).join('')}
+            </div>
+          </div>
           <button class="btn btn-outline btn-sm" data-role-save="${u.id}">Guardar rol</button>
         </div>
       </div>`).join('') : '<div class="eco-empty">No se encontraron usuarios.</div>';
+
+    el.querySelectorAll('[data-role-toggle]').forEach(btn => btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const wrap = btn.closest('.role-picker');
+      el.querySelectorAll('.role-picker.open').forEach(p => { if (p !== wrap) p.classList.remove('open'); });
+      wrap?.classList.toggle('open');
+    }));
+    el.querySelectorAll('[data-role-pick]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.rolePick;
+      const role = btn.dataset.roleValue;
+      const wrap = el.querySelector(`[data-role-picker="${CSS.escape(id)}"]`);
+      if (!wrap) return;
+      wrap.dataset.value = role;
+      wrap.querySelector('.role-picker-text').textContent = roleLabel(role);
+      const dot = wrap.querySelector('.role-picker-btn .role-dot');
+      if (dot) dot.className = `role-dot role-${role}`;
+      wrap.querySelectorAll('.role-option').forEach(o => o.classList.toggle('selected', o.dataset.roleValue === role));
+      wrap.classList.remove('open');
+    }));
+    document.addEventListener('click', (ev) => {
+      if (!ev.target.closest('.role-picker')) el.querySelectorAll('.role-picker.open').forEach(p => p.classList.remove('open'));
+    }, { once: true });
+
     el.querySelectorAll('[data-role-save]').forEach(btn => btn.addEventListener('click', async () => {
       const id = btn.dataset.roleSave;
-      const sel = el.querySelector(`[data-role-user="${CSS.escape(id)}"]`);
-      const role = sel?.value || 'public';
+      const wrap = el.querySelector(`[data-role-picker="${CSS.escape(id)}"]`);
+      const role = wrap?.dataset.value || 'public';
       try {
         await adminApi('set_role', { method:'POST', body:{ user_id:id, role } });
         showToast('Rol actualizado.');
