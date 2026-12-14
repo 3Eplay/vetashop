@@ -5,7 +5,7 @@ create table if not exists public.profiles (
   display_name text,
   whatsapp text,
   favorite_game text,
-  role text not null default 'public' check (role in ('public','socio','creador','admin')),
+  role text not null default 'public' check (role in ('public','socio','creador','capitan','admin','coowner','owner')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -72,7 +72,15 @@ alter table public.teams enable row level security;
 drop policy if exists "teams public read" on public.teams;
 create policy "teams public read" on public.teams for select using (true);
 drop policy if exists "teams owner insert" on public.teams;
-create policy "teams owner insert" on public.teams for insert with check (auth.uid() = owner_id);
+-- create policy "teams owner insert" on public.teams for insert with check (auth.uid() = owner_id);
+drop policy if exists "teams manager insert" on public.teams;
+create policy "teams manager insert" on public.teams for insert
+with check (
+  auth.uid() = owner_id and exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role in ('capitan','admin','owner','coowner')
+  )
+);
 drop policy if exists "teams owner update" on public.teams;
 create policy "teams owner update" on public.teams for update using (auth.uid() = owner_id);
 

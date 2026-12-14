@@ -577,6 +577,7 @@ function wireEcosystem() {
   document.getElementById('team-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!requireAuth('Iniciá sesión para crear un equipo.')) return;
+    if (!canManageTeams()) { showToast('Solo admins o capitanes designados pueden crear equipos.'); return; }
     const name = document.getElementById('team-name')?.value.trim();
     const game = document.getElementById('team-game')?.value || null;
     if (!name) { showToast('Poné un nombre para el equipo.'); return; }
@@ -598,9 +599,9 @@ function wireEcosystem() {
 
 async function loadAdminPanel() {
   const gate = () => {
-    const ok = userRole() === 'admin';
+    const ok = isOwnerRole();
     const el = document.getElementById('admin-suggestions');
-    if (!ok && el) el.innerHTML = '<div class="eco-empty">Acceso solo para administradores.</div>';
+    if (!ok && el) el.innerHTML = '<div class="eco-empty">Acceso solo para Owner/Co-Owner/Admin.</div>';
     return ok;
   };
   if (!supabaseClient) return;
@@ -615,7 +616,7 @@ async function loadAdminUsers(emailFilter='') {
   if (f) q = q.ilike('email', `%${f}%`);
   const { data, error } = await q;
   if (error) { el.innerHTML = '<div class="eco-empty">No se pudieron cargar usuarios (¿ejecutaste schema-admin-live.sql?).</div>'; return; }
-  const roles = ['public','socio','creador','admin'];
+  const roles = ['public','socio','creador','capitan','admin','coowner','owner'];
   el.innerHTML = (data && data.length) ? data.map(u => `
     <div class="eco-item">
       <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
@@ -682,7 +683,7 @@ async function loadAdminCreators() {
 }
 async function adminAddCreator(e) {
   e.preventDefault();
-  if (userRole() !== 'admin') return;
+  if (!isOwnerRole()) return;
   const twitch_login = document.getElementById('admin-creator-login')?.value.trim().toLowerCase().replace(/^@/,'');
   const display_name = document.getElementById('admin-creator-name')?.value.trim() || null;
   const twitch_url = document.getElementById('admin-creator-url')?.value.trim() || (twitch_login ? `https://twitch.tv/${twitch_login}` : null);
@@ -718,7 +719,7 @@ async function loadAdminLive() {
 }
 async function adminAddLive(e) {
   e.preventDefault();
-  if (userRole() !== 'admin') return;
+  if (!isOwnerRole()) return;
   const title = document.getElementById('admin-live-title')?.value.trim();
   const channel = document.getElementById('admin-live-channel')?.value.trim().replace(/^@/,'');
   const channel_url = document.getElementById('admin-live-url')?.value.trim() || (channel ? `https://twitch.tv/${channel}` : null);
@@ -760,7 +761,7 @@ async function loadAdminTournaments() {
 }
 async function adminCreateTournament(e) {
   e.preventDefault();
-  if (userRole() !== 'admin') return;
+  if (!isOwnerRole()) return;
   const msg = document.getElementById('admin-tour-msg');
   const payload = {
     title: document.getElementById('admin-tour-title')?.value.trim(),
@@ -778,8 +779,10 @@ async function adminCreateTournament(e) {
 }
 function userRole() {
   const r = (currentProfile?.role || currentUser?.app_metadata?.role || currentUser?.user_metadata?.role || 'public').toString().toLowerCase();
-  return ['public','socio','creador','admin'].includes(r) ? r : 'public';
+  return ['public','socio','creador','capitan','coowner','owner','admin'].includes(r) ? r : 'public';
 }
+function isOwnerRole(role = userRole()) { return ['owner','coowner','admin'].includes(role); }
+function canManageTeams(role = userRole()) { return ['owner','coowner','admin','capitan'].includes(role); }
 function openAuthGate(msg) {
   const g = document.getElementById('auth-gate');
   if (g) g.classList.add('show');
@@ -796,6 +799,9 @@ function requireAuth(msg) {
   openAuthGate(msg || 'Iniciá sesión para continuar.');
   return false;
 }
+function roleLabel(role = userRole()) {
+  return ({public:'Público', socio:'Socio', creador:'Creador', capitan:'Capitán', admin:'Admin', coowner:'Co-Owner', owner:'Owner'})[role] || 'Público';
+}
 function updateAuthUI() {
   const authed = !!currentUser;
   document.body.classList.toggle('authed', authed);
@@ -803,16 +809,20 @@ function updateAuthUI() {
   const out = document.getElementById('auth-logout');
   const openBtn = document.getElementById('auth-open');
   const role = userRole();
-  const roleLabel = role === 'socio' ? 'Socio' : role === 'creador' ? 'Creador' : role === 'admin' ? 'Admin' : 'Público';
-  if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? `${(currentUser.email || currentUser.user_metadata?.full_name || 'Cuenta')} · ${roleLabel}` : ''; }
+  const rlabel = roleLabel(role);
+  if (pill) { pill.style.display = authed ? '' : 'none'; pill.textContent = authed ? `${(currentUser.email || currentUser.user_metadata?.full_name || 'Cuenta')} · ${rlabel}` : ''; }
   if (out) out.style.display = authed ? '' : 'none';
   if (openBtn) { openBtn.style.display = authed ? 'none' : ''; openBtn.textContent = 'Ingresar'; }
   const note = document.getElementById('tier-note');
-  if (note) note.textContent = authed ? `Precio aplicado: ${roleLabel}.` : 'Podés comprar sin cuenta. Iniciá sesión si querés guardar perfil y ver tu nivel.';
-  const ecoRole = document.getElementById('eco-role'); if (ecoRole) ecoRole.textContent = roleLabel;
+  if (note) note.textContent = authed ? `Precio aplicado: ${rlabel}.` : 'Podés comprar sin cuenta. Iniciá sesión si querés guardar perfil y ver tu nivel.';
+  const ecoRole = document.getElementById('eco-role'); if (ecoRole) ecoRole.textContent = rlabel;
   const ecoMsg = document.getElementById('eco-profile-msg'); if (ecoMsg) ecoMsg.textContent = authed ? 'Perfil de tu cuenta VetaShop.' : 'Iniciá sesión para editar tu perfil.';
   const adminNav = document.getElementById('nav-admin');
-  if (adminNav) adminNav.style.display = role === 'admin' ? '' : 'none';
+  if (adminNav) adminNav.style.display = isOwnerRole(role) ? '' : 'none';
+  const teamForm = document.getElementById('team-form');
+  if (teamForm) teamForm.style.display = canManageTeams(role) ? '' : 'none';
+  const teamMsg = document.getElementById('team-create-msg');
+  if (teamMsg) teamMsg.textContent = canManageTeams(role) ? 'Creá un equipo (solo admins/capitanes designados).' : 'Solo admins o capitanes designados pueden crear equipos.';
   if (authed) {
     closeAuthGate();
     const pe = document.getElementById('profile-email');
@@ -1161,7 +1171,7 @@ function goPage(page, pushHash = true) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   if (target === 'perfil' || target === 'equipos' || target === 'torneos' || target === 'en-vivo') loadEcosystem();
-  if (target === 'admin') loadAdminPanel();
+  if (target === 'admin' && isOwnerRole()) loadAdminPanel();
 }
 function initPages() {
   document.querySelectorAll('.nav-links [data-page]').forEach(a => {
@@ -1179,7 +1189,11 @@ function initPages() {
       goPage('shop', false);
       const id = a.getAttribute('href').replace('#','');
       history.replaceState(null, '', '#'+id);
-      requestAnimationFrame(() => { const el = document.getElementById(id); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (id === 'packs') scrollToPacks();
+        else if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
     });
   });
   document.querySelectorAll('a[href="#inicio"]').forEach(a => {
@@ -1220,6 +1234,10 @@ function scrollToOrder() {
     const input = $("#order-id");
     if (input) input.focus({ preventScroll: true });
   }, 500);
+}
+function scrollToPacks() {
+  const section = $("#packs");
+  if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function initPackPicks() {
