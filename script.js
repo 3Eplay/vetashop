@@ -667,7 +667,7 @@ function fillForm() {
   }
 }
 
-function paymentMethods() { return ["Mercado Pago", "Tarjeta (crédito/débito)", "Transferencia", "Binance (USDT)", "Efectivo / acordar por WhatsApp"]; }
+function paymentMethods() { return ["Mercado Pago", "Tarjeta (crédito/débito)", "Transferencia", "Binance", "Efectivo / acordar por WhatsApp"]; }
 function currencyLabel(c){ return ({ARS:"ARS (pesos argentinos)",PYG:"PYG (guaraníes)",USD:"USD (dólares)",USDT:"USDT (cripto)"})[c]||c; }
 function syncPaymentOptions() {
   const region = currentRegion();
