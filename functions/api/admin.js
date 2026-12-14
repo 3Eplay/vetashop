@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }) {
     const role = clean(data.role, 30).toLowerCase();
     const allowed = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
     if (!id || !allowed.includes(role)) return json({ ok:false, error:'bad_input' }, 400, ch);
-    if (role === 'owner' && profile.role !== 'owner') return json({ ok:false, error:'only_owner_can_assign_owner' }, 403, ch);
+    if (role === 'owner' && !['owner','programador'].includes(String(profile.role||'').toLowerCase())) return json({ ok:false, error:'only_owner_can_assign_owner' }, 403, ch);
     const r = await sb(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, { method:'PATCH', prefer:'return=representation', body:{ role } });
     return json({ ok:r.ok, data:r.data, error:r.ok?undefined:r.data }, r.ok?200:500, ch);
   }

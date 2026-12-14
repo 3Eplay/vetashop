@@ -695,7 +695,7 @@ async function loadAdminUsers(emailFilter='') {
         showToast('Rol actualizado.');
         if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
         loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
-      } catch (e) { console.warn(e); showToast('No se pudo cambiar rol.'); }
+      } catch (e) { console.warn(e); showToast('No se pudo cambiar rol: ' + (e?.message || 'error')); }
     }));
   } catch (e) {
     console.warn(e);
