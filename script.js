@@ -792,8 +792,8 @@ function closeAuthGate() {
 }
 function requireAuth(msg) {
   if (currentUser) return true;
-  showToast(msg || 'Iniciá sesión para comprar.');
-  openAuthGate(msg || 'Iniciá sesión para comprar.');
+  showToast(msg || 'Iniciá sesión para continuar.');
+  openAuthGate(msg || 'Iniciá sesión para continuar.');
   return false;
 }
 function updateAuthUI() {
@@ -808,7 +808,7 @@ function updateAuthUI() {
   if (out) out.style.display = authed ? '' : 'none';
   if (openBtn) { openBtn.style.display = authed ? 'none' : ''; openBtn.textContent = 'Ingresar'; }
   const note = document.getElementById('tier-note');
-  if (note) note.textContent = authed ? `Precio aplicado: ${roleLabel} (Nivel 1 por defecto).` : 'Ingresá para comprar. Los precios públicos se muestran por defecto.';
+  if (note) note.textContent = authed ? `Precio aplicado: ${roleLabel}.` : 'Podés comprar sin cuenta. Iniciá sesión si querés guardar perfil y ver tu nivel.';
   const ecoRole = document.getElementById('eco-role'); if (ecoRole) ecoRole.textContent = roleLabel;
   const ecoMsg = document.getElementById('eco-profile-msg'); if (ecoMsg) ecoMsg.textContent = authed ? 'Perfil de tu cuenta VetaShop.' : 'Iniciá sesión para editar tu perfil.';
   const adminNav = document.getElementById('nav-admin');
@@ -1101,7 +1101,8 @@ function syncUrl() {
   const params = new URLSearchParams();
   params.set("game", state.game);
   if (currentGame().regions.length > 1) params.set("region", state.region);
-  history.replaceState(null, "", `${window.location.pathname}?${params}`);
+  const hash = location.hash || '';
+  history.replaceState(null, "", `${window.location.pathname}?${params}${hash}`);
 }
 
 function initTabs() {
@@ -1144,9 +1145,7 @@ function wireLinks() {
   $("#custom-wa").href = waLink(custom);
   ["#hero-wa","#footer-wa","#wa-float","#custom-wa"].forEach(sel => {
     const el = $(sel); if (!el) return;
-    el.addEventListener('click', (e) => {
-      if (!currentUser) { e.preventDefault(); requireAuth('Iniciá sesión para comprar por WhatsApp.'); }
-    });
+    // compra/contacto permitido sin cuenta
   });
 }
 
@@ -1159,26 +1158,28 @@ function goPage(page, pushHash = true) {
   if (pushHash) {
     const hash = target === 'home' ? '#inicio' : (target === 'shop' ? '#tienda' : '#' + target);
     history.replaceState(null, '', hash);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
   if (target === 'perfil' || target === 'equipos' || target === 'torneos' || target === 'en-vivo') loadEcosystem();
   if (target === 'admin') loadAdminPanel();
 }
 function initPages() {
   document.querySelectorAll('.nav-links [data-page]').forEach(a => {
-    a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page); });
+    a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page, true); });
   });
   document.querySelectorAll('a[href="#en-vivo"]').forEach(a => {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => { e.preventDefault(); goPage('en-vivo'); });
   });
   const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin' };
-  document.querySelectorAll('a[href="#pedido"], a[href="#packs"], a[href="#tienda"]').forEach(a => {
+  document.querySelectorAll('a[href="#pedido"], a[href="#packs"]').forEach(a => {
+    if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      goPage('shop');
+      goPage('shop', false);
       const id = a.getAttribute('href').replace('#','');
-      requestAnimationFrame(() => { const el = document.getElementById(id === 'tienda' ? 'packs' : id); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
+      history.replaceState(null, '', '#'+id);
+      requestAnimationFrame(() => { const el = document.getElementById(id); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
     });
   });
   document.querySelectorAll('a[href="#inicio"]').forEach(a => {
@@ -1191,9 +1192,7 @@ function initPages() {
     const h = (location.hash || '').replace('#','').toLowerCase();
     if (map[h]) goPage(map[h], false);
   });
-  if ((hash === 'pedido' || hash === 'packs') && (map[hash] === 'shop')) {
-    requestAnimationFrame(() => { const el = document.getElementById(hash); el?.scrollIntoView({behavior:'smooth', block:'start'}); });
-  }
+  // no auto-scroll interno al cargar
 }
 function initNav() {
   const nav = document.querySelector(".nav");
@@ -1535,7 +1534,7 @@ function initOrderForm() {
   $("#order-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
-    if (!requireAuth('Iniciá sesión para comprar.')) return;
+    // compra permitida sin cuenta
     const check = validatePlayerData(true);
     if (!check.ok) return;
     const nickInput = $("#order-nick");
@@ -1609,7 +1608,7 @@ function initOrderForm() {
     try {
       const session = supabaseClient ? (await supabaseClient.auth.getSession())?.data?.session : null;
       const authToken = session?.access_token || '';
-      if (!authToken) { requireAuth('Tu sesión venció. Volvé a iniciar sesión.'); return; }
+      // sesión opcional
       const endpoint = (CONFIG.createOrderEndpoint || '/api/create-order');
       const res = await fetch(endpoint, {
         method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
@@ -1722,8 +1721,11 @@ function handlePaymentReturn() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0,0);
   initFromUrl();
   handlePaymentReturn();
+  closeAuthGate();
   try { await loadConfig(); } catch {}
   try { await loadCatalog(); } catch {}
   try { await initAuth(); } catch (e) { console.warn('initAuth', e); }

@@ -105,14 +105,14 @@ export async function onRequestPost({ request, env }) {
   if (!body.ok) return json({ ok:false, error:body.error }, 400, ch);
   const data = body.data || {};
   if (clean(data.website, 50)) return json({ ok:true, ignored:true }, 200, ch);
-  const auth = await verifySupabaseUser(env, clean(data.authToken, 5000));
-  if (!auth.ok) return json({ ok:false, error: auth.error || 'auth_required' }, 401, ch);
+  const token = clean(data.authToken, 5000);
+  const auth = token ? await verifySupabaseUser(env, token) : { ok:false, skipped:true };
   const turnstile = await verifyTurnstile(env, clean(data.turnstileToken, 3000), ip);
   if (!turnstile.ok) return json({ ok:false, error:'captcha_failed' }, 403, ch);
 
   const gameId = clean(data.gameId, 30).toLowerCase();
   const regionId = clean(data.regionId, 20).toLowerCase();
-  const role = resolveRole(auth.user, data.role);
+  const role = resolveRole(auth.ok ? auth.user : null, data.role);
   const found = await findPack(env, gameId, regionId, data.groupIndex, data.itemIndex, role);
   if (!found) return json({ ok:false, error:'invalid_pack' }, 400, ch);
 
@@ -142,7 +142,9 @@ export async function onRequestPost({ request, env }) {
     gameId: game.id, game: game.name, regionId: region.id, region: region.label, currency: region.currency,
     pack: found.name, price: item.price, priceLabel, basePrice: found.basePrice, tier: found.role, priceSource: found.priceSource,
     player_id, server, nick, name, dni, email, phone, country, payment, creatorCode, ip,
-    user_id: auth.user.id, user_email: auth.user.email, user_role: auth.user.role || 'public',
+    user_id: auth.ok ? auth.user.id : null,
+    user_email: auth.ok ? auth.user.email : null,
+    user_role: auth.ok ? (auth.user.role || 'public') : 'guest',
   };
 
   let checkoutUrl = '';
