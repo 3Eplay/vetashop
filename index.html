@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214g">
+  <link rel="stylesheet" href="styles.css?v=20261214h">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -409,7 +409,7 @@
       <div class="section-head reveal">
         <span class="eyebrow">Competitivo</span>
         <h2>Torneos</h2>
-        <p>Próximas competencias del ecosistema Veta.</p>
+        <p>Próximas competencias y eventos de la comunidad Veta.</p>
       </div>
       <div class="eco-page-grid">
         <article class="eco-card reveal">
@@ -422,16 +422,22 @@
     </div>
 
     <div class="page-view" id="page-en-vivo" data-page-view="en-vivo">
-    <section class="section" id="en-vivo">
+    <section class="section live-page" id="en-vivo">
       <div class="section-head reveal">
-        <span class="eyebrow">Comunidad</span>
+        <span class="eyebrow"><span class="live-dot is-live" aria-hidden="true"></span> Comunidad</span>
         <h2>En vivo</h2>
-        <p>Streams y transmisiones del ecosistema Veta.</p>
+        <p>Streams y transmisiones de VetaShop.</p>
       </div>
-      <div class="eco-page-grid">
-        <article class="eco-card reveal">
-          <div class="eco-card-head"><h3>Transmisiones</h3><span class="eco-pill">Twitch</span></div>
-          <p class="form-note">Cuando haya una transmisión, aparece acá.</p>
+      <div class="eco-page-grid live-layout">
+        <article class="eco-card reveal live-feature">
+          <div class="eco-card-head">
+            <div class="live-title-wrap">
+              <span class="live-dot is-off" id="live-page-dot" aria-hidden="true"></span>
+              <h3>Transmisiones</h3>
+            </div>
+            <span class="eco-pill live-pill" id="live-page-pill">OFFLINE</span>
+          </div>
+          <p class="form-note" id="live-page-note">Cuando haya una transmisión en vivo, aparece acá.</p>
           <div id="live-list" class="eco-list"><div class="eco-empty">No hay transmisiones cargadas por ahora.</div></div>
         </article>
       </div>
@@ -601,6 +607,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214g"></script>
+  <script src="script.js?v=20261214h"></script>
 </body>
 </html>

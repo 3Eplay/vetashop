@@ -474,10 +474,25 @@ async function loadEcosystem() {
   try {
     const { data, error } = await supabaseClient.from('live_streams').select('id,title,platform,channel,channel_url,is_live,starts_at').order('is_live', {ascending:false}).order('created_at', {ascending:false}).limit(20);
     if (!error && liveEl) {
+      const anyLive = !!(data || []).some(s => s.is_live);
+      const dot = document.getElementById('live-page-dot');
+      const pill = document.getElementById('live-page-pill');
+      const note = document.getElementById('live-page-note');
+      if (dot) { dot.classList.toggle('is-live', anyLive); dot.classList.toggle('is-off', !anyLive); }
+      if (pill) { pill.textContent = anyLive ? 'EN VIVO' : 'OFFLINE'; pill.classList.toggle('is-live', anyLive); }
+      if (note) note.textContent = anyLive ? 'Hay una transmisión en vivo ahora mismo.' : 'Cuando haya una transmisión en vivo, aparece acá.';
       liveEl.innerHTML = (data && data.length)
         ? data.map(s => {
             const url = s.channel_url || (s.platform === 'twitch' && s.channel ? `https://twitch.tv/${encodeURIComponent(s.channel)}` : '#');
-            return `<div class="eco-item"><strong>${escapeHtml(s.title || s.channel || 'Stream')}</strong><span>${s.is_live ? '🔴 EN VIVO' : 'Programado'} · ${escapeHtml((s.platform||'').toUpperCase())} ${s.channel ? '· '+escapeHtml(s.channel):''}</span>${url !== '#' ? `<div style="margin-top:10px"><a class="btn btn-outline btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">Ver canal</a></div>`:''}</div>`;
+            const live = !!s.is_live;
+            return `<div class="eco-item live-item ${live ? 'is-live' : ''}">
+              <div class="live-item-head">
+                <strong>${escapeHtml(s.title || s.channel || 'Stream')}</strong>
+                <span class="live-status ${live ? 'is-live':'is-off'}"><span class="live-dot ${live ? 'is-live':'is-off'}" aria-hidden="true"></span>${live ? 'EN VIVO' : 'OFFLINE'}</span>
+              </div>
+              <span class="meta">${escapeHtml((s.platform||'Twitch').toUpperCase())}${s.channel ? ' · '+escapeHtml(s.channel):''}</span>
+              ${url !== '#' ? `<div class="eco-actions"><a class="btn ${live ? 'btn-primary':'btn-outline'} btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">Ver en Twitch</a></div>`:''}
+            </div>`;
           }).join('')
         : '<div class="eco-empty">No hay transmisiones cargadas por ahora.</div>';
     }
@@ -1087,6 +1102,10 @@ function initPages() {
   document.querySelectorAll('.nav-links [data-page]').forEach(a => {
     a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page); });
   });
+  document.querySelectorAll('a[href="#en-vivo"]').forEach(a => {
+    if (a.closest('.nav-links')) return;
+    a.addEventListener('click', (e) => { e.preventDefault(); goPage('en-vivo'); });
+  });
   const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin' };
   document.querySelectorAll('a[href="#pedido"], a[href="#packs"], a[href="#tienda"]').forEach(a => {
     a.addEventListener('click', (e) => {
@@ -1643,6 +1662,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try { await loadConfig(); } catch {}
   try { await loadCatalog(); } catch {}
   try { await initAuth(); } catch (e) { console.warn('initAuth', e); }
+  try { await loadEcosystem(); } catch (e) { console.warn('loadEcosystem', e); }
   wireEcosystem();
   renderTabs();
   renderCatalog();
