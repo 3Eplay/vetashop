@@ -706,9 +706,13 @@ async function loadAdminUsers(emailFilter='') {
 
 async function loadAdminPerms() {
   const el = document.getElementById('admin-perms'); if (!el) return;
+  const pickerHost = document.getElementById('admin-perms-role-picker');
   try {
     const j = await adminApi('perms');
     const perms = j.perms || [];
+    const roles = perms.map(p => p.role);
+    const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',programador:'Programador',coowner:'Co-Owner',owner:'Owner'}[r]||r);
+    let selected = (window.__adminPermRole && roles.includes(window.__adminPermRole)) ? window.__adminPermRole : (roles.includes('public') ? 'public' : roles[0]);
     const fields = [
       ['can_buy','Comprar'],
       ['can_create_team','Crear equipos'],
@@ -719,21 +723,49 @@ async function loadAdminPerms() {
       ['can_manage_bans','Gestionar baneos'],
       ['can_view_suggestions','Ver sugerencias'],
     ];
-    el.innerHTML = perms.map(p => `
-      <div class="eco-item">
-        <strong>${escapeHtml(p.role)}</strong>
-        <div class="perm-grid">
-          ${fields.map(([k,label]) => `<label class="perm-toggle"><input type="checkbox" data-perm-role="${escapeHtml(p.role)}" data-perm-key="${k}" ${p[k]?'checked':''}> <span>${label}</span></label>`).join('')}
-        </div>
-        <div class="eco-actions"><button class="btn btn-outline btn-sm" data-perm-save="${escapeHtml(p.role)}">Guardar permisos</button></div>
-      </div>`).join('') || '<div class="eco-empty">No hay permisos cargados (ejecutá schema-roles-bans.sql).</div>';
-    el.querySelectorAll('[data-perm-save]').forEach(btn => btn.addEventListener('click', async () => {
-      const role = btn.dataset.permSave;
-      const body = { role };
-      el.querySelectorAll(`[data-perm-role="${CSS.escape(role)}"]`).forEach(i => { body[i.dataset.permKey] = !!i.checked; });
-      try { await adminApi('set_perm', { method:'POST', body }); showToast('Permisos guardados.'); }
-      catch (e) { console.warn(e); showToast('No se pudieron guardar permisos.'); }
-    }));
+    const render = () => {
+      window.__adminPermRole = selected;
+      if (pickerHost) {
+        pickerHost.innerHTML = `
+          <div class="role-picker" id="admin-perms-rolepick" data-value="${escapeHtml(selected||'')}">
+            <button type="button" class="role-picker-btn" id="admin-perms-rolebtn">
+              <span class="role-picker-left"><span class="role-dot role-${escapeHtml(selected||'public')}"></span><span class="role-picker-text">${escapeHtml(roleLabel(selected||''))}</span></span>
+              <span class="role-picker-caret">▾</span>
+            </button>
+            <div class="role-picker-menu">
+              ${roles.map(r=>`<button type="button" class="role-option ${selected===r?'selected':''}" data-perms-role="${escapeHtml(r)}"><span class="role-dot role-${escapeHtml(r)}"></span><span>${escapeHtml(roleLabel(r))}</span></button>`).join('')}
+            </div>
+          </div>`;
+        const wrap = pickerHost.querySelector('#admin-perms-rolepick');
+        pickerHost.querySelector('#admin-perms-rolebtn')?.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); wrap?.classList.toggle('open'); });
+        pickerHost.querySelectorAll('[data-perms-role]').forEach(btn=>btn.addEventListener('click', ()=>{ selected = btn.dataset.permsRole; render(); }));
+        if (!window.__adminPermsCloseBound) {
+          window.__adminPermsCloseBound = true;
+          document.addEventListener('click', (ev) => {
+            const w = document.getElementById('admin-perms-rolepick');
+            if (w && !w.contains(ev.target)) w.classList.remove('open');
+          });
+        }
+      }
+      const p = perms.find(x => x.role === selected);
+      if (!p) { el.innerHTML = '<div class="eco-empty">No hay permisos para ese rol.</div>'; return; }
+      el.innerHTML = `
+        <div class="eco-item">
+          <strong>${escapeHtml(roleLabel(p.role))}</strong>
+          <span class="meta">Rol: ${escapeHtml(p.role)}</span>
+          <div class="perm-grid">
+            ${fields.map(([k,label]) => `<label class="perm-toggle"><input type="checkbox" data-perm-role="${escapeHtml(p.role)}" data-perm-key="${k}" ${p[k]?'checked':''}> <span>${label}</span></label>`).join('')}
+          </div>
+          <div class="eco-actions"><button class="btn btn-outline btn-sm" id="admin-perms-save">Guardar permisos</button></div>
+        </div>`;
+      el.querySelector('#admin-perms-save')?.addEventListener('click', async () => {
+        const body = { role: p.role };
+        el.querySelectorAll(`[data-perm-role="${CSS.escape(p.role)}"]`).forEach(i => { body[i.dataset.permKey] = !!i.checked; });
+        try { await adminApi('set_perm', { method:'POST', body }); showToast('Permisos guardados.'); }
+        catch (e) { console.warn(e); showToast('No se pudieron guardar permisos.'); }
+      });
+    };
+    render();
   } catch (e) { console.warn(e); el.innerHTML = '<div class="eco-empty">No se pudieron cargar permisos (falta schema-roles-bans.sql o secrets).</div>'; }
 }
 
