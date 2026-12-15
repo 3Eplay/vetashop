@@ -526,7 +526,7 @@ async function loadEcosystem() {
       const g = document.getElementById('eco-game'); if (g) g.value = prof.data.favorite_game || '';
       updateAuthUI();
       const h = (location.hash || '').replace('#','').toLowerCase();
-      if (h === 'admin' && userRole() === 'admin') loadAdminPanel();
+      if (h === 'admin' && isOwnerRole()) loadAdminPanel();
     }
   } catch {}
   try {
@@ -908,10 +908,10 @@ async function adminCreateTournament(e) {
 }
 function userRole() {
   const r = (currentProfile?.role || currentUser?.app_metadata?.role || currentUser?.user_metadata?.role || 'public').toString().toLowerCase();
-  return ['public','socio','creador','capitan','coowner','owner','admin'].includes(r) ? r : 'public';
+  return ['public','socio','creador','capitan','admin','programador','coowner','owner'].includes(r) ? r : 'public';
 }
-function isOwnerRole(role = userRole()) { return ['owner','coowner','admin'].includes(role); }
-function canManageTeams(role = userRole()) { return ['owner','coowner','admin','capitan'].includes(role); }
+function isOwnerRole(role = userRole()) { return ['owner','coowner','programador','admin'].includes(role); }
+function canManageTeams(role = userRole()) { return ['owner','coowner','programador','admin','capitan'].includes(role); }
 function openAuthGate(msg) {
   const g = document.getElementById('auth-gate');
   if (g) g.classList.add('show');
