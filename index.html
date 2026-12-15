@@ -10,18 +10,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=Michroma&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Orbitron:wght@600;700;800&family=Sora:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <!-- Diseño de la maqueta (en orden) -->
-  <link rel="stylesheet" href="assets/css/maqueta/01-base.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/02-juegos-y-packs.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/03-llaves.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/04-checkout.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/05-tema.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/06-perfil-cosmeticos.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/07-esports-comunidad.css?v=20261215f2">
-  <link rel="stylesheet" href="assets/css/maqueta/08-paleta-paneles.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/01-base.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/02-juegos-y-packs.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/03-llaves.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/04-checkout.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/05-tema.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/06-perfil-cosmeticos.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/07-esports-comunidad.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/08-paleta-paneles.css?v=20261215f3">
   <!-- Secciones del frontend anterior (solo dentro de .legacy-scope) -->
-  <link rel="stylesheet" href="assets/css/legacy/legacy-scope.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/legacy/legacy-scope.css?v=20261215f3">
   <!-- Ajustes de la Fase 2 (sin estilos inline: el CSP no los permite) -->
-  <link rel="stylesheet" href="assets/css/app/fase2.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/app/fase2.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/app/fase3.css?v=20261215f3">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -39,7 +40,7 @@
       <a href="#tienda" class="nav-link" data-page="shop">Tienda</a>
       <a href="#en-vivo" class="nav-link nav-live nav-live-link" data-page="en-vivo"><i class="live-dot" id="nav-live-dot" aria-hidden="true"></i>En vivo</a>
       <a href="#torneos" class="nav-link nav-esports" data-page="torneos">Veta Esports</a>
-      <a href="#equipos" class="nav-link" data-page="equipos">Veta Community</a>
+      <a href="#comunidad" class="nav-link nav-community" data-page="comunidad">Veta Community</a>
       <a href="#faq" class="nav-link" data-page="faq">FAQ</a>
       <a href="#admin" class="nav-link" data-page="admin" id="nav-admin">Admin</a>
     </nav>
@@ -58,7 +59,7 @@
     <a href="#tienda" class="nav-link" data-page="shop">Tienda</a>
     <a href="#en-vivo" class="nav-link nav-live" data-page="en-vivo"><i class="live-dot" aria-hidden="true"></i>En vivo</a>
     <a href="#torneos" class="nav-link nav-esports" data-page="torneos">Veta Esports</a>
-    <a href="#equipos" class="nav-link" data-page="equipos">Veta Community</a>
+    <a href="#comunidad" class="nav-link nav-community" data-page="comunidad">Veta Community</a>
     <a href="#faq" class="nav-link" data-page="faq">FAQ</a>
   </nav>
 </header>
@@ -226,6 +227,172 @@
   </section>
 
   <!-- Secciones del frontend anterior: se migran en las próximas fases (mismos IDs y funciones) -->
+  <!-- ===================== VETA ESPORTS (Fase 3) ===================== -->
+  <section class="page" id="page-torneos" data-page-view="torneos">
+    <div class="sub-tabs es-tabs" role="tablist"><button type="button" class="sub-tab active" data-page="torneos">🏆 Torneos</button><button type="button" class="sub-tab" data-page="arena">📊 Playoff</button><button type="button" class="sub-tab" data-page="equipos">🛡️ Equipos</button><button type="button" class="sub-tab" data-page="jugadores">🎮 Jugadores</button><button type="button" class="sub-tab" data-page="scrims"><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg> Scrims</button><button type="button" class="sub-tab" data-page="ranking">🥇 Ranking</button></div>
+    <div class="tc-hero" id="torneos"><div><span class="eyebrow">Veta Esports</span><h1>Torneos</h1><p>Oficiales, ligas y torneos de la comunidad. Amateur, semi-profesional y profesional.</p></div><button type="button" class="btn btn-primary" id="tcNew">＋ Crear torneo</button></div>
+    <div class="tc-filters"><div class="pf-seg" data-f="o"><button type="button" data-tf="" class="sel">Todos</button><button type="button" data-tf="Oficial">Oficiales</button><button type="button" data-tf="Liga">Ligas</button><button type="button" data-tf="Comunidad">Comunidad</button></div><div class="pf-seg" data-f="l"><button type="button" data-tf="" class="sel">Todo nivel</button><button type="button" data-tf="Amateur">Amateur</button><button type="button" data-tf="Semi-profesional">Semi-pro</button><button type="button" data-tf="Profesional">Profesional</button></div></div>
+    <div class="tc-grid" id="tournGrid"></div>
+    <div id="tcPendingWrap" hidden>
+      <div class="sec-head"><div><h2>Pendientes de aprobación</h2><p id="tcPendingNote">Torneos propuestos que todavía no están publicados.</p></div></div>
+      <div class="card" id="tcPending"></div>
+    </div>
+    <div class="sec-head"><div><h2>Mis inscripciones</h2><p>Los torneos en los que ya te anotaste.</p></div></div>
+    <div class="card" id="myRegs"></div>
+  </section>
+
+  <section class="page" id="page-arena" data-page-view="arena">
+    <div class="sub-tabs es-tabs" role="tablist"><button type="button" class="sub-tab" data-page="torneos">🏆 Torneos</button><button type="button" class="sub-tab active" data-page="arena">📊 Playoff</button><button type="button" class="sub-tab" data-page="equipos">🛡️ Equipos</button><button type="button" class="sub-tab" data-page="jugadores">🎮 Jugadores</button><button type="button" class="sub-tab" data-page="scrims"><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg> Scrims</button><button type="button" class="sub-tab" data-page="ranking">🥇 Ranking</button></div>
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Circuito Competitivo · Mobile + PC</span>
+        <h1>Torneos Estilo Playoff</h1>
+        <p>Tocá un partido para ver su resultado y un stage para ver sus fechas y horarios. El organizador administra equipos, puntos y premios.</p>
+      </div>
+    </div>
+    <div class="bracket-toolbar">
+      <div class="bracket-controls">
+        <label class="muted u-lbl" for="tournamentSelect">TORNEO:</label>
+        <select class="select u-minw230" id="tournamentSelect"></select>
+        <span class="org-tools" id="orgTools">
+          <button type="button" class="btn btn-ghost btn-sm" id="cfgBtn">⚙️ Configurar torneo</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="editSlotsToggleBtn">👥 Cargar equipos</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="newTournBtn">＋ Nuevo torneo</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetBracketBtn">↺ Reiniciar llave</button>
+        </span>
+      </div>
+    </div>
+    <div class="bk-info" id="bkInfo"></div>
+    <div class="bracket-board-wrap">
+      <div class="bracket-header-banner">
+        <img class="tc-banner" id="bkBanner" alt="Banner del torneo" hidden>
+        <h2 class="b-tournament" id="bracketTitle"></h2>
+        <div class="b-meta" id="bracketSubtitle"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="bkZoom">🔍 Agrandar</button>
+      <div class="bk-scroll"><div class="playoff-grid" id="playoffGrid"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-equipos" data-page-view="equipos">
+    <div class="sub-tabs es-tabs" role="tablist"><button type="button" class="sub-tab" data-page="torneos">🏆 Torneos</button><button type="button" class="sub-tab" data-page="arena">📊 Playoff</button><button type="button" class="sub-tab active" data-page="equipos">🛡️ Equipos</button><button type="button" class="sub-tab" data-page="jugadores">🎮 Jugadores</button><button type="button" class="sub-tab" data-page="scrims"><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg> Scrims</button><button type="button" class="sub-tab" data-page="ranking">🥇 Ranking</button></div>
+    <div class="page-head" id="equipos">
+      <div><span class="eyebrow">Comunidad</span><h1>Equipos</h1><p>Equipos registrados en los torneos de Veta.</p></div>
+    </div>
+    <div class="hero-actions u-mb14" id="teamsTools"><button type="button" class="btn btn-primary" id="teamAdd">＋ Agregar equipo</button></div>
+    <div class="team-grid" id="teamsGrid"></div>
+    <div class="legacy-scope u-mt18">
+    <div class="eco-page-grid">
+        <article class="eco-card">
+          <div class="eco-card-head"><h3>Mis equipos</h3><span class="eco-pill">Beta</span></div>
+          <p class="form-note" id="team-create-msg">Solo admins o capitanes designados pueden crear equipos.</p>
+          <form id="team-form" class="eco-form" novalidate style="display:none">
+            <label>Nombre del equipo<input id="team-name" placeholder="Ej: Veta Esports"></label>
+            <label>Juego
+              <select id="team-game">
+                <option value="mlbb">Mobile Legends</option>
+                <option value="freefire">Free Fire</option>
+                <option value="cod">COD Mobile</option>
+                <option value="bloodstrike">Blood Strike</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-outline btn-sm">Crear equipo</button>
+          </form>
+          <div id="teams-list" class="eco-list"><div class="eco-empty">Iniciá sesión para ver tus equipos.</div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-jugadores" data-page-view="jugadores">
+    <div class="sub-tabs es-tabs" role="tablist"><button type="button" class="sub-tab" data-page="torneos">🏆 Torneos</button><button type="button" class="sub-tab" data-page="arena">📊 Playoff</button><button type="button" class="sub-tab" data-page="equipos">🛡️ Equipos</button><button type="button" class="sub-tab active" data-page="jugadores">🎮 Jugadores</button><button type="button" class="sub-tab" data-page="scrims"><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg> Scrims</button><button type="button" class="sub-tab" data-page="ranking">🥇 Ranking</button></div>
+    <div class="page-head">
+      <div><span class="eyebrow">Talento</span><h1>Jugadores</h1><p>Jugadores de los equipos inscriptos en torneos de Veta.</p></div>
+    </div>
+    <div class="grid-3" id="playersGrid"></div>
+  </section>
+
+  <section class="page" id="page-scrims" data-page-view="scrims">
+    <div class="sub-tabs es-tabs" role="tablist"><button type="button" class="sub-tab" data-page="torneos">🏆 Torneos</button><button type="button" class="sub-tab" data-page="arena">📊 Playoff</button><button type="button" class="sub-tab" data-page="equipos">🛡️ Equipos</button><button type="button" class="sub-tab" data-page="jugadores">🎮 Jugadores</button><button type="button" class="sub-tab active" data-page="scrims"><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg> Scrims</button><button type="button" class="sub-tab" data-page="ranking">🥇 Ranking</button></div>
+    <div class="page-head"><div><span class="eyebrow">Veta Esports</span><h1>Scrims</h1><p>Buscá rival para practicar o publicá el tuyo.</p></div></div>
+    <div class="tc-filters"><div class="pf-seg" id="scFilter"><button type="button" class="sel" data-f="open">Abiertos</button><button type="button" data-f="mine">Mis scrims</button><button type="button" data-f="all">Todos</button></div><button type="button" class="btn btn-primary btn-sm" id="scNew">Crear scrim</button></div>
+    <div class="pg-grid" id="scList"></div>
+  </section>
+
+  <section class="page" id="page-ranking" data-page-view="ranking">
+    <div class="sub-tabs es-tabs" role="tablist"><button type="button" class="sub-tab" data-page="torneos">🏆 Torneos</button><button type="button" class="sub-tab" data-page="arena">📊 Playoff</button><button type="button" class="sub-tab" data-page="equipos">🛡️ Equipos</button><button type="button" class="sub-tab" data-page="jugadores">🎮 Jugadores</button><button type="button" class="sub-tab" data-page="scrims"><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg> Scrims</button><button type="button" class="sub-tab active" data-page="ranking">🥇 Ranking</button></div>
+    <div class="page-head"><div><span class="eyebrow">Veta Esports</span><h1>Ranking de torneos</h1><p>3 puntos por serie ganada y 10 por título.</p></div></div>
+    <div class="lv-panel rk-wrap"><h3>Tabla de posiciones</h3><div id="rkTable"></div></div>
+    <h3>Torneos finalizados</h3><div class="pg-grid" id="rkHist"></div>
+  </section>
+
+  <!-- ===================== VETA COMMUNITY (Fase 3) ===================== -->
+  <section class="page" id="page-comunidad" data-page-view="comunidad">
+    <div class="page-head"><div><span class="eyebrow">Veta Community</span><h1>Comunidad Veta</h1><p>Jugadores, equipos y fans de los esports mobile en un solo lugar.</p></div></div>
+    <div class="sub-tabs" role="tablist"><button type="button" class="sub-tab active" data-ctab="home">🏠 Comunidad</button><button type="button" class="sub-tab" data-ctab="rosters">🛡️ Rosters Veta</button><button type="button" class="sub-tab" data-ctab="fichajes">🔁 Fichajes</button></div>
+    <div id="commHome">
+      <div class="cm-hero"><div><h2>Sumate a la comunidad</h2><p>Publicá, encontrá equipo y seguí los torneos.</p></div><div class="cm-acts"><a class="btn btn-primary btn-sm" id="cmWa" href="#" target="_blank" rel="noopener">Escribinos</a></div></div>
+      <div class="cm-cards">
+        <button type="button" data-goto="torneos"><i>🏆</i><b>Competir</b><small>Inscribí a tu equipo</small></button>
+        <button type="button" data-goto="live"><i>📡</i><b>En vivo</b><small>Torneos con casters</small></button>
+        <button type="button" data-goto="teams"><i>🛡️</i><b>Equipos</b><small>Directorio y logos</small></button>
+      </div>
+      <div class="cm-main">
+        <div class="lv-panel"><h3>Muro</h3>
+          <div class="cm-new"><select class="select" id="cmType" aria-label="Tipo de publicación"><option value="">Publicación</option><option>Busco equipo</option><option>Busco jugador</option></select><input class="input" id="cmText" maxlength="240" placeholder="¿Qué querés compartir?" aria-label="Texto de la publicación"><button type="button" class="btn btn-primary btn-sm" id="cmSend">Publicar</button></div>
+          <div class="pf-seg" id="cmFilter"><button type="button" class="sel" data-f="*">Todo</button><button type="button" data-f="Busco equipo">Busco equipo</button><button type="button" data-f="Busco jugador">Busco jugador</button></div>
+          <div id="cmList"></div>
+        </div>
+        <div class="cm-side">
+          <div class="lv-panel"><div class="lv-h"><h3>Redes</h3><button type="button" class="btn btn-ghost btn-sm" id="cmLinks" hidden>Editar</button></div><div id="commLinks"></div></div>
+          <details class="lv-panel"><summary>Reglas de la comunidad</summary><ol><li>Respeto entre jugadores, equipos y organizadores.</li><li>Prohibido el uso de cheats, cuentas compartidas o resultados falsos.</li><li>Las decisiones del organizador en cada torneo son finales.</li></ol></details>
+        </div>
+      </div>
+    </div>
+    <div id="commRosters" hidden><div id="rosBody"></div></div>
+  </section>
+
+  <!-- ===================== EN VIVO (Fase 3) ===================== -->
+  <section class="page" id="page-en-vivo" data-page-view="en-vivo">
+    <div class="lv-hero" id="en-vivo">
+      <div><span class="eyebrow"><i class="live-dot"></i> VETA LIVE</span><h1>En vivo</h1></div>
+      <div class="lv-bar"><span class="badge" id="liveBadge">Sin transmisión</span></div>
+    </div>
+    <div class="lv-main">
+      <div class="lv-panel lv-screen">
+        <div class="stage" id="stage"><div class="stage-empty"><b>Sin transmisión activa</b><span>Volvé cuando empiece la transmisión.</span></div></div>
+        <div class="lv-foot"><button type="button" class="btn btn-ghost btn-sm" id="lvShare">🔗 Compartir</button><button type="button" class="btn btn-ghost btn-sm" id="lvFull">⛶ Pantalla completa</button><button type="button" class="btn btn-primary btn-sm" data-goto="arena">🏆 Ver llave</button></div>
+      </div>
+      <div class="lv-panel lv-side"><div class="lv-h"><h3>Chat</h3><button type="button" class="btn btn-ghost btn-sm lv-staff" id="chatClear" hidden>Vaciar</button></div>
+        <div class="lv-chat" id="chatList" aria-live="polite"></div>
+        <div class="lv-send"><input class="input" id="chatInput" maxlength="200" placeholder="Escribí un mensaje" aria-label="Mensaje del chat"><button type="button" class="btn btn-primary btn-sm" id="chatSend">Enviar</button></div></div>
+    </div>
+    <div class="lv-panel" id="streamCard" hidden><h3 class="u-m0b10">Panel de staff · Transmisión</h3>
+      <div class="stream-form">
+        <select class="select" id="streamPlatform" aria-label="Plataforma"><option value="youtube">YouTube</option><option value="twitch">Twitch</option><option value="kick">Kick</option></select>
+        <input class="input" id="streamInput" placeholder="Link del video / canal (ej. twitch.tv/veta)" aria-label="Link o canal">
+        <button type="button" class="btn btn-primary btn-sm" id="streamGo">Transmitir</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="streamStop">Detener</button>
+      </div></div>
+    <div class="lv-tabs" role="tablist"><button type="button" class="lv-tab" role="tab" data-lv="ev" aria-selected="true">Programación</button><button type="button" class="lv-tab" role="tab" data-lv="cs" aria-selected="false">Casters</button><button type="button" class="lv-tab" role="tab" data-lv="ch" aria-selected="false">Canales</button></div>
+    <div class="lv-panel" data-lvp="ev"><div class="lv-tools"><button type="button" class="btn btn-ghost btn-sm lv-staff" id="evAdd" hidden>＋ Agregar evento</button></div><div id="evList"></div></div>
+    <div class="lv-panel" data-lvp="cs" hidden><div class="lv-tools u-mb10"><button type="button" class="btn btn-ghost btn-sm lv-staff" id="casterAdd" hidden>＋ Caster oficial</button><button type="button" class="btn btn-ghost btn-sm lv-org" id="staffAdd" hidden>👥 Staff</button><a class="btn btn-ghost btn-sm" id="casterWa" href="#" target="_blank" rel="noopener">Quiero ser caster</a></div><div class="grid-3" id="casterList"></div></div>
+    <div class="lv-panel" data-lvp="ch" hidden><div class="legacy-scope"><article class="eco-card live-feature">
+          <div class="eco-card-head">
+            <div class="live-title-wrap">
+              <span class="live-dot is-off" id="live-page-dot" aria-hidden="true"></span>
+              <h3>Transmisiones</h3>
+            </div>
+            <span class="eco-pill live-pill" id="live-page-pill">OFFLINE</span>
+          </div>
+          <p class="form-note" id="live-page-note">Cuando haya una transmisión en vivo, aparece acá.</p>
+          <div id="live-list" class="eco-list"><div class="eco-empty">No hay transmisiones cargadas por ahora.</div></div>
+        </article></div></div>
+  </section>
+
+  <!-- Ventana genérica de la maqueta (formularios de torneos, scrims, rosters, en vivo) -->
+  <div class="modal-backdrop" id="vModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="vmTitle"><h2 id="vmTitle"></h2><div id="vmBody"></div><div class="modal-actions" id="vmActions"></div></div></div>
+
   <div class="legacy-scope">
 <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
       <div class="auth-card reveal">
@@ -301,74 +468,8 @@
     </section>
     </div>
 
-    <div class="page-view" id="page-equipos" data-page-view="equipos">
-    <section class="section" id="equipos">
-      <div class="section-head reveal">
-        <span class="eyebrow">Comunidad</span>
-        <h2>Equipos</h2>
-        <p>Creá tu equipo para futuros torneos.</p>
-      </div>
-      <div class="eco-page-grid">
-        <article class="eco-card reveal">
-          <div class="eco-card-head"><h3>Mis equipos</h3><span class="eco-pill">Beta</span></div>
-          <p class="form-note" id="team-create-msg">Solo admins o capitanes designados pueden crear equipos.</p>
-          <form id="team-form" class="eco-form" novalidate style="display:none">
-            <label>Nombre del equipo<input id="team-name" placeholder="Ej: Veta Esports"></label>
-            <label>Juego
-              <select id="team-game">
-                <option value="mlbb">Mobile Legends</option>
-                <option value="freefire">Free Fire</option>
-                <option value="cod">COD Mobile</option>
-                <option value="bloodstrike">Blood Strike</option>
-              </select>
-            </label>
-            <button type="submit" class="btn btn-outline btn-sm">Crear equipo</button>
-          </form>
-          <div id="teams-list" class="eco-list"><div class="eco-empty">Iniciá sesión para ver tus equipos.</div></div>
-        </article>
-      </div>
-    </section>
-    </div>
 
-    <div class="page-view" id="page-torneos" data-page-view="torneos">
-    <section class="section" id="torneos">
-      <div class="section-head reveal">
-        <span class="eyebrow">Competitivo</span>
-        <h2>Torneos</h2>
-        <p>Próximas competencias y eventos de la comunidad Veta.</p>
-      </div>
-      <div class="eco-page-grid">
-        <article class="eco-card reveal">
-          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Oficial</span></div>
-          <p class="form-note">Los torneos se publican cuando el premio está confirmado por administración.</p>
-          <div id="tournaments-list" class="eco-list"><div class="eco-empty">Todavía no hay torneos publicados.</div></div>
-        </article>
-      </div>
-    </section>
-    </div>
 
-    <div class="page-view" id="page-en-vivo" data-page-view="en-vivo">
-    <section class="section live-page" id="en-vivo">
-      <div class="section-head reveal">
-        <span class="eyebrow"><span class="live-dot is-live" aria-hidden="true"></span> Comunidad</span>
-        <h2>En vivo</h2>
-        <p>Streams y transmisiones de VetaShop.</p>
-      </div>
-      <div class="eco-page-grid live-layout">
-        <article class="eco-card reveal live-feature">
-          <div class="eco-card-head">
-            <div class="live-title-wrap">
-              <span class="live-dot is-off" id="live-page-dot" aria-hidden="true"></span>
-              <h3>Transmisiones</h3>
-            </div>
-            <span class="eco-pill live-pill" id="live-page-pill">OFFLINE</span>
-          </div>
-          <p class="form-note" id="live-page-note">Cuando haya una transmisión en vivo, aparece acá.</p>
-          <div id="live-list" class="eco-list"><div class="eco-empty">No hay transmisiones cargadas por ahora.</div></div>
-        </article>
-      </div>
-    </section>
-    </div>
 
     <div class="page-view" id="page-admin" data-page-view="admin">
     <section class="section" id="admin">
@@ -539,7 +640,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=20261215f2"></script>
-<script type="module" src="assets/js/app/main.js?v=20261215f2"></script>
+<script src="script.js?v=20261215f3"></script>
+<script type="module" src="assets/js/app/main.js?v=20261215f3"></script>
 </body>
 </html>

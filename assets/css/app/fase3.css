@@ -1,0 +1,53 @@
+/* Fase 3 · Veta Esports, Community y En vivo.
+ * Reemplaza los estilos inline de la maqueta (la CSP del sitio no los permite)
+ * y agrega los estados de carga / vacío / pendiente de configuración. */
+
+/* utilidades que en la maqueta eran style="" */
+.u-lbl{font-size:12px;font-weight:700}
+.u-minw230{min-width:230px}
+.u-mb14{margin-bottom:14px}
+.u-mt18{margin-top:18px}
+.u-m0b10{margin:0 0 10px}
+.u-flex1{flex:1}
+.u-row10{display:flex;align-items:center;gap:10px}
+.u-row6{display:flex;align-items:center;gap:6px}
+.u-fs12{font-size:12px}
+.u-mb10{margin-bottom:10px}
+.u-cblock{display:block}
+
+/* pestañas de Veta Esports */
+.es-tabs{margin-bottom:14px}
+
+/* logo de equipo (.tl de la maqueta) dentro de la llave */
+.slot-name .tl,.champion-name .tl{margin-right:6px}
+
+/* torneos pendientes de aprobación */
+.tc-pend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.tc-pend:last-child{border-bottom:0}
+.tc-pend small{display:block;color:var(--muted)}
+.badge.warn{background:rgba(255,184,77,.16);color:#ffcf7a;border-color:rgba(255,184,77,.35)}
+
+.prize-row.pr-2{grid-template-columns:1fr 1fr auto}
+/* filas de inscripción */
+.reg-row .u-row10 b,.reg-row .u-row10 small{display:block}
+
+/* tarjeta de roster: el color de acento viene de --rc (se fija por CSSOM) */
+.rs-wr .bar i{display:block;height:100%}
+
+/* modal genérico: formularios largos con scroll */
+#vModal .modal{max-height:88vh;overflow:auto}
+#vModal .tc-banner{display:block;width:100%;border-radius:12px;margin:8px 0}
+#vModal .chk{display:flex;gap:8px;align-items:center;margin-top:10px}
+
+/* aviso de configuración pendiente (tablas de Supabase sin crear) */
+.v-state.is-setup{border-style:dashed;border-color:rgba(124,77,255,.5)}
+
+/* en vivo */
+.stage iframe{width:100%;height:100%;border:0;display:block}
+.lv-msg .staff{color:#8fb3ff}
+
+
+@media (max-width:640px){
+  .u-minw230{min-width:0;width:100%}
+  .bracket-controls{flex-wrap:wrap}
+}

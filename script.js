@@ -972,6 +972,9 @@ window.VetaLegacy = {
   role: () => userRole(),
   user: () => currentUser,
   catalog: () => getCatalog(),
+  sb: () => supabaseClient,
+  reloadEcosystem: () => { ecoLoadedFor = ''; return loadEcosystem(); },
+  profile: () => currentProfile,
   token: async () => { try { return (await supabaseClient?.auth.getSession())?.data?.session?.access_token || ''; } catch { return ''; } },
   turnstileToken: () => turnstileToken,
   resetTurnstile: () => { if (window.turnstile && turnstileWidgetId !== null) { try { window.turnstile.reset(turnstileWidgetId); } catch {} turnstileToken = ''; } },
@@ -1304,7 +1307,7 @@ function wireLinks() {
 }
 
 function goPage(page, pushHash = true) {
-  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin']);
+  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin','arena','jugadores','scrims','ranking','comunidad']);
   let target = allowed.has(page) ? page : 'home';
   document.querySelectorAll('[data-page-view]').forEach(p => p.classList.toggle('active', p.dataset.pageView === target));
   document.querySelectorAll('.nav-links [data-page]').forEach(a => a.classList.toggle('active', a.dataset.page === target));
@@ -1316,6 +1319,7 @@ function goPage(page, pushHash = true) {
   }
   if (target === 'perfil' || target === 'equipos' || target === 'torneos' || target === 'en-vivo') loadEcosystem();
   if (target === 'admin' && isOwnerRole()) loadAdminPanel();
+  try { window.dispatchEvent(new CustomEvent('veta:page', { detail: { page: target } })); } catch {}
 }
 function initPages() {
   document.querySelectorAll('.nav-links [data-page]').forEach(a => {
@@ -1325,7 +1329,7 @@ function initPages() {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => { e.preventDefault(); goPage('en-vivo'); });
   });
-  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin' };
+  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin', arena:'arena', playoff:'arena', llave:'arena', teams:'equipos', jugadores:'jugadores', players:'jugadores', scrims:'scrims', ranking:'ranking', comunidad:'comunidad', community:'comunidad', rosters:'comunidad' };
   document.querySelectorAll('a[href="#pedido"], a[href="#packs"]').forEach(a => {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => {
