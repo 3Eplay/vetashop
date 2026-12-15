@@ -62,7 +62,7 @@ export function rateLimit(key, limit = 30, windowMs = 10 * 60 * 1000) {
 export function corsHeaders(request) {
   const origin = request.headers.get("Origin") || "";
   const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return { "access-control-allow-origin": allow, "vary": "Origin", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type,Accept,X-Admin-Token", "access-control-max-age": "600" };
+  return { "access-control-allow-origin": allow, "vary": "Origin", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "Content-Type,Accept,Authorization,X-Admin-Token", "access-control-max-age": "600" };
 }
 export function originOk(request) {
   const origin = request.headers.get("Origin") || "";

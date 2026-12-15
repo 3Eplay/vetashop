@@ -89,7 +89,9 @@ create trigger trg_tournament_prize_paid
   before insert or update on public.tournaments
   for each row execute procedure public.enforce_tournament_prize_paid();
 
--- Suggestions: allow admin to delete/update? read already exists
+-- Suggestions: allow admin to read/delete
+drop policy if exists "suggestions read admin" on public.suggestions;
+create policy "suggestions read admin" on public.suggestions for select using (public.is_admin());
 drop policy if exists "suggestions admin delete" on public.suggestions;
 create policy "suggestions admin delete" on public.suggestions for delete
   using (public.is_admin());

@@ -54,11 +54,15 @@ create policy "profiles select own" on public.profiles
 
 drop policy if exists "profiles update own" on public.profiles;
 create policy "profiles update own" on public.profiles
-  for update using (auth.uid() = id) with check (auth.uid() = id);
+  for update using (auth.uid() = id)
+  with check (
+    auth.uid() = id
+    and role = (select p.role from public.profiles p where p.id = auth.uid())
+  );
 
 drop policy if exists "profiles insert own" on public.profiles;
 create policy "profiles insert own" on public.profiles
-  for insert with check (auth.uid() = id);
+  for insert with check (auth.uid() = id and role = 'public');
 
 -- perfil avatar
 alter table public.profiles add column if not exists avatar_url text;

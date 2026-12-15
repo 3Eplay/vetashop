@@ -1,4 +1,4 @@
-import { corsHeaders, json, sendMail, clean, isEmail, isPhone, originOk } from './_lib.js';
+import { corsHeaders, json, sendMail, clean, isEmail, isPhone, originOk, safeEqual } from './_lib.js';
 
 const hits = new Map(); // ephemeral per-isolate
 function rateLimit(ip, limit = 8, windowMs = 10 * 60 * 1000) {
@@ -19,6 +19,9 @@ export async function onRequestPost({ request, env }) {
   if (String(env.ALLOW_LEGACY_ORDER_NOTIFY || '').toLowerCase() !== 'true') {
     return json({ ok:false, error:'disabled_use_payment_flow' }, 410, ch);
   }
+  const secret = clean(env.ADMIN_TOKEN || env.ORDER_NOTIFY_SECRET, 200);
+  const got = clean(request.headers.get('x-admin-token') || new URL(request.url).searchParams.get('token'), 200);
+  if (!secret || !safeEqual(got, secret)) return json({ ok:false, error:'unauthorized' }, 401, ch);
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
   if (!rateLimit(ip, 8, 10*60*1000)) return json({ ok:false, error:'rate_limited' }, 429, ch);
 

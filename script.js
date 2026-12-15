@@ -450,6 +450,13 @@ function setAuthMsg(text, kind) {
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+function safeHttpUrl(u) {
+  try {
+    const x = new URL(String(u||''), window.location.origin);
+    return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : '';
+  } catch { return ''; }
+}
 async function syncCreatorRole() {
   if (!supabaseClient || !currentUser) return;
   try { await supabaseClient.rpc('sync_creator_role'); } catch {}
@@ -487,7 +494,7 @@ async function loadEcosystem() {
       if (navLink) navLink.classList.toggle('is-live-now', anyLive);
       if (liveEl) liveEl.innerHTML = (data && data.length)
         ? data.map(s => {
-            const url = s.channel_url || (s.platform === 'twitch' && s.channel ? `https://twitch.tv/${encodeURIComponent(s.channel)}` : '#');
+            const url = safeHttpUrl(s.channel_url || (s.platform === 'twitch' && s.channel ? `https://twitch.tv/${encodeURIComponent(String(s.channel||'').replace(/[^a-zA-Z0-9_]/g,''))}` : ''));
             const live = !!s.is_live;
             return `<div class="eco-item live-item ${live ? 'is-live' : ''}">
               <div class="live-item-head">
@@ -495,7 +502,7 @@ async function loadEcosystem() {
                 <span class="live-status ${live ? 'is-live':'is-off'}"><span class="live-dot ${live ? 'is-live':'is-off'}" aria-hidden="true"></span>${live ? 'EN VIVO' : 'OFFLINE'}</span>
               </div>
               <span class="meta">${escapeHtml((s.platform||'Twitch').toUpperCase())}${s.channel ? ' · '+escapeHtml(s.channel):''}</span>
-              ${url !== '#' ? `<div class="eco-actions"><a class="btn ${live ? 'btn-primary':'btn-outline'} btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener">Ver en Twitch</a></div>`:''}
+              ${url ? `<div class="eco-actions"><a class="btn ${live ? 'btn-primary':'btn-outline'} btn-sm" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Ver en Twitch</a></div>`:''}
             </div>`;
           }).join('')
         : '<div class="eco-empty">No hay transmisiones cargadas por ahora.</div>';
@@ -948,7 +955,7 @@ async function loadAdminCreators() {
     <div class="eco-item">
       <strong>${escapeHtml(c.display_name || c.twitch_login)}</strong>
       <span class="meta">${escapeHtml(c.twitch_login)} · ${c.active ? 'activo' : 'inactivo'}</span>
-      ${c.twitch_url ? `<span class="meta">${escapeHtml(c.twitch_url)}</span>`:''}
+      ${safeHttpUrl(c.twitch_url) ? `<span class="meta">${escapeHtml(c.twitch_url)}</span>`:''}
       <div class="eco-actions">
         <button class="btn btn-ghost btn-sm" data-admin-toggle-creator="${c.id}" data-active="${c.active ? '1':'0'}">${c.active ? 'Desactivar':'Activar'}</button>
         <button class="btn btn-ghost btn-sm" data-admin-del-creator="${c.id}">Borrar</button>
