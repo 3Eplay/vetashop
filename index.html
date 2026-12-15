@@ -10,19 +10,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=Michroma&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Orbitron:wght@600;700;800&family=Sora:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <!-- Diseño de la maqueta (en orden) -->
-  <link rel="stylesheet" href="assets/css/maqueta/01-base.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/02-juegos-y-packs.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/03-llaves.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/04-checkout.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/05-tema.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/06-perfil-cosmeticos.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/07-esports-comunidad.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/maqueta/08-paleta-paneles.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/maqueta/01-base.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/02-juegos-y-packs.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/03-llaves.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/04-checkout.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/05-tema.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/06-perfil-cosmeticos.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/07-esports-comunidad.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/maqueta/08-paleta-paneles.css?v=20261215f4">
   <!-- Secciones del frontend anterior (solo dentro de .legacy-scope) -->
-  <link rel="stylesheet" href="assets/css/legacy/legacy-scope.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/legacy/legacy-scope.css?v=20261215f4">
   <!-- Ajustes de la Fase 2 (sin estilos inline: el CSP no los permite) -->
-  <link rel="stylesheet" href="assets/css/app/fase2.css?v=20261215f3">
-  <link rel="stylesheet" href="assets/css/app/fase3.css?v=20261215f3">
+  <link rel="stylesheet" href="assets/css/app/fase2.css?v=20261215f4">
+  <link rel="stylesheet" href="assets/css/app/fase3.css?v=20261215f4">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -390,6 +390,177 @@
         </article></div></div>
   </section>
 
+  <!-- ===================== CUENTA Y PANELES ===================== -->
+  <section class="page" id="page-perfil" data-page-view="perfil">
+    <div id="pfGuest" hidden>
+      <div class="pf-card"><div class="pf-top"><div class="pf-banner"></div></div>
+        <div class="pf-row"><div class="pf-left"><div class="pf-name"><h2>Invitado</h2></div></div><div class="pf-mid"><span class="pf-av gst-av"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span></div><div class="pf-right"></div></div></div>
+      <div class="card gst-box"><h3>Perfil de invitado</h3><p class="muted">Estás navegando sin cuenta. Podés ver la tienda, los torneos, el ranking y las novedades.</p>
+        <p class="gst-need"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Para participar en torneos y scrims, la cuenta es obligatoria.</p>
+        <div class="gst-acts"><button type="button" class="btn btn-primary" id="guestReg">Crear cuenta</button><button type="button" class="btn btn-ghost" id="gateBtn">Iniciar sesión</button></div></div>
+      <div class="gst-tiles"><div class="lv-panel"><i><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></i><b>Torneos</b><small>Inscribí a tu equipo y competí.</small></div><div class="lv-panel"><i><svg class="ic" aria-hidden="true"><use href="#i-swords"/></svg></i><b>Scrims</b><small>Practicá con otros equipos.</small></div><div class="lv-panel"><i><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></i><b>Tu perfil</b><small>Foto, portada y estadísticas.</small></div></div>
+    </div>
+    <div id="pfAuth" hidden><span id="perfil"></span>
+      <div class="pf-card"><div class="pf-top"><div class="pf-banner" id="pfBanner"><img id="pfBimg" alt="" hidden></div></div>
+        <div class="pf-row"><div class="pf-left"><div class="pf-name"><h2 id="pfName">Jugador</h2></div><span id="pfHandle" class="muted"></span></div>
+          <div class="pf-mid"><span class="pf-av" id="pfAvatar"></span></div><div class="pf-right"><div class="pf-cos" id="pfCos"></div></div></div></div>
+      <div class="pf-info-grid"><div class="card pf-box"><h3>Biografía</h3><p id="pfBioView"></p></div><div class="card pf-box"><h3>Información de juego</h3><div class="pf-stats" id="pfStats"></div></div></div>
+      <div class="pf-set ac u-mt18">
+        <div id="acPanels" hidden><h4>Paneles</h4><div class="ac-list">
+          <button type="button" class="ac-row" data-go="panel-superadmin" data-need="super" hidden><i><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></i><span>Panel de superadmin</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="panel-admin" data-need="admin" hidden><i><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></i><span>Panel de administrador</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="panel-staff" data-need="staff" hidden><i><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></i><span>Panel de staff</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="panel-creador" data-need="creator" hidden><i><svg class="ic" aria-hidden="true"><use href="#i-mega"/></svg></i><span>Panel de creador de contenido</span><em>›</em></button></div></div>
+        <h4>Mi actividad</h4><div class="ac-list">
+          <button type="button" class="ac-row" data-go="dashboard"><i><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></i><span>Panel de jugador</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="notificaciones"><i><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i><span>Notificaciones</span><b class="ac-badge" id="acBadge" hidden></b><em>›</em></button>
+          <button type="button" class="ac-row" data-go="mis-compras"><i><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></i><span>Compras y pagos</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="mis-inscripciones"><i><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg></i><span>Mis inscripciones</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="mis-equipos"><i><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></i><span>Mis equipos</span><em>›</em></button></div>
+        <h4>Mi cuenta</h4><div class="ac-list">
+          <button type="button" class="ac-row" data-ptool="pfPrivate" aria-expanded="false"><i><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></i><span>Mis datos</span><em>›</em></button>
+          <button type="button" class="ac-row" data-ptool="pfCustom" aria-expanded="false"><i><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></i><span>Personalizar perfil</span><em>›</em></button>
+          <button type="button" class="ac-row" id="acCos"><i><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg></i><span>Tienda de cosméticos</span><span class="v-pending">Pendiente de integración</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="mis-usuarios"><i><svg class="ic" aria-hidden="true"><use href="#i-pad"/></svg></i><span>Mis usuarios de juegos</span><em>›</em></button></div>
+        <h4>VetaShop</h4><div class="ac-list">
+          <button type="button" class="ac-row" data-go="novedades"><i><svg class="ic" aria-hidden="true"><use href="#i-mega"/></svg></i><span>Novedades</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="soporte"><i><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></i><span>¿Algo no salió bien? Centro de ayuda</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="faq"><i><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></i><span>Preguntas frecuentes</span><em>›</em></button>
+          <button type="button" class="ac-row" data-go="reglamento"><i><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></i><span>Reglamento y términos</span><em>›</em></button></div>
+        <button type="button" class="pf-out" id="logoutBtn2">Cerrar sesión</button>
+      </div>
+      <div class="grid-2 u-mt18" id="pfPrivate" hidden>
+        <div class="card"><h3 class="u-m0b10">Datos personales</h3>
+          <div class="legacy-scope"><article class="eco-card">
+          <div class="eco-card-head"><h3>Mi perfil</h3><span id="eco-role" class="eco-pill">Público</span></div>
+          <p class="form-note" id="eco-profile-msg">Iniciá sesión para editar tu perfil.</p>
+          <form id="profile-form" class="eco-form" novalidate>
+            <label>Nombre visible<input id="eco-name" placeholder="Tu nick o nombre"></label>
+            <label>WhatsApp<input id="eco-whatsapp" placeholder="+54 9 ..." inputmode="tel"></label>
+            <label>Juego principal
+              <select id="eco-game">
+                <option value="">Elegir...</option>
+                <option value="mlbb">Mobile Legends</option>
+                <option value="freefire">Free Fire</option>
+                <option value="cod">COD Mobile</option>
+                <option value="bloodstrike">Blood Strike</option>
+              </select>
+            </label>
+            <div class="auth-actions auth-actions-row">
+              <button type="submit" class="btn btn-primary btn-sm">Guardar perfil</button>
+            </div>
+          </form>
+        </article></div>
+          <div class="form-grid u-mt10"><div class="field"><label for="pfNombre">Nombre</label><input class="input" id="pfNombre" maxlength="40" autocomplete="given-name"></div>
+            <div class="field"><label for="pfApellido">Apellido</label><input class="input" id="pfApellido" maxlength="40" autocomplete="family-name"></div>
+            <div class="field"><label for="pfNac">Fecha de nacimiento</label><input class="input" id="pfNac" type="date"></div></div>
+          <button type="button" class="btn btn-primary btn-sm" id="savePersonalBtn">Guardar datos personales</button>
+          <div class="pf-google"><b>Cuentas vinculadas</b> <small class="muted">Google, Twitch, Discord</small><div id="socialLinks" class="soc-list"></div></div>
+        </div>
+        <div class="card"><h3 class="u-m0b10">Contraseña</h3>
+          <div class="field"><label for="pwOld">Contraseña actual</label><input class="input" id="pwOld" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="pwNew">Nueva contraseña (mín. 8)</label><input class="input" id="pwNew" type="password" autocomplete="new-password"></div>
+          <div class="field"><label for="pwNew2">Repetir nueva contraseña</label><input class="input" id="pwNew2" type="password" autocomplete="new-password"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="changePwBtn">Cambiar contraseña</button></div>
+      </div>
+      <div class="card u-mt18" id="pfCustom" hidden><h3 class="u-m0b10">Personalizar perfil</h3>
+        <div class="field"><label for="pfBio">Bio</label><input class="input" id="pfBio" maxlength="90" placeholder="Contá algo sobre vos"></div>
+        <div class="u-row8"><button type="button" class="btn btn-ghost btn-sm" id="photoUp"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Cambiar foto</button><button type="button" class="btn btn-ghost btn-sm" id="bannerUp"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Cambiar portada</button></div>
+        <div class="form-grid u-mt10">
+          <div class="field"><label for="pgRole">Rol principal</label><select class="select" id="pgRole"><option value="">Sin definir</option><option value="Jg">Jungla</option><option value="Exp">Exp Lane</option><option value="Roam">Roam</option><option value="Mid">Mid Lane</option><option value="Gold">Gold Lane</option></select></div>
+          <div class="field"><label for="pgRank">Rango</label><select class="select" id="pgRank"><option value="">Sin definir</option><option>Guerrero</option><option>Élite</option><option>Maestro</option><option>Gran Maestro</option><option>Épico</option><option>Leyenda</option><option>Mítico</option><option>Honor Mítico</option><option>Gloria Mítica</option><option>Inmortal Mítico</option></select></div>
+          <div class="field"><label for="pgDiv">División</label><select class="select" id="pgDiv"><option value="">—</option><option>V</option><option>IV</option><option>III</option><option>II</option><option>I</option></select></div>
+          <div class="field"><label for="pgStars">Estrellas</label><input class="input" id="pgStars" type="number" min="0" max="9999"></div></div>
+        <div class="pf-proof"><button type="button" class="btn btn-ghost btn-sm" id="rkProof"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> Verificar rango con captura</button><small class="muted" id="rkState"></small></div>
+        <button type="button" class="btn btn-primary btn-sm u-mt10" id="saveCustomBtn">Guardar perfil</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-dashboard" data-page-view="dashboard">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Mi actividad</span><h1>Panel de jugador</h1><p>Un resumen de lo importante.</p></div></div>
+    <div class="pg-grid" id="dbBody"></div>
+  </section>
+  <section class="page" id="page-notificaciones" data-page-view="notificaciones">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Mi actividad</span><h1>Notificaciones</h1><p>Cambios en tus pedidos, torneos y scrims.</p></div></div>
+    <button type="button" class="btn btn-ghost btn-sm" id="ntAll">Marcar todo como leído</button><div id="ntList" class="u-mt10"></div>
+  </section>
+  <section class="page" id="page-mis-compras" data-page-view="mis-compras">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Mi actividad</span><h1>Carrito y pagos</h1><p>Estado, monto y fecha de cada pedido.</p></div></div>
+    <div id="cartNow"></div><h3>Mis pedidos</h3>
+    <div class="pf-seg" id="hpFilter"><button type="button" class="sel" data-f="">Todos</button><button type="button" data-f="Aprobado">Aprobados</button><button type="button" data-f="Pendiente">Pendientes</button></div>
+    <div class="table-card u-mt10"><div class="table-wrap"><table><thead><tr><th>Orden</th><th>Juego / Pack</th><th>ID Jugador</th><th>Método</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody id="ordersBody"></tbody></table></div><div class="empty-state" id="ordersEmpty" hidden>Todavía no tenés compras registradas.</div></div>
+  </section>
+  <section class="page" id="page-mis-inscripciones" data-page-view="mis-inscripciones">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Mi actividad</span><h1>Mis inscripciones</h1><p>El estado de cada equipo que inscribiste.</p></div></div>
+    <div id="miList"></div>
+  </section>
+  <section class="page" id="page-mis-equipos" data-page-view="mis-equipos">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Capitanes</span><h1>Mis equipos</h1><p>Guardá tus equipos y usalos al inscribirte.</p></div></div>
+    <button type="button" class="btn btn-primary btn-sm" id="meNew">Crear equipo</button><div class="pg-grid u-mt10" id="meList"></div>
+  </section>
+  <section class="page" id="page-mis-usuarios" data-page-view="mis-usuarios">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Mi cuenta</span><h1>Mis usuarios de juegos</h1><p>Tus IDs guardados para recargar más rápido.</p></div></div>
+    <button type="button" class="btn btn-primary btn-sm" id="muNew">Agregar ID</button><div id="muBody" class="u-mt10"></div>
+  </section>
+  <section class="page" id="page-novedades" data-page-view="novedades">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">VetaShop</span><h1>Destacados y novedades</h1><p>Lanzamientos, ofertas y actualizaciones.</p></div></div>
+    <button type="button" class="btn btn-primary btn-sm" id="nvAdd" hidden>Publicar novedad</button><div class="pg-grid u-mt10" id="nvList"></div>
+  </section>
+  <section class="page" id="page-soporte" data-page-view="soporte">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Ayuda</span><h1>Centro de ayuda</h1><p>Pagos, entregas y contacto.</p></div></div>
+    <div class="pg-grid">
+      <article class="lv-panel"><h3><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> Métodos de pago</h3><p>Mercado Pago, tarjeta, AstroPay u Otros (transferencia, Ualá, Cuenta DNI, Binance o efectivo). Elegís la opción al comprar.</p></article>
+      <article class="lv-panel"><h3><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> Tiempos de entrega</h3><p>Cada juego muestra su tipo de entrega en la tienda. Los juegos a cotizar se coordinan por WhatsApp antes de pagar.</p></article>
+      <article class="lv-panel"><h3><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> Seguridad</h3><p>Nunca te pedimos la contraseña de tu juego. Para recargar alcanza con tu ID o usuario.</p></article>
+    </div>
+    <div class="lv-panel sp-form"><h3>Contactar a soporte</h3>
+      <select class="select" id="spTopic" aria-label="Tema"><option>Problema con un pedido</option><option>Pago</option><option>Torneo o inscripción</option><option>Mi cuenta</option><option>Otro</option></select>
+      <input class="input" id="spOrder" maxlength="40" placeholder="Número de pedido (opcional)" aria-label="Número de pedido">
+      <textarea class="input" id="spMsg" maxlength="400" rows="3" placeholder="Contanos qué pasó" aria-label="Mensaje"></textarea>
+      <button type="button" class="btn btn-primary btn-sm" id="spSend">Enviar por WhatsApp</button></div>
+  </section>
+  <section class="page" id="page-reglamento" data-page-view="reglamento">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Guía de jugador</span><h1>Reglamento y términos</h1><p>Reglas de competencia y uso de VETASHOP.</p></div></div>
+    <div class="lv-panel rg"><h3>Reglas de competencia</h3><ol>
+      <li>Cada jugador compite con su propia cuenta y el nickname con el que fue inscripto.</li><li>El capitán es responsable de los datos del equipo y de la comunicación con el organizador.</li>
+      <li>El formato (BO1, BO3, BO5 o BO7) y el horario son los publicados en cada torneo.</li><li>Están prohibidos los cheats, las cuentas compartidas, el arreglo de partidas y la suplantación.</li>
+      <li>El respeto entre equipos, casters y staff es obligatorio.</li><li>El organizador resuelve las disputas. El incumplimiento puede implicar la descalificación.</li></ol></div>
+    <div class="lv-panel rg"><h3>Términos de uso</h3><ol>
+      <li>Sos responsable de que tus datos y tu ID de juego sean correctos antes de confirmar un pedido.</li><li>VETASHOP no pide contraseñas de juegos.</li>
+      <li>Los precios y la disponibilidad pueden cambiar; vale lo informado al confirmar.</li><li>Las publicaciones ofensivas o fraudulentas pueden borrarse y la cuenta suspenderse.</li>
+      <li>Las marcas y nombres de los juegos pertenecen a sus propietarios.</li></ol></div>
+  </section>
+  <section class="page" id="page-panel-superadmin" data-page-view="panel-superadmin">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Superadmin</span><h1>Panel de superadmin</h1><p>Usuarios y roles, cobros, ajustes y acceso a todos los paneles.</p></div></div>
+    <div class="pn-kpis" id="saKpis"></div><div class="pn-links" id="saLinks"></div><div id="saBody"></div>
+  </section>
+  <section class="page" id="page-panel-admin" data-page-view="panel-admin">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Administración</span><h1>Panel de administrador</h1><p>Torneos, rosters, scrims e inscripciones.</p></div></div>
+    <div class="pn-kpis" id="adKpis"></div><div id="adBody"></div>
+  </section>
+  <section class="page" id="page-panel-staff" data-page-view="panel-staff">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Staff</span><h1>Panel de staff</h1><p>Moderación y verificaciones.</p></div></div>
+    <div id="stBody"></div>
+  </section>
+  <section class="page" id="page-panel-creador" data-page-view="panel-creador">
+    <button type="button" class="pg-back" data-back>‹ Volver</button>
+    <div class="page-head"><div><span class="eyebrow">Contenido</span><h1>Panel de creador de contenido</h1><p>Novedades, programación y casters.</p></div></div>
+    <div id="crBody"></div>
+  </section>
+
   <!-- Ventana genérica de la maqueta (formularios de torneos, scrims, rosters, en vivo) -->
   <div class="modal-backdrop" id="vModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="vmTitle"><h2 id="vmTitle"></h2><div id="vmBody"></div><div class="modal-actions" id="vmActions"></div></div></div>
 
@@ -436,37 +607,6 @@
       </div>
     </section>
 
-    <div class="page-view" id="page-perfil" data-page-view="perfil">
-    <section class="section" id="perfil">
-      <div class="section-head reveal">
-        <span class="eyebrow">Mi cuenta</span>
-        <h2>Tu perfil VetaShop</h2>
-        <p>Tu cuenta para comprar, competir y representar a tu comunidad.</p>
-      </div>
-      <div class="eco-page-grid">
-        <article class="eco-card reveal">
-          <div class="eco-card-head"><h3>Mi perfil</h3><span id="eco-role" class="eco-pill">Público</span></div>
-          <p class="form-note" id="eco-profile-msg">Iniciá sesión para editar tu perfil.</p>
-          <form id="profile-form" class="eco-form" novalidate>
-            <label>Nombre visible<input id="eco-name" placeholder="Tu nick o nombre"></label>
-            <label>WhatsApp<input id="eco-whatsapp" placeholder="+54 9 ..." inputmode="tel"></label>
-            <label>Juego principal
-              <select id="eco-game">
-                <option value="">Elegir...</option>
-                <option value="mlbb">Mobile Legends</option>
-                <option value="freefire">Free Fire</option>
-                <option value="cod">COD Mobile</option>
-                <option value="bloodstrike">Blood Strike</option>
-              </select>
-            </label>
-            <div class="auth-actions auth-actions-row">
-              <button type="submit" class="btn btn-primary btn-sm">Guardar perfil</button>
-            </div>
-          </form>
-        </article>
-      </div>
-    </section>
-    </div>
 
 
 
@@ -640,7 +780,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js?v=20261215f3"></script>
-<script type="module" src="assets/js/app/main.js?v=20261215f3"></script>
+<script src="script.js?v=20261215f4"></script>
+<script type="module" src="assets/js/app/main.js?v=20261215f4"></script>
 </body>
 </html>

@@ -51,3 +51,10 @@
   .u-minw230{min-width:0;width:100%}
   .bracket-controls{flex-wrap:wrap}
 }
+
+/* Mi cuenta y paneles */
+#ntList .list-item.unread b::before{content:'● ';color:var(--t1,#7c4dff)}
+.ac-row .v-pending{flex:none}
+.pf-av .ph{width:100%;height:100%;object-fit:cover;display:block}
+#pfBimg{width:100%;height:100%;object-fit:cover;display:block}
+.table-wrap td .u-row6{flex-wrap:wrap}

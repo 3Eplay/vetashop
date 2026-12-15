@@ -42,7 +42,7 @@ export async function renderTeams() {
   if (!list.length) g.append(emptyBox('Todavía no hay equipos. Aparecen cuando se crean o se inscriben a un torneo.'));
 }
 
-function addTeam() {
+export function addTeam(after) {
   if (!uid()) return forms.needLogin('Para agregar un equipo necesitás una cuenta.');
   if (!can('createTeam')) return toast('Crear equipos es para capitanes y administración. Pedí el rol de capitán por WhatsApp.');
   const name = inp('text', '', 'Ej: Veta Esports', 30), tag = inp('text', '', 'Ej. VT', 5), game = sel(GAMES.map(g => [g.id, g.name]), 'mlbb');
@@ -52,7 +52,7 @@ function addTeam() {
     const n = name.value.trim(); if (n.length < 2) return toast('Poné el nombre del equipo');
     const logo_url = file ? await images.logo(file) : null;
     await es.createTeam({ name: n, game: game.value, tag: tag.value.trim() || null, logo_url });
-    closeM(); toast('Equipo creado'); renderTeams(); refreshLegacy();
+    closeM(); toast('Equipo creado'); if (after) after(); else renderTeams(); refreshLegacy();
   })]);
 }
 
@@ -74,4 +74,4 @@ export async function renderPlayers() {
   }));
 }
 
-function wire() { if (wired) return; wired = true; $('teamAdd').addEventListener('click', addTeam); }
+function wire() { if (wired) return; wired = true; $('teamAdd').addEventListener('click', () => addTeam()); }

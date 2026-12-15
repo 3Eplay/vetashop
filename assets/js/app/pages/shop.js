@@ -5,6 +5,7 @@ import * as store from '../core/store.js';
 import * as bridge from '../services/bridge.js';
 import * as cat from '../services/catalog.js';
 import * as orders from '../services/orders.js';
+import { recordOrder } from '../services/account.js';
 import { loadBuyer, saveBuyer } from '../services/buyer.js';
 import { GAMES, ID_RULES, gameById, gameByCatalogId } from '../services/games.js';
 import { packCard } from '../components/packCard.js';
@@ -236,6 +237,8 @@ async function buy() {
     res = await orders.createOrder({ name, dni, email, phone, country: info.country, payment, gameId: g.catalogId, regionId: region.id, gi: p.gi, ii: p.ii, id: info.id, server: info.server, nick: info.nick, creatorCode });
   } catch { res = { ok: false, error: 'network_error' }; }
   store.set({ paying: false }); renderSummary();
+  /* con sesión iniciada, copia del pedido en "Mis compras" (no frena el pago si falla) */
+  if (res.ok) await recordOrder({ order_id: res.orderId || null, game: g.name, pack: p.name, player_id: info.id + (info.server ? ' (' + info.server + ')' : ''), method: payment, total: res.priceLabel || p.priceLabel });
 
   const manual = orders.isManual(payment);
   if (res.ok && res.checkoutUrl) { location.href = res.checkoutUrl; return; }   // igual que el sitio anterior

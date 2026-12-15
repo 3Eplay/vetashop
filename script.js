@@ -1307,7 +1307,7 @@ function wireLinks() {
 }
 
 function goPage(page, pushHash = true) {
-  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin','arena','jugadores','scrims','ranking','comunidad']);
+  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin','arena','jugadores','scrims','ranking','comunidad','dashboard','notificaciones','mis-compras','mis-inscripciones','mis-equipos','mis-usuarios','novedades','soporte','reglamento','panel-superadmin','panel-admin','panel-staff','panel-creador']);
   let target = allowed.has(page) ? page : 'home';
   document.querySelectorAll('[data-page-view]').forEach(p => p.classList.toggle('active', p.dataset.pageView === target));
   document.querySelectorAll('.nav-links [data-page]').forEach(a => a.classList.toggle('active', a.dataset.page === target));
@@ -1329,7 +1329,7 @@ function initPages() {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => { e.preventDefault(); goPage('en-vivo'); });
   });
-  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin', arena:'arena', playoff:'arena', llave:'arena', teams:'equipos', jugadores:'jugadores', players:'jugadores', scrims:'scrims', ranking:'ranking', comunidad:'comunidad', community:'comunidad', rosters:'comunidad' };
+  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin', arena:'arena', playoff:'arena', llave:'arena', teams:'equipos', jugadores:'jugadores', players:'jugadores', scrims:'scrims', ranking:'ranking', comunidad:'comunidad', community:'comunidad', rosters:'comunidad', dashboard:'dashboard', notificaciones:'notificaciones', 'mis-compras':'mis-compras', orders:'mis-compras', compras:'mis-compras', 'historial-pagos':'mis-compras', carrito:'mis-compras', 'mis-inscripciones':'mis-inscripciones', 'mis-equipos':'mis-equipos', 'mis-usuarios':'mis-usuarios', novedades:'novedades', soporte:'soporte', ayuda:'soporte', reglamento:'reglamento', 'panel-superadmin':'panel-superadmin', 'panel-admin':'panel-admin', 'panel-staff':'panel-staff', 'panel-creador':'panel-creador' };
   document.querySelectorAll('a[href="#pedido"], a[href="#packs"]').forEach(a => {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => {

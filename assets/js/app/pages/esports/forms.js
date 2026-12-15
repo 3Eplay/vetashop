@@ -18,7 +18,7 @@ function extraFields(t) {
   const fee = inp('text', t.fee, 'Gratis o monto', 30), rules = ta(t.rules, 4, 1000);
   let file = null, bannerUrl = t.banner_url || '';
   const prev = el('img', 'tc-banner'); prev.alt = 'Vista previa del banner';
-  const show = () => { prev.hidden = !bannerUrl && !file; if (file) prev.src = URL.createObjectURL(file); else if (bannerUrl) prev.src = bannerUrl; };
+  const show = () => { prev.hidden = !bannerUrl && !file; if (file) images.dataUrl(file).then(u => { prev.src = u; }, () => {}); else if (bannerUrl) prev.src = bannerUrl; };
   const pick = btn('🖼 Elegir banner (horizontal)', 'btn-ghost', async () => { const f = await images.pickFile(); if (f) { file = f; show(); } });
   const clear = btn('Quitar banner', 'btn-ghost', () => { file = null; bannerUrl = ''; show(); });
   show();
