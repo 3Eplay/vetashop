@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050506">
+  <title>VetaShop — Recargas de juegos</title>
+  <meta name="description" content="Recargas digitales para tus juegos favoritos. Entrega rápida, precio claro y atención personalizada por WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261214t">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#inicio" aria-label="VetaShop inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="assets/logo-icon-light.png" alt="" width="520" height="416">
+      </span>
+      <span class="brand-text">Veta<em>Shop</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#inicio" data-page="home" class="active">Inicio</a>
+      <a href="#tienda" data-page="shop">Tienda</a>
+      <a href="#torneos" data-page="torneos">Torneos</a>
+      <a href="#equipos" data-page="equipos">Equipos</a>
+      <a href="#en-vivo" data-page="en-vivo" class="nav-live-link"><span class="live-dot is-off" id="nav-live-dot" aria-hidden="true"></span>En vivo</a>
+      <a href="#perfil" data-page="perfil">Mi cuenta</a>
+      <a href="#admin" data-page="admin" id="nav-admin" style="display:none">Admin</a>
+      <a href="#faq" data-page="faq">FAQ</a>
+    </nav>
+    <div class="nav-user">
+      <span id="user-pill" class="user-pill" style="display:none"></span>
+      <button type="button" class="btn btn-outline nav-cta" id="auth-open">Ingresar</button>
+      <button type="button" class="btn btn-ghost nav-cta" id="auth-logout" style="display:none">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+      <div class="auth-card reveal">
+        <button type="button" class="btn btn-ghost btn-sm auth-close" id="auth-close" aria-label="Cerrar">✕</button>
+        <span class="eyebrow">Cuenta VetaShop</span>
+        <h2 id="auth-title">Iniciá sesión</h2>
+        <p class="auth-sub">Ingresá para comprar, guardar tu perfil y participar en torneos.</p>
+        <div class="auth-actions">
+          <button type="button" class="btn auth-btn auth-google" id="auth-google">
+            <span class="auth-provider-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3-4.5 3-7.6Z"/><path fill="#34A853" d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.2 13.6A6 6 0 0 1 5.9 12c0-.6.1-1.1.3-1.6V7.7H2.7A10 10 0 0 0 2 12c0 1.6.4 3.1 1 4.3l3.5-2.7Z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.9.5 4 1.6l3-3A10 10 0 0 0 2.7 7.7l3.5 2.7c.8-2.5 3.1-4.3 5.8-4.3Z"/></svg>
+            </span>
+            <span>Continuar con Google</span>
+          </button>
+          <button type="button" class="btn auth-btn auth-twitch" id="auth-twitch">
+            <span class="auth-provider-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 3 2 7v12h5v2h3l2-2h3l5-5V3H4Zm14 10-3 3h-4l-2 2v-2H5V5h13v8Z"/><path d="M14 7h2v5h-2V7Zm-4 0h2v5h-2V7Z"/></svg>
+            </span>
+            <span>Continuar con Twitch</span>
+          </button>
+        </div>
+        <div class="auth-divider"><span>o con email</span></div>
+        <form id="auth-email-form" class="auth-email-form" novalidate>
+          <label>Email
+            <input id="auth-email" type="email" autocomplete="email" placeholder="tu@email.com" required>
+          </label>
+          <label>Contraseña
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+          </label>
+          <div class="auth-actions auth-actions-row">
+            <button type="submit" class="btn btn-primary" id="auth-login">Entrar</button>
+          </div>
+          <p class="auth-switch">¿No tenés cuenta? <button type="button" class="link-btn" id="auth-show-signup">Crear cuenta</button></p>
+          <div id="auth-signup-box" style="display:none">
+            <p class="form-note" style="margin:0 0 10px">Creá tu cuenta para comprar y guardar tu perfil.</p>
+            <button type="button" class="btn btn-outline" id="auth-signup">Crear cuenta</button>
+            <p class="auth-switch">¿Ya tenés cuenta? <button type="button" class="link-btn" id="auth-show-login">Iniciar sesión</button></p>
+          </div>
+        </form>
+        <p class="form-note" id="auth-msg" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="page-view active" id="page-home" data-page-view="home">
+    <section class="hero" id="inicio">
+      <div class="hero-copy reveal">
+        <span class="pill"><span class="pill-dot"></span> Stock disponible las 24 hs</span>
+        <h1>Recargá tus <span class="accent">juegos</span> fácil y rápido.</h1>
+        <p class="hero-sub">Elegí el juego, el pack y completá tus datos. Verificamos tu cuenta y armamos tu pedido en segundos.</p>
+        <p class="form-note" id="tier-note" style="margin-top:8px">Podés comprar sin cuenta. Si iniciás sesión, se aplica tu precio de Socio/Creador.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#packs" id="hero-buy">Comprar en la página</a>
+          <a class="btn btn-outline" id="hero-wa" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.6-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-.9 1.6-.7 2.5.4 1.8 2.3 4.2 4.6 5.1 1.5.6 2.4.5 3.1.1.5-.3.8-.9.9-1.4 0-.3 0-.5-.1-.6Z"/></svg>
+            Comprar por WhatsApp
+          </a>
+        </div>
+        <ul class="trust">
+          <li><strong>WhatsApp</strong><span>atención personalizada</span></li>
+          <li><strong>Rápido</strong><span>coordinación al momento</span></li>
+          <li><strong>Seguro</strong><span>verificación antes de pagar</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal" aria-hidden="true">
+        <div class="orbit orbit-1"></div>
+        <div class="orbit orbit-2"></div>
+        <div class="gem">
+          <svg viewBox="0 0 220 220">
+            <defs>
+              <linearGradient id="dTopL" x1="62" y1="26" x2="80" y2="78" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1aa"/>
+              </linearGradient>
+              <linearGradient id="dTopR" x1="158" y1="26" x2="140" y2="78" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#d4d4d8"/><stop offset="1" stop-color="#71717a"/>
+              </linearGradient>
+              <linearGradient id="dTopC" x1="110" y1="26" x2="110" y2="78" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffffff"/><stop offset="1" stop-color="#d4d4d8"/>
+              </linearGradient>
+              <linearGradient id="dPavL" x1="60" y1="78" x2="110" y2="194" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#71717a"/><stop offset="1" stop-color="#18181b"/>
+              </linearGradient>
+              <linearGradient id="dPavR" x1="160" y1="78" x2="110" y2="194" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3f3f46"/><stop offset="1" stop-color="#09090b"/>
+              </linearGradient>
+              <linearGradient id="dPavC" x1="110" y1="78" x2="110" y2="194" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a1a1aa"/><stop offset="1" stop-color="#18181b"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#ffffff" stroke-opacity=".24" stroke-width="1.1" stroke-linejoin="round">
+              <path d="M62 26 110 26 80 78 12 78Z" fill="url(#dTopL)"/>
+              <path d="M110 26 158 26 208 78 140 78Z" fill="url(#dTopR)"/>
+              <path d="M110 26 80 78 140 78Z" fill="url(#dTopC)"/>
+              <path d="M12 78 80 78 110 194Z" fill="url(#dPavL)"/>
+              <path d="M208 78 140 78 110 194Z" fill="url(#dPavR)"/>
+              <path d="M80 78 140 78 110 194Z" fill="url(#dPavC)"/>
+            </g>
+            <path d="M62 26 158 26 208 78 110 194 12 78Z" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M12 78H208" stroke="#ffffff" stroke-opacity=".3" stroke-width="1"/>
+            <path d="M110 26 80 78M110 26 140 78" stroke="#ffffff" stroke-opacity=".22" stroke-width="1"/>
+            <path d="M151 42l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2Z" fill="#ffffff" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="float-chip chip-b"><span class="check">✓</span> Entrega confirmada</div>
+        <div class="float-chip chip-c"><span class="mini-dot"></span> Instantáneo</div>
+      </div>
+    </section>
+
+    <section class="section" id="como">
+      <div class="section-head reveal">
+        <span class="eyebrow">Simple y rápido</span>
+        <h2>Comprar es así de fácil</h2>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="step-num">01</span>
+          <h3>Elegí el pack</h3>
+          <p>Seleccioná los diamantes que querés y tocá “Comprar”.</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-num">02</span>
+          <h3>Pasá tu ID</h3>
+          <p>Mandanos tu ID y nick del juego por WhatsApp.</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-num">03</span>
+          <h3>Pagá y recibí</h3>
+          <p>Coordinamos el pago según tu país y la recarga cae en minutos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section benefits-section">
+      <div class="section-head reveal">
+        <span class="eyebrow">Por qué elegirnos</span>
+        <h2>Confianza de jugador a jugador</h2>
+      </div>
+      <div class="benefits">
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+          </div>
+          <h3>Coordinación rápida</h3>
+          <p>Te respondemos por WhatsApp y coordinamos la recarga al momento.</p>
+        </article>
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5Z"/><path d="m9 12 2 2 4-5"/></svg>
+          </div>
+          <h3>Compra segura</h3>
+          <p>Verificamos tu ID y nick antes de coordinar el pago. Cero errores.</p>
+        </article>
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+          </div>
+          <h3>Moneda por región</h3>
+          <p>Mostramos la moneda de tu país. Si no está, consultanos.</p>
+        </article>
+        <article class="benefit reveal">
+          <div class="benefit-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>
+          </div>
+          <h3>Trato directo</h3>
+          <p>Sin bots ni formularios eternos. Hablás con una persona real.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta-final reveal">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <img class="cta-logo" src="assets/logo-full-light.png" alt="VetaShop" width="640" height="707">
+      <h2>Tu próxima recarga está a un mensaje</h2>
+      <p>Escribinos y coordinamos el pack que necesitás en el momento.</p>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-shop" data-page-view="shop">
+    <section class="section" id="packs">
+      <div class="section-head reveal">
+        <span class="eyebrow">Elegí tu juego</span>
+        <h2>Packs para cada juego</h2>
+        <p>Elegí el juego, mirá los packs disponibles y armá tu pedido en segundos.</p>
+      </div>
+      <div class="shop-main reveal" id="shop-main">
+        <div class="shop-layout">
+          <aside class="game-rail" aria-label="Juegos">
+            <div class="game-picker-label">Juegos</div>
+            <div class="tab-row game-icon-row" id="game-tabs" role="tablist" aria-label="Juegos"></div>
+          </aside>
+          <div class="shop-content">
+            <div class="shop-banner" id="shop-banner">
+              <div class="shop-banner-media" aria-hidden="true">
+                <img id="shop-banner-img" src="assets/mlbb-promo.jpg" alt="">
+                <span class="shop-banner-fade"></span>
+              </div>
+              <div class="shop-banner-copy">
+                <span class="pill"><span class="pill-dot"></span> Recarga rápida</span>
+                <span class="eyebrow">Promo visual</span>
+                <h3 id="shop-banner-title">Mobile Legends</h3>
+                <p id="shop-banner-sub">Elegí tu pack y pedilo por WhatsApp en segundos.</p>
+                <a class="btn btn-primary btn-sm banner-cta" href="#packs" id="banner-buy">Comprar ahora</a>
+              </div>
+            </div>
+            <div class="tabs">
+              <div class="tab-row tab-row-sub" id="region-tabs" role="tablist" aria-label="Región"></div>
+            </div>
+            <div class="packs" id="packs-grid"></div>
+          </div>
+        </div>
+      </div>
+      <p class="packs-note reveal">¿No encontrás lo que buscás? <a id="custom-wa" href="#" target="_blank" rel="noopener">Escribinos y lo conseguimos</a>.</p>
+    </section>
+
+    <section class="section order-section" id="pedido">
+      <div class="order-grid">
+        <div class="order-copy reveal">
+          <span class="eyebrow">Hacé tu pedido</span>
+          <h2>Ingresá los datos de tu juego y te respondemos</h2>
+          <p>Elegí juego y pack, verificá tu cuenta y abrí WhatsApp con el pedido listo.</p>
+          <ul class="order-points">
+            <li>Solo pedimos ID y server.</li>
+            <li>El nick se obtiene al verificar la cuenta real.</li>
+            <li>Pagás en la moneda disponible para tu país.</li>
+          </ul>
+        </div>
+        <form class="order-form reveal" id="order-form">
+          <details class="profile-box" id="profile-box" open>
+            <summary class="profile-head">
+              <div>
+                <strong>Mis datos</strong>
+                <span>Tu email es necesario para la confirmación. El resto es opcional y se guarda en este dispositivo.</span>
+              </div>
+              <span class="profile-toggle">Abrir</span>
+            </summary>
+            <div class="profile-body">
+              <div class="field-row">
+                <label>Nombre completo
+                  <input id="profile-name" placeholder="Tu nombre" autocomplete="name">
+                </label>
+                <label>DNI
+                  <input id="profile-dni" placeholder="Tu DNI" inputmode="numeric" autocomplete="off">
+                </label>
+              </div>
+              <div class="field-row">
+                <label>Email (para confirmación)
+                  <input id="profile-email" type="email" placeholder="tu@email.com" autocomplete="email" required>
+                </label>
+                <label>Número
+                  <input id="profile-phone" placeholder="WhatsApp / teléfono" inputmode="tel" autocomplete="tel">
+                </label>
+              </div>
+              <div class="profile-actions">
+                <button class="btn btn-ghost btn-sm" type="button" id="profile-clear">Borrar datos guardados</button>
+              </div>
+            </div>
+          </details>
+          <div style="display:none" aria-hidden="true"><input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></div>
+          <div id="turnstile-box" class="turnstile-box" style="display:none;margin:10px 0 4px"></div>
+          <div class="field-row">
+            <label>Juego
+              <select id="order-game"></select>
+            </label>
+            <label>País / región
+              <select id="order-region"></select>
+            </label>
+          </div>
+          <label>Pack
+            <select id="order-pack"></select>
+          </label>
+          <div class="field-row">
+            <label>ID de jugador
+              <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
+            </label>
+            <label id="server-wrap">Server (si aplica)
+              <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
+            </label>
+          </div>
+          <div class="verify-row">
+            <button class="btn btn-outline btn-sm" type="button" id="verify-btn">1. Verificar cuenta</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="verify-skip" style="display:none">Continuar igual</button>
+            <p class="verify-status" id="verify-status" role="status" aria-live="polite">Obligatorio: verificá tu cuenta antes de continuar al pago.</p>
+          </div>
+          <input id="order-nick" type="hidden" autocomplete="off">
+          <div id="nick-box" class="nick-box" aria-live="polite" style="display:none">
+            <span class="nick-label">Nick encontrado</span>
+            <strong id="nick-display"></strong>
+          </div>
+          <div class="field-row">
+            <label>Moneda
+              <select id="order-currency"></select>
+            </label>
+            <label>Método de pago
+              <select id="order-payment"></select>
+            </label>
+          </div>
+          <p class="form-note" style="margin-top:-6px">Elegí la moneda: ARS/PYG/USD cambian la región/precio disponible. Para Binance usá USDT como moneda y Binance como método de pago.</p>
+          <label>Código de creador / caster (opcional)
+            <input id="order-creator-code" placeholder="Ej: VETA10" autocomplete="off" maxlength="40">
+          </label>
+          <input id="order-country" type="hidden" value="Argentina">
+          <button class="btn btn-primary btn-lg" type="submit">2. Continuar al pago</button>
+          <p class="form-note">Primero verificá la cuenta. Después generamos la orden y te llevamos al pago (WhatsApp solo para métodos manuales).</p>
+        </form>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-perfil" data-page-view="perfil">
+    <section class="section" id="perfil">
+      <div class="section-head reveal">
+        <span class="eyebrow">Mi cuenta</span>
+        <h2>Tu perfil VetaShop</h2>
+        <p>Tu cuenta para comprar, competir y representar a tu comunidad.</p>
+      </div>
+      <div class="eco-page-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Mi perfil</h3><span id="eco-role" class="eco-pill">Público</span></div>
+          <p class="form-note" id="eco-profile-msg">Iniciá sesión para editar tu perfil.</p>
+          <form id="profile-form" class="eco-form" novalidate>
+            <label>Nombre visible<input id="eco-name" placeholder="Tu nick o nombre"></label>
+            <label>WhatsApp<input id="eco-whatsapp" placeholder="+54 9 ..." inputmode="tel"></label>
+            <label>Juego principal
+              <select id="eco-game">
+                <option value="">Elegir...</option>
+                <option value="mlbb">Mobile Legends</option>
+                <option value="freefire">Free Fire</option>
+                <option value="cod">COD Mobile</option>
+                <option value="bloodstrike">Blood Strike</option>
+              </select>
+            </label>
+            <div class="auth-actions auth-actions-row">
+              <button type="submit" class="btn btn-primary btn-sm">Guardar perfil</button>
+            </div>
+          </form>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-equipos" data-page-view="equipos">
+    <section class="section" id="equipos">
+      <div class="section-head reveal">
+        <span class="eyebrow">Comunidad</span>
+        <h2>Equipos</h2>
+        <p>Creá tu equipo para futuros torneos.</p>
+      </div>
+      <div class="eco-page-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Mis equipos</h3><span class="eco-pill">Beta</span></div>
+          <p class="form-note" id="team-create-msg">Solo admins o capitanes designados pueden crear equipos.</p>
+          <form id="team-form" class="eco-form" novalidate style="display:none">
+            <label>Nombre del equipo<input id="team-name" placeholder="Ej: Veta Esports"></label>
+            <label>Juego
+              <select id="team-game">
+                <option value="mlbb">Mobile Legends</option>
+                <option value="freefire">Free Fire</option>
+                <option value="cod">COD Mobile</option>
+                <option value="bloodstrike">Blood Strike</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-outline btn-sm">Crear equipo</button>
+          </form>
+          <div id="teams-list" class="eco-list"><div class="eco-empty">Iniciá sesión para ver tus equipos.</div></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-torneos" data-page-view="torneos">
+    <section class="section" id="torneos">
+      <div class="section-head reveal">
+        <span class="eyebrow">Competitivo</span>
+        <h2>Torneos</h2>
+        <p>Próximas competencias y eventos de la comunidad Veta.</p>
+      </div>
+      <div class="eco-page-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Oficial</span></div>
+          <p class="form-note">Los torneos se publican cuando el premio está confirmado por administración.</p>
+          <div id="tournaments-list" class="eco-list"><div class="eco-empty">Todavía no hay torneos publicados.</div></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-en-vivo" data-page-view="en-vivo">
+    <section class="section live-page" id="en-vivo">
+      <div class="section-head reveal">
+        <span class="eyebrow"><span class="live-dot is-live" aria-hidden="true"></span> Comunidad</span>
+        <h2>En vivo</h2>
+        <p>Streams y transmisiones de VetaShop.</p>
+      </div>
+      <div class="eco-page-grid live-layout">
+        <article class="eco-card reveal live-feature">
+          <div class="eco-card-head">
+            <div class="live-title-wrap">
+              <span class="live-dot is-off" id="live-page-dot" aria-hidden="true"></span>
+              <h3>Transmisiones</h3>
+            </div>
+            <span class="eco-pill live-pill" id="live-page-pill">OFFLINE</span>
+          </div>
+          <p class="form-note" id="live-page-note">Cuando haya una transmisión en vivo, aparece acá.</p>
+          <div id="live-list" class="eco-list"><div class="eco-empty">No hay transmisiones cargadas por ahora.</div></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-admin" data-page-view="admin">
+    <section class="section" id="admin">
+      <div class="section-head reveal">
+        <span class="eyebrow">Administración</span>
+        <h2>Panel admin</h2>
+        <p>Solo para administradores. Gestión de sugerencias, creadores, torneos y en vivo.</p>
+      </div>
+      <div class="admin-grid">
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Sugerencias</h3><button type="button" class="btn btn-ghost btn-sm" id="admin-refresh-suggestions">Actualizar</button></div>
+          <div id="admin-suggestions" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Roles de usuarios</h3><button type="button" class="btn btn-ghost btn-sm" id="admin-refresh-users">Actualizar</button></div>
+          <p class="form-note">Buscá por email y asigná rol (public, socio, creador, capitan, admin, programador, coowner, owner).</p>
+          <form id="admin-user-search-form" class="eco-form" novalidate>
+            <label>Email<input id="admin-user-email" placeholder="email@ejemplo.com"></label>
+            <button type="submit" class="btn btn-outline btn-sm">Buscar</button>
+          </form>
+          <div id="admin-users" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Permisos por rol</h3><span class="eco-pill">Tipo Discord</span></div>
+          <p class="form-note">Activá/desactivá qué puede hacer cada rol.</p>
+          <div id="admin-perms" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Baneos</h3><span class="eco-pill">IP / Email</span></div>
+          <p class="form-note">Bloqueá compras abusivas por IP o email.</p>
+          <form id="admin-ban-form" class="eco-form" novalidate>
+            <label>IP<input id="admin-ban-ip" placeholder="Ej: 1.2.3.4"></label>
+            <label>Email<input id="admin-ban-email" placeholder="opcional"></label>
+            <label>Motivo<input id="admin-ban-reason" placeholder="Motivo"></label>
+            <button type="submit" class="btn btn-outline btn-sm">Agregar baneo</button>
+          </form>
+          <div id="admin-bans" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Creadores verificados</h3><span class="eco-pill">Twitch</span></div>
+          <p class="form-note">Si el login de Twitch coincide, al iniciar sesión se asigna rol creador.</p>
+          <form id="admin-creator-form" class="eco-form" novalidate>
+            <label>Login de Twitch<input id="admin-creator-login" placeholder="ej: vetashop" required></label>
+            <label>Nombre visible (opcional)<input id="admin-creator-name" placeholder="Nombre del creador"></label>
+            <label>Link Twitch (opcional)<input id="admin-creator-url" placeholder="https://twitch.tv/..."></label>
+            <button type="submit" class="btn btn-primary btn-sm">Agregar creador</button>
+          </form>
+          <div id="admin-creators" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>En vivo</h3><span class="eco-pill">Streams</span></div>
+          <form id="admin-live-form" class="eco-form" novalidate>
+            <label>Título<input id="admin-live-title" placeholder="Ej: Veta Cup en vivo" required></label>
+            <label>Canal Twitch<input id="admin-live-channel" placeholder="ej: vetashop" required></label>
+            <label>URL (opcional)<input id="admin-live-url" placeholder="https://twitch.tv/..."></label>
+            <label class="check-row"><input type="checkbox" id="admin-live-islive"> Marcar como EN VIVO</label>
+            <button type="submit" class="btn btn-primary btn-sm">Guardar stream</button>
+          </form>
+          <div id="admin-live-list" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+
+        <article class="eco-card reveal">
+          <div class="eco-card-head"><h3>Torneos</h3><span class="eco-pill">Premio obligatorio</span></div>
+          <p class="form-note">El organizador debe pagar el premio antes de abrir/publicar el torneo.</p>
+          <form id="admin-tournament-form" class="eco-form" novalidate>
+            <label>Título<input id="admin-tour-title" placeholder="Ej: Veta Cup MLBB" required></label>
+            <label>Juego<input id="admin-tour-game" placeholder="mlbb / freefire / cod / bloodstrike"></label>
+            <label>Organizador<input id="admin-tour-organizer" placeholder="Nombre/creador"></label>
+            <label>Premio<input id="admin-tour-prize" placeholder="Ej: 20000 ARS / Pase + diamantes"></label>
+            <label>Estado del premio
+              <select id="admin-tour-prize-status">
+                <option value="pending">Pendiente (no se publica)</option>
+                <option value="paid">Pagado</option>
+                <option value="released">Entregado</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+            </label>
+            <label>Estado del torneo
+              <select id="admin-tour-status">
+                <option value="draft">Borrador</option>
+                <option value="open">Abierto</option>
+                <option value="live">En vivo</option>
+                <option value="finished">Finalizado</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">Crear torneo</button>
+            <p class="form-note" id="admin-tour-msg" role="status" aria-live="polite"></p>
+          </form>
+          <div id="admin-tournaments" class="eco-list"><div class="eco-empty">Cargando...</div></div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="page-view" id="page-faq" data-page-view="faq">
+    <section class="section" id="faq">
+      <div class="section-head reveal">
+        <span class="eyebrow">Dudas frecuentes</span>
+        <h2>Todo lo que necesitás saber</h2>
+      </div>
+      <div class="faq" id="faq-list">
+        <details class="faq-item reveal">
+          <summary>¿Qué juegos recargan?<span class="faq-plus"></span></summary>
+          <p>Trabajamos con los juegos que ves en el catálogo y vamos sumando más. Si buscás otro, consultanos por WhatsApp.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>¿Cuánto tarda la recarga?<span class="faq-plus"></span></summary>
+          <p id="faq-delivery">Depende del juego y del stock. En Mobile Legends suele ser instantánea; en otros juegos puede demorar unos minutos según el proveedor.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>¿Qué datos necesitan?<span class="faq-plus"></span></summary>
+          <p id="faq-data">Solo tu ID de jugador y, si aplica, el server/zone. Nunca te pedimos contraseña.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>¿Cómo puedo pagar?<span class="faq-plus"></span></summary>
+          <p id="faq-pay">Coordinamos el método de pago según tu país antes de la recarga.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>¿En qué moneda están los precios?<span class="faq-plus"></span></summary>
+          <p id="faq-currency">Los precios se muestran en la moneda correspondiente a la región seleccionada. Si no encontrás la moneda de tu país, escribinos por WhatsApp.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>¿Hay garantía si algo falla?<span class="faq-plus"></span></summary>
+          <p>Sí. Si la recarga no llega, te devolvemos el dinero o la completamos sin costo. Cada pedido queda registrado.</p>
+        </details>
+      </div>
+
+      <div class="suggestion-box reveal">
+        <span class="eyebrow">Sugerencias</span>
+        <h3>¿Tenés una sugerencia?</h3>
+        <p class="form-note">Decinos qué juego, pack o mejora te gustaría ver en VetaShop.</p>
+        <form id="suggestion-form" class="eco-form" novalidate onsubmit="return false;">
+          <label>Tu sugerencia
+            <textarea id="suggestion-text" rows="4" placeholder="Ej: agreguen este pack, este juego, o esta mejora..." maxlength="1000" required></textarea>
+          </label>
+          <div class="field-row">
+            <label>Nombre (opcional)
+              <input id="suggestion-name" placeholder="Tu nombre">
+            </label>
+            <label>Contacto (opcional)
+              <input id="suggestion-contact" placeholder="WhatsApp o email">
+            </label>
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm">Enviar sugerencia</button>
+          <p class="form-note" id="suggestion-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="assets/logo-icon-light.png" alt="" width="520" height="416">
+          </span>
+          <span class="brand-text">Veta<em>Shop</em></span>
+        </a>
+        <p class="footer-desc">Recargas digitales para tus juegos favoritos. Atención personalizada y precios claros.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Tienda</h4>
+        <a href="#packs">Packs</a>
+        <a href="#pedido">Armar pedido</a>
+        <a href="#como">Cómo comprar</a>
+        <a href="#faq">Preguntas frecuentes</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contacto</h4>
+        <a id="footer-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> VetaShop. Todos los derechos reservados.</span>
+      <span>No afiliado a Moonton, Garena, Activision ni NetEase.</span>
+    </div>
+  </footer>
+
+  <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Comprar por WhatsApp">
+    <svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.6-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-.9 1.6-.7 2.5.4 1.8 2.3 4.2 4.6 5.1 1.5.6 2.4.5 3.1.1.5-.3.8-.9.9-1.4 0-.3 0-.5-.1-.6Z"/></svg>
+  </a>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js?v=20261214s"></script>
+</body>
+</html>
