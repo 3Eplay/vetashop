@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214u">
+  <link rel="stylesheet" href="styles.css?v=20261214v">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -475,6 +475,13 @@
           <p class="form-note">Buscá por email y asigná rol (public, socio, creador, capitan, admin, programador, coowner, owner).</p>
           <form id="admin-user-search-form" class="eco-form" novalidate>
             <label>Email<input id="admin-user-email" placeholder="email@ejemplo.com"></label>
+            <label>Orden
+              <select id="admin-user-sort">
+                <option value="rank">Jerarquía</option>
+                <option value="recent">Más nuevos</option>
+                <option value="name">Nombre/email</option>
+              </select>
+            </label>
             <button type="submit" class="btn btn-outline btn-sm">Buscar</button>
           </form>
           <div id="admin-users" class="eco-list"><div class="eco-empty">Cargando...</div></div>
@@ -651,6 +658,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214y"></script>
+  <script src="script.js?v=20261214z"></script>
 </body>
 </html>

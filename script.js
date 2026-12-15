@@ -648,6 +648,7 @@ function wireEcosystem() {
   document.getElementById('admin-refresh-suggestions')?.addEventListener('click', () => loadAdminPanel());
   document.getElementById('admin-refresh-users')?.addEventListener('click', () => loadAdminUsers());
   document.getElementById('admin-user-search-form')?.addEventListener('submit', (e)=>{ e.preventDefault(); loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || ''); });
+  document.getElementById('admin-user-sort')?.addEventListener('change', ()=> loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || ''));
   document.getElementById('admin-creator-form')?.addEventListener('submit', adminAddCreator);
   document.getElementById('admin-live-form')?.addEventListener('submit', adminAddLive);
   document.getElementById('admin-tournament-form')?.addEventListener('submit', adminCreateTournament);
@@ -698,10 +699,14 @@ async function loadAdminUsers(emailFilter='') {
   const el = document.getElementById('admin-users'); if (!el) return;
   try {
     const f = (emailFilter||'').trim().toLowerCase();
+    const sortMode = document.getElementById('admin-user-sort')?.value || 'rank';
     const j = await adminApi('users', { params: f ? { email: f } : {} });
     const data = j.users || [];
-    const roles = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
+    const roles = sortRoles(['public','socio','creador','capitan','admin','programador','coowner','owner']);
     const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',coowner:'Co-Owner',owner:'Owner',programador:'Programador'}[r]||r);
+    if (sortMode === 'name') data.sort((a,b)=> String(a.display_name||a.email||'').localeCompare(String(b.display_name||b.email||'')));
+    else if (sortMode === 'recent') data.sort((a,b)=> String(b.created_at||'').localeCompare(String(a.created_at||'')));
+    else data.sort((a,b)=> (roleRank(a.role)-roleRank(b.role)) || String(a.display_name||a.email||'').localeCompare(String(b.display_name||b.email||'')));
     el.innerHTML = (data && data.length) ? data.map(u => `
       <div class="eco-item">
         <strong>${escapeHtml(u.display_name || u.email || u.id)}</strong>
@@ -766,7 +771,8 @@ async function loadAdminPerms() {
   try {
     const j = await adminApi('perms');
     const perms = j.perms || [];
-    const roles = perms.map(p => p.role);
+    const roles = sortRoles(perms.map(p => p.role));
+    perms.sort((a,b)=>roleRank(a.role)-roleRank(b.role));
     const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',programador:'Programador',coowner:'Co-Owner',owner:'Owner'}[r]||r);
     let selected = (window.__adminPermRole && roles.includes(window.__adminPermRole)) ? window.__adminPermRole : (roles.includes('public') ? 'public' : roles[0]);
     const fields = [
@@ -1016,9 +1022,12 @@ function requireAuth(msg) {
   openAuthGate(msg || 'Iniciá sesión para continuar.');
   return false;
 }
+const ROLE_ORDER = ['owner','coowner','programador','admin','capitan','creador','socio','public'];
 function roleLabel(role = userRole()) {
   return ({public:'Público', socio:'Socio', creador:'Creador', capitan:'Capitán', admin:'Admin', coowner:'Co-Owner', owner:'Owner', programador:'Programador'})[role] || 'Público';
 }
+function roleRank(role){ const i = ROLE_ORDER.indexOf(String(role||'').toLowerCase()); return i === -1 ? 999 : i; }
+function sortRoles(list){ return [...list].sort((a,b)=>roleRank(a)-roleRank(b)); }
 function updateAuthUI() {
   const authed = !!currentUser;
   document.body.classList.toggle('authed', authed);
@@ -1114,11 +1123,20 @@ async function initAuth() {
     const email = document.getElementById('auth-email')?.value.trim();
     const password = document.getElementById('auth-password')?.value || '';
     if (!email || !password) { setAuthMsg('Completá email y contraseña (mínimo 6 caracteres).', 'warn'); return; }
+    if (password.length < 6) { setAuthMsg('La contraseña debe tener al menos 6 caracteres.', 'warn'); return; }
     setAuthMsg('Creando cuenta...');
     const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
-    if (error) { setAuthMsg(error.message || 'No se pudo crear la cuenta.', 'err'); return; }
+    if (error) {
+      const msg = (error.message || '').toLowerCase();
+      if (msg.includes('already registered') || msg.includes('already exists')) setAuthMsg('Ese email ya tiene cuenta. Iniciá sesión.', 'err');
+      else if (msg.includes('password')) setAuthMsg('La contraseña no cumple los requisitos. Probá con 8+ caracteres.', 'err');
+      else if (msg.includes('rate') || msg.includes('limit')) setAuthMsg('Demasiados intentos. Esperá un minuto y probá de nuevo.', 'err');
+      else if (msg.includes('email')) setAuthMsg('Revisá el email (formato) o usá otro correo.', 'err');
+      else setAuthMsg(error.message || 'No se pudo crear la cuenta.', 'err');
+      return;
+    }
     if (data?.session) setAuthMsg('Cuenta creada.', 'ok');
-    else setAuthMsg('Cuenta creada. Revisá tu email para confirmar la cuenta.', 'ok');
+    else setAuthMsg('Cuenta creada. Revisá tu email para confirmar la cuenta (si no llega, revisá spam o desactivá confirmación en Supabase).', 'ok');
   });
   document.getElementById('auth-logout')?.addEventListener('click', async () => {
     await supabaseClient.auth.signOut();
