@@ -346,6 +346,10 @@ button,input,select { font:inherit; }
 .eco-pill{font-size:11px;color:#d8d8de;border:1px solid rgba(255,255,255,.12);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.05);white-space:nowrap}
 .eco-card > .form-note{margin:0;line-height:1.7;color:var(--muted);font-size:14px}
 .eco-form{display:grid;gap:18px;margin-top:22px}
+.avatar-row{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
+.avatar-preview{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.14);background:#111}
+.avatar-actions{display:grid;gap:6px}
+.avatar-upload-btn{cursor:pointer}
 .eco-form label{display:grid;gap:10px;font-size:.9rem;color:#d7d7db;font-weight:500}
 .eco-form input,.eco-form select{width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;font-size:15px;min-height:48px}
 .eco-form input:focus,.eco-form select:focus{outline:none;border-color:rgba(53,208,127,.55);box-shadow:0 0 0 3px rgba(53,208,127,.1)}

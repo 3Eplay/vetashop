@@ -518,12 +518,15 @@ async function loadEcosystem() {
       await supabaseClient.from('profiles').upsert(payload, { onConflict: 'id' });
     }
     await syncCreatorRole();
-    prof = await supabaseClient.from('profiles').select('id,email,display_name,whatsapp,favorite_game,role').eq('id', currentUser.id).maybeSingle();
+    prof = await supabaseClient.from('profiles').select('id,email,display_name,whatsapp,favorite_game,avatar_url,role').eq('id', currentUser.id).maybeSingle();
+    if (prof.error) prof = await supabaseClient.from('profiles').select('id,email,display_name,whatsapp,favorite_game,role').eq('id', currentUser.id).maybeSingle();
     if (!prof.error && prof.data) {
       currentProfile = prof.data;
       const n = document.getElementById('eco-name'); if (n) n.value = prof.data.display_name || '';
       const w = document.getElementById('eco-whatsapp'); if (w) w.value = prof.data.whatsapp || '';
       const g = document.getElementById('eco-game'); if (g) g.value = prof.data.favorite_game || '';
+      const av = document.getElementById('profile-avatar-preview');
+      if (av) av.src = prof.data.avatar_url || 'assets/logo-icon-dark.png';
       updateAuthUI();
       const h = (location.hash || '').replace('#','').toLowerCase();
       if (h === 'admin' && isOwnerRole()) loadAdminPanel();
@@ -538,7 +541,38 @@ async function loadEcosystem() {
     }
   } catch { if (teamsEl) teamsEl.innerHTML = '<div class="eco-empty">No se pudieron cargar equipos (ejecutá SQL de Supabase).</div>'; }
 }
+async function resizeAvatarFile(file) {
+  const img = await new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const i = new Image();
+    i.onload = () => { URL.revokeObjectURL(url); resolve(i); };
+    i.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+    i.src = url;
+  });
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const min = Math.min(img.width, img.height);
+  const sx = (img.width - min) / 2;
+  const sy = (img.height - min) / 2;
+  ctx.fillStyle = '#111'; ctx.fillRect(0,0,size,size);
+  ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+  if (!blob) throw new Error('avatar_encode_failed');
+  return blob;
+}
+
 function wireEcosystem() {
+  document.getElementById('profile-avatar')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { showToast('Usá JPG, PNG o WebP.'); e.target.value=''; return; }
+    const url = URL.createObjectURL(file);
+    const av = document.getElementById('profile-avatar-preview');
+    if (av) av.src = url;
+    const note = document.getElementById('profile-avatar-note'); if (note) note.textContent = 'Foto lista para guardar.';
+  });
   document.getElementById('suggestion-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const message = document.getElementById('suggestion-text')?.value.trim();
@@ -568,9 +602,31 @@ function wireEcosystem() {
       whatsapp: document.getElementById('eco-whatsapp')?.value.trim() || null,
       favorite_game: document.getElementById('eco-game')?.value || null,
     };
+    const avatarFile = document.getElementById('profile-avatar')?.files?.[0];
+    const note = document.getElementById('profile-avatar-note');
+    if (avatarFile) {
+      try {
+        if (note) note.textContent = 'Subiendo foto...';
+        const blob = await resizeAvatarFile(avatarFile);
+        const path = `${currentUser.id}/avatar.jpg`;
+        const up = await supabaseClient.storage.from('avatars').upload(path, blob, { upsert:true, contentType:'image/jpeg', cacheControl:'3600' });
+        if (up.error) throw up.error;
+        const pub = supabaseClient.storage.from('avatars').getPublicUrl(path);
+        payload.avatar_url = (pub?.data?.publicUrl || '') ? `${pub.data.publicUrl}?v=${Date.now()}` : undefined;
+      } catch (err) {
+        console.warn('avatar upload', err);
+        if (note) note.textContent = 'No se pudo subir la foto (creá bucket "avatars" público en Supabase).';
+        showToast('No se pudo subir la foto.');
+        return;
+      }
+    }
     const { data, error } = await supabaseClient.from('profiles').upsert(payload, { onConflict:'id' }).select().maybeSingle();
     if (error) { showToast('No se pudo guardar el perfil.'); console.warn('profile save', error); return; }
     currentProfile = data || payload;
+    const av = document.getElementById('profile-avatar-preview');
+    if (av && (currentProfile?.avatar_url || payload.avatar_url)) av.src = currentProfile.avatar_url || payload.avatar_url;
+    const inp = document.getElementById('profile-avatar'); if (inp) inp.value = '';
+    if (note) note.textContent = 'Foto actualizada.';
     updateAuthUI();
     showToast('Perfil guardado.');
   });
@@ -1759,8 +1815,8 @@ function initOrderForm() {
     const email = $("#profile-email")?.value.trim();
     const phone = $("#profile-phone")?.value.trim();
     const creatorCode = ($("#order-creator-code")?.value.trim() || "").slice(0, 40);
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showToast("Poné un email válido para recibir la confirmación.");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast("El email no parece válido.");
       const box=document.getElementById('profile-box'); if(box) box.open=true;
       $("#profile-email")?.focus();
       return;

@@ -148,7 +148,7 @@ export async function onRequestPost({ request, env }) {
 
   if (!/^\d{3,20}$/.test(player_id)) return json({ ok:false, error:'invalid_id' }, 400, ch);
   if (server && !/^\d{1,10}$/.test(server)) return json({ ok:false, error:'invalid_server' }, 400, ch);
-  if (!email || !isEmail(email)) return json({ ok:false, error:'invalid_email' }, 400, ch);
+  if (email && !isEmail(email)) return json({ ok:false, error:'invalid_email' }, 400, ch);
   if (phone && !isPhone(phone)) return json({ ok:false, error:'invalid_phone' }, 400, ch);
   if (dni && !/^[0-9A-Za-z.\- ]{4,20}$/.test(dni)) return json({ ok:false, error:'invalid_dni' }, 400, ch);
   if (creatorCode && !/^[0-9A-Za-z._\- ]{2,40}$/.test(creatorCode)) return json({ ok:false, error:'invalid_creator_code' }, 400, ch);

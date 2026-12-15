@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214t">
+  <link rel="stylesheet" href="styles.css?v=20261214u">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
@@ -258,47 +258,23 @@
       <div class="order-grid">
         <div class="order-copy reveal">
           <span class="eyebrow">Hacé tu pedido</span>
-          <h2>Ingresá los datos de tu juego y te respondemos</h2>
-          <p>Elegí juego y pack, verificá tu cuenta y abrí WhatsApp con el pedido listo.</p>
+          <h2>Ingresá tu ID y te llevamos al pago</h2>
+          <p>Poné tu ID, elegí el pack y verificá la cuenta. El resto lo completa Mercado Pago.</p>
           <ul class="order-points">
-            <li>Solo pedimos ID y server.</li>
-            <li>El nick se obtiene al verificar la cuenta real.</li>
-            <li>Pagás en la moneda disponible para tu país.</li>
+            <li>Solo pedís con ID y server.</li>
+            <li>El nick se confirma al verificar la cuenta real.</li>
+            <li>Datos de contacto opcionales (MP los pide en el pago).</li>
           </ul>
         </div>
         <form class="order-form reveal" id="order-form">
-          <details class="profile-box" id="profile-box" open>
-            <summary class="profile-head">
-              <div>
-                <strong>Mis datos</strong>
-                <span>Tu email es necesario para la confirmación. El resto es opcional y se guarda en este dispositivo.</span>
-              </div>
-              <span class="profile-toggle">Abrir</span>
-            </summary>
-            <div class="profile-body">
-              <div class="field-row">
-                <label>Nombre completo
-                  <input id="profile-name" placeholder="Tu nombre" autocomplete="name">
-                </label>
-                <label>DNI
-                  <input id="profile-dni" placeholder="Tu DNI" inputmode="numeric" autocomplete="off">
-                </label>
-              </div>
-              <div class="field-row">
-                <label>Email (para confirmación)
-                  <input id="profile-email" type="email" placeholder="tu@email.com" autocomplete="email" required>
-                </label>
-                <label>Número
-                  <input id="profile-phone" placeholder="WhatsApp / teléfono" inputmode="tel" autocomplete="tel">
-                </label>
-              </div>
-              <div class="profile-actions">
-                <button class="btn btn-ghost btn-sm" type="button" id="profile-clear">Borrar datos guardados</button>
-              </div>
-            </div>
-          </details>
-          <div style="display:none" aria-hidden="true"><input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></div>
-          <div id="turnstile-box" class="turnstile-box" style="display:none;margin:10px 0 4px"></div>
+          <div class="field-row">
+            <label>ID de jugador
+              <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
+            </label>
+            <label id="server-wrap">Server (si aplica)
+              <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
+            </label>
+          </div>
           <div class="field-row">
             <label>Juego
               <select id="order-game"></select>
@@ -310,14 +286,6 @@
           <label>Pack
             <select id="order-pack"></select>
           </label>
-          <div class="field-row">
-            <label>ID de jugador
-              <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
-            </label>
-            <label id="server-wrap">Server (si aplica)
-              <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
-            </label>
-          </div>
           <div class="verify-row">
             <button class="btn btn-outline btn-sm" type="button" id="verify-btn">1. Verificar cuenta</button>
             <button class="btn btn-ghost btn-sm" type="button" id="verify-skip" style="display:none">Continuar igual</button>
@@ -340,9 +308,41 @@
           <label>Código de creador / caster (opcional)
             <input id="order-creator-code" placeholder="Ej: VETA10" autocomplete="off" maxlength="40">
           </label>
+          <details class="profile-box" id="profile-box">
+            <summary class="profile-head">
+              <div>
+                <strong>Datos de contacto (opcional)</strong>
+                <span>Mercado Pago completa tus datos en el pago. Solo cargalos si querés.</span>
+              </div>
+              <span class="profile-toggle">Abrir</span>
+            </summary>
+            <div class="profile-body">
+              <div class="field-row">
+                <label>Nombre completo
+                  <input id="profile-name" placeholder="Opcional" autocomplete="name">
+                </label>
+                <label>DNI
+                  <input id="profile-dni" placeholder="Opcional" inputmode="numeric" autocomplete="off">
+                </label>
+              </div>
+              <div class="field-row">
+                <label>Email
+                  <input id="profile-email" type="email" placeholder="Opcional" autocomplete="email">
+                </label>
+                <label>Número
+                  <input id="profile-phone" placeholder="Opcional" inputmode="tel" autocomplete="tel">
+                </label>
+              </div>
+              <div class="profile-actions">
+                <button class="btn btn-ghost btn-sm" type="button" id="profile-clear">Borrar datos guardados</button>
+              </div>
+            </div>
+          </details>
+          <div style="display:none" aria-hidden="true"><input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></div>
+          <div id="turnstile-box" class="turnstile-box" style="display:none;margin:10px 0 4px"></div>
           <input id="order-country" type="hidden" value="Argentina">
           <button class="btn btn-primary btn-lg" type="submit">2. Continuar al pago</button>
-          <p class="form-note">Primero verificá la cuenta. Después generamos la orden y te llevamos al pago (WhatsApp solo para métodos manuales).</p>
+          <p class="form-note">Verificá la cuenta y te llevamos al pago. WhatsApp solo para métodos manuales.</p>
         </form>
       </div>
     </section>
@@ -360,6 +360,14 @@
           <div class="eco-card-head"><h3>Mi perfil</h3><span id="eco-role" class="eco-pill">Público</span></div>
           <p class="form-note" id="eco-profile-msg">Iniciá sesión para editar tu perfil.</p>
           <form id="profile-form" class="eco-form" novalidate>
+            <div class="avatar-row">
+              <img id="profile-avatar-preview" class="avatar-preview" src="assets/logo-icon-dark.png" alt="Foto de perfil">
+              <div class="avatar-actions">
+                <label class="btn btn-outline btn-sm avatar-upload-btn" for="profile-avatar">Cambiar foto</label>
+                <input id="profile-avatar" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+                <p class="form-note" id="profile-avatar-note">JPG/PNG/WebP. Se recorta cuadrado.</p>
+              </div>
+            </div>
             <label>Nombre visible<input id="eco-name" placeholder="Tu nick o nombre"></label>
             <label>WhatsApp<input id="eco-whatsapp" placeholder="+54 9 ..." inputmode="tel"></label>
             <label>Juego principal
@@ -643,6 +651,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214x"></script>
+  <script src="script.js?v=20261214y"></script>
 </body>
 </html>

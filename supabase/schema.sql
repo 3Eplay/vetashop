@@ -5,6 +5,7 @@ create table if not exists public.profiles (
   display_name text,
   whatsapp text,
   favorite_game text,
+  avatar_url text,
   role text not null default 'public' check (role in ('public','socio','creador','capitan','admin','programador','coowner','owner')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -58,6 +59,9 @@ create policy "profiles update own" on public.profiles
 drop policy if exists "profiles insert own" on public.profiles;
 create policy "profiles insert own" on public.profiles
   for insert with check (auth.uid() = id);
+
+-- perfil avatar
+alter table public.profiles add column if not exists avatar_url text;
 
 -- Teams (base)
 create table if not exists public.teams (
