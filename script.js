@@ -960,7 +960,22 @@ function updateAuthUI() {
   if (document.getElementById('packs-grid') && document.getElementById('order-pack')) {
     try { renderCatalog(); fillForm(); } catch {}
   }
+  /* Fase 2: avisa a la tienda nueva (assets/js/app) quién inició sesión y con qué rol */
+  try { window.dispatchEvent(new CustomEvent('veta:auth', { detail: { authed, role, email: (currentUser && currentUser.email) || '' } })); } catch {}
 }
+
+/* Fase 2: puente para assets/js/app. Expone lo que ya existe; no agrega lógica nueva. */
+window.VetaLegacy = {
+  goPage: (page) => goPage(page),
+  openAuthGate: (msg) => openAuthGate(msg),
+  showToast: (msg) => showToast(msg),
+  role: () => userRole(),
+  user: () => currentUser,
+  catalog: () => getCatalog(),
+  token: async () => { try { return (await supabaseClient?.auth.getSession())?.data?.session?.access_token || ''; } catch { return ''; } },
+  turnstileToken: () => turnstileToken,
+  resetTurnstile: () => { if (window.turnstile && turnstileWidgetId !== null) { try { window.turnstile.reset(turnstileWidgetId); } catch {} turnstileToken = ''; } },
+};
 async function initAuth() {
   document.body.classList.remove('needs-auth');
   if (!CONFIG.supabaseUrl || !CONFIG.supabasePublishableKey || !window.supabase) {
@@ -1878,18 +1893,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   try { await initAuth(); } catch (e) { console.warn('initAuth', e); }
   try { await loadEcosystem(); } catch (e) { console.warn('loadEcosystem', e); }
   wireEcosystem();
-  renderTabs();
-  renderCatalog();
-  fillForm();
-  initTabs();
-  initOrderForm();
-  initPackPicks();
+  /* Fase 2: la tienda y el pedido nuevos están en assets/js/app/. El formulario anterior solo existe en legacy.html. */
+  const legacyShop = !!document.getElementById('order-form');
+  if (legacyShop) {
+    renderTabs();
+    renderCatalog();
+    fillForm();
+    initTabs();
+    initOrderForm();
+    initPackPicks();
+  }
   wireLinks();
   initNav();
   initPages();
   closeAuthGate();
   initTilt();
   observeReveal(document);
-  loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
+  if (legacyShop) loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
   $("#year").textContent = new Date().getFullYear();
 });

@@ -2,50 +2,232 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#090818">
-  <title>VetaShop — Recargas de juegos</title>
+  <title>VetaShop — Recargas de juegos y esports</title>
   <meta name="description" content="Recargas digitales para tus juegos favoritos. Entrega rápida, precio claro y atención personalizada por WhatsApp.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Michroma&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261214t">
-  <!-- Fase 1: visual de la maqueta (solo presentación; para volver atrás, borrar estas 3 líneas) -->
-  <link rel="stylesheet" href="assets/css/veta-tokens.css?v=20261215f1">
-  <link rel="stylesheet" href="assets/css/veta-shell.css?v=20261215f1">
-  <link rel="stylesheet" href="assets/css/veta-pages.css?v=20261215f1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&family=Michroma&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Orbitron:wght@600;700;800&family=Sora:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <!-- Diseño de la maqueta (en orden) -->
+  <link rel="stylesheet" href="assets/css/maqueta/01-base.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/02-juegos-y-packs.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/03-llaves.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/04-checkout.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/05-tema.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/06-perfil-cosmeticos.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/07-esports-comunidad.css?v=20261215f2">
+  <link rel="stylesheet" href="assets/css/maqueta/08-paleta-paneles.css?v=20261215f2">
+  <!-- Secciones del frontend anterior (solo dentro de .legacy-scope) -->
+  <link rel="stylesheet" href="assets/css/legacy/legacy-scope.css?v=20261215f2">
+  <!-- Ajustes de la Fase 2 (sin estilos inline: el CSP no los permite) -->
+  <link rel="stylesheet" href="assets/css/app/fase2.css?v=20261215f2">
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
-<body>
-  <div class="aurora" aria-hidden="true"></div>
-
-  <header class="nav">
-    <a class="brand" href="#inicio" aria-label="VetaShop inicio">
-      <span class="brand-mark" aria-hidden="true">
-        <img src="assets/logo-icon-light.png" alt="" width="520" height="416">
-      </span>
-      <span class="brand-text">Veta<em>Shop</em></span>
+<body class="themed bg-grad sq-suave font-orbit">
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" hidden><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-6 13-6 14 0M16 5a3.500 3.500 0 0 1 0 7M18 15c2 .5 3.500 2 4 5"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M8 12l-3 3a3 3 0 0 0 4 4l3-3M16 12l3-3a3 3 0 0 0-4-4l-3 3"/></symbol><symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 9a5 5 0 0 1 5-5h9l-3-2M20 15a5 5 0 0 1-5 5H6l3 2"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><circle cx="7" cy="18" r="3"/><path d="M10 18V4l9 3"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C4 14 2 10 4 7s6-2 8 1c2-3 6-4 8-1s0 7-8 13z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-6 15-6 16 0"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2 11h11l2-8H7"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v4M8 21h8"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9z"/><path d="M7 11h.01M10 7h.01M15 7h.01"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4"/></symbol><symbol id="i-pad" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/></symbol><symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 10v4h4l9 5V5l-9 5zM19 9v6"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.5c-1 .5-1 1-1 2M12 17h.01"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-2 6-1 8 1 2-2 5-3 8-1v14c-3-1-6 0-8 2-2-2-5-3-8-2zM12 6v15"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol><symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6M15 9h.01"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 11h16L14 9V3M7 15h10"/></symbol><symbol id="i-swords" viewBox="0 0 24 24"><path d="M4 4l11 11M4 4v4M4 4h4M20 4L9 15M20 4v4M20 4h-4M6 18l-3 3M18 18l3 3M7 13l4 4M17 13l-4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M12 4v16M8 20h8"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9zM7.5 7.5h.01"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C8 7 7 3 9.5 3S12 7 12 7s0-4 2.500-4S16 7 12 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4 5 5-7 5 7 4-5-2 12H5z"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-4s0 3 2 3c2 0 0-6 2-10z"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10z"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10zM2 10h20"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z"/></symbol></svg>
+<header class="site-header nav">
+  <div class="header-main">
+    <a href="#inicio" class="brand" aria-label="VetaShop inicio">
+      <span class="brand-mark"><img class="emb" src="assets/img/maqueta/img-f7324e2a.png" alt="Veta" height="26"></span>
+      <img class="brand-word" src="assets/img/maqueta/img-32b83b8d.png" alt="Veta Shop">
     </a>
-    <nav class="nav-links" aria-label="Principal">
-      <a href="#inicio" data-page="home" class="active">Inicio</a>
-      <a href="#tienda" data-page="shop">Tienda</a>
-      <a href="#torneos" data-page="torneos">Torneos</a>
-      <a href="#equipos" data-page="equipos">Equipos</a>
-      <a href="#en-vivo" data-page="en-vivo" class="nav-live-link"><span class="live-dot is-off" id="nav-live-dot" aria-hidden="true"></span>En vivo</a>
-      <a href="#perfil" data-page="perfil">Mi cuenta</a>
-      <a href="#admin" data-page="admin" id="nav-admin" style="display:none">Admin</a>
-      <a href="#faq" data-page="faq">FAQ</a>
-    </nav>
-    <div class="nav-user">
-      <span id="user-pill" class="user-pill" style="display:none"></span>
-      <button type="button" class="btn btn-outline nav-cta" id="auth-open">Ingresar</button>
-      <button type="button" class="btn btn-ghost nav-cta" id="auth-logout" style="display:none">Salir</button>
-    </div>
-  </header>
 
-  <main>
-    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+    <nav class="top-nav nav-links" aria-label="Navegación principal">
+      <a href="#inicio" class="nav-link active" data-page="home">Inicio</a>
+      <a href="#tienda" class="nav-link" data-page="shop">Tienda</a>
+      <a href="#en-vivo" class="nav-link nav-live nav-live-link" data-page="en-vivo"><i class="live-dot" id="nav-live-dot" aria-hidden="true"></i>En vivo</a>
+      <a href="#torneos" class="nav-link nav-esports" data-page="torneos">Veta Esports</a>
+      <a href="#equipos" class="nav-link" data-page="equipos">Veta Community</a>
+      <a href="#faq" class="nav-link" data-page="faq">FAQ</a>
+      <a href="#admin" class="nav-link" data-page="admin" id="nav-admin">Admin</a>
+    </nav>
+
+    <div class="header-actions nav-user">
+      <span id="user-pill" class="user-pill u-click" role="button" tabindex="0" title="Mi cuenta"></span>
+      <button type="button" class="icon-btn" id="vetaProfileBtn" title="Mi cuenta" aria-label="Mi cuenta"><span><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span><span class="btn-label">Mi cuenta</span></button>
+      <button type="button" class="icon-btn veta-login" id="auth-open">Ingresar</button>
+      <button type="button" class="icon-btn" id="auth-logout"><span>⎋</span><span class="btn-label">Salir</span></button>
+      <button type="button" class="icon-btn" id="vetaCartBtn" aria-label="Carrito"><span><svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg></span><span class="btn-label">Carrito</span><span class="cart-badge" id="vetaCartCount">0</span></button>
+    </div>
+  </div>
+
+  <nav class="mobile-top-menu nav-links" aria-label="Menú superior móvil">
+    <a href="#inicio" class="nav-link active" data-page="home">Inicio</a>
+    <a href="#tienda" class="nav-link" data-page="shop">Tienda</a>
+    <a href="#en-vivo" class="nav-link nav-live" data-page="en-vivo"><i class="live-dot" aria-hidden="true"></i>En vivo</a>
+    <a href="#torneos" class="nav-link nav-esports" data-page="torneos">Veta Esports</a>
+    <a href="#equipos" class="nav-link" data-page="equipos">Veta Community</a>
+    <a href="#faq" class="nav-link" data-page="faq">FAQ</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="page active" id="page-home" data-page-view="home">
+    <section class="carousel" id="promo" aria-roledescription="carrusel" aria-label="Juegos disponibles">
+      <div class="c-track" id="promoTrack"></div>
+      <button type="button" class="c-nav prev" aria-label="Anterior">‹</button>
+      <button type="button" class="c-nav next" aria-label="Siguiente">›</button>
+      <div class="c-dots" id="promoDots"></div>
+    </section>
+
+    <section class="vhero" id="inicio">
+      <div class="vhero-copy">
+        <span class="eyebrow">⚡ Veta Shop &amp; Esports</span>
+        <h1>Recargas, torneos<br><span>y esports mobile</span></h1>
+        <p>Recargá tus juegos en segundos con precio claro. Verificamos tu cuenta antes de pagar y te atendemos por WhatsApp.</p>
+        <div class="vchips">
+          <span>⚡ Recargas rápidas</span><span>🛡️ Cuenta verificada</span><span>🔒 Pago seguro</span>
+        </div>
+        <div class="vhero-cta">
+          <a class="btn btn-primary" href="#tienda" data-goto="shop" id="hero-buy">Comprar en la página</a>
+          <a class="btn btn-ghost" id="hero-wa" href="#" target="_blank" rel="noopener">Comprar por WhatsApp</a>
+        </div>
+        <div class="vkpis">
+          <div><small>Catálogo</small><b>Mobile + PC</b></div>
+          <div><small>Torneos</small><b>Veta Esports</b></div>
+          <div><small>Pagos</small><b id="heroMethodsLabel">MP · Tarjeta · Transferencia · Binance</b></div>
+          <div><small>Moneda</small><b id="heroCurrencyBadge">ARS · PYG · USD</b></div>
+        </div>
+      </div>
+      <div class="vhero-art" aria-hidden="true">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+        <img src="assets/img/maqueta/hero-logo.png" alt="Veta Shop">
+      </div>
+    </section>
+
+    <div class="quick-strip">
+      <div class="user-chip">
+        <div class="strip-logo-box"><img class="emb" src="assets/img/maqueta/img-f7324e2a.png" alt="Veta" height="30"></div>
+        <div>
+          <b class="u-fs135">VETA SHOP · Mobile &amp; PC Esports</b>
+          <small class="muted u-block u-fs115">Recargas rápidas en ARS, PYG y USD · Atención por WhatsApp</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head u-mt6">
+      <div>
+        <h2>Juegos disponibles</h2>
+        <p>Mobile Legends, Free Fire, COD Mobile y Blood Strike con precio al instante. Valorant, LoL, Dota 2, CS2 y más, a cotizar.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-goto="shop">Ver tienda completa →</button>
+    </div>
+    <div class="games-grid" id="homeGamesGrid"></div>
+
+    <div class="sec-head">
+      <div><h2>Productos destacados</h2><p>Denominaciones populares con precio visible al instante.</p></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-goto="shop">Ver todos los packs →</button>
+    </div>
+    <div class="grid-4" id="homeFeaturedPacks"></div>
+
+    <div class="sec-head">
+      <div><h2>Torneos y comunidad</h2><p>Torneos, equipos y transmisiones de Veta Esports.</p></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-goto="arena">Ver torneos →</button>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge blue">Veta Esports</span>
+        <h3 class="u-card-h">Torneos</h3>
+        <p class="muted u-card-p">Torneos publicados con su premio confirmado.</p>
+        <button type="button" class="btn btn-ghost btn-sm" data-goto="arena">Ver torneos</button>
+      </div>
+      <div class="card">
+        <span class="badge violet">Competitivo</span>
+        <h3 class="u-card-h">Equipos</h3>
+        <p class="muted u-card-p">Equipos de la comunidad y capitanes.</p>
+        <button type="button" class="btn btn-ghost btn-sm" data-goto="teams">Ver equipos</button>
+      </div>
+      <div class="card">
+        <span class="badge">En vivo</span>
+        <h3 class="u-card-h">Transmisiones</h3>
+        <p class="muted u-card-p">Seguí los torneos en vivo.</p>
+        <button type="button" class="btn btn-ghost btn-sm" data-goto="live">Ir a En vivo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-shop" data-page-view="shop">
+    <div class="page-head">
+      <div class="u-row14">
+        <div class="strip-logo-box u-box50"><img class="emb" src="assets/img/maqueta/img-f7324e2a.png" alt="Veta" height="34"></div>
+        <div>
+          <span class="eyebrow">VETA SHOP · Tienda de recargas</span>
+          <h1 id="shopGameTitle" class="u-mt6">Mobile Legends</h1>
+          <p id="shopGameSub">Elegí tu pack, el método de pago y después ingresá tu ID de jugador.</p>
+        </div>
+      </div>
+      <div class="u-row8">
+        <button type="button" class="btn btn-ghost btn-sm" data-goto="home">← Otros juegos</button>
+        <select class="country-select" id="shopRegion" aria-label="País y moneda"></select>
+        <span class="badge blue" id="shopSlaBadge">Entrega instantánea</span>
+      </div>
+    </div>
+
+    <div class="sec-head u-mt8" id="packs">
+      <div class="u-row">
+        <span class="step-badge">1</span>
+        <div>
+          <h2 class="u-m0">Elegí tu pack</h2>
+          <p class="u-m0">Todos los tipos de recarga disponibles y sus precios en <strong id="activeCurrencyLabel">ARS</strong>.</p>
+        </div>
+      </div>
+      <input class="input u-maxw220" id="searchPack" placeholder="Buscar pack..." aria-label="Buscar pack">
+    </div>
+
+    <div class="pack-tabs" id="packTabs"></div>
+    <div class="grid-4" id="packsGrid"><div class="v-state" role="status">Cargando packs…</div></div>
+    <p class="packs-note">¿No encontrás lo que buscás? <a id="custom-wa" href="#" target="_blank" rel="noopener">Escribinos y lo conseguimos</a>.</p>
+
+    <div class="step-panel u-mt22" id="paymentSection">
+      <div class="u-row u-mb10">
+        <span class="step-badge">2</span>
+        <h2 class="u-h17">Elegí cómo pagar</h2>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="orderEmail">Email para la confirmación *</label><input class="input" id="orderEmail" type="email" autocomplete="email" placeholder="tu@email.com"></div>
+        <div class="field"><label for="creatorCode">Código de creador / caster (opcional)</label><input class="input" id="creatorCode" maxlength="40" autocomplete="off" placeholder="Ej. VETA10"></div>
+        <div class="field"><label for="orderName">Nombre y apellido (opcional)</label><input class="input" id="orderName" maxlength="80" autocomplete="name" placeholder="Tu nombre"></div>
+        <div class="field"><label for="orderDni">DNI (opcional)</label><input class="input" id="orderDni" maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Tu DNI"></div>
+        <div class="field"><label for="orderPhone">WhatsApp / teléfono (opcional)</label><input class="input" id="orderPhone" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Ej. 11 2345 6789"></div>
+      </div>
+      <p class="muted u-fs12">Tus datos se guardan solo en este dispositivo para la próxima compra.</p>
+      <div class="method-grid" id="paymentMethodsGrid"></div>
+      <div id="otherPay" class="pf-other" hidden></div>
+    </div>
+
+    <div class="step-panel" id="idStep" hidden>
+      <div class="u-between u-mb12" id="pedido">
+        <div class="u-row">
+          <span class="step-badge">3</span>
+          <h2 class="u-h17">Ingresá tu ID y servidor</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="autofillBtn">⚡ Autocompletar mi ID</button>
+      </div>
+      <div class="form-grid" id="dynamicGameFields"></div>
+      <div class="verify-row">
+        <span class="verify-msg" id="verifyMsg" role="status" aria-live="polite">Ingresá tu ID y tocá “Revisar ID” antes de confirmar.</span>
+        <button type="button" class="btn btn-sm" id="verifyBtn">🔍 Revisar ID</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="verifySkip" hidden>Continuar igual</button>
+      </div>
+      <div id="turnstile-box" class="turnstile-box"></div>
+    </div>
+
+    <div class="sticky-checkout">
+      <div>
+        <small class="muted u-block u-fs11">Pack seleccionado</small>
+        <strong id="checkoutSummary" class="u-fs145">Ningún pack elegido</strong>
+      </div>
+      <div class="u-row8">
+        <button type="button" class="btn btn-primary" id="confirmOrderBtn">COMPRAR PRODUCTO &gt;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Secciones del frontend anterior: se migran en las próximas fases (mismos IDs y funciones) -->
+  <div class="legacy-scope">
+<section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
       <div class="auth-card reveal">
         <button type="button" class="btn btn-ghost btn-sm auth-close" id="auth-close" aria-label="Cerrar">✕</button>
         <span class="eyebrow">Cuenta VetaShop</span>
@@ -86,271 +268,6 @@
         <p class="form-note" id="auth-msg" role="status" aria-live="polite"></p>
       </div>
     </section>
-
-    <div class="page-view active" id="page-home" data-page-view="home">
-    <section class="hero" id="inicio">
-      <div class="hero-copy reveal">
-        <span class="pill"><span class="pill-dot"></span> Stock disponible las 24 hs</span>
-        <h1>Recargá tus <span class="accent">juegos</span> fácil y rápido.</h1>
-        <p class="hero-sub">Elegí el juego, el pack y completá tus datos. Verificamos tu cuenta y armamos tu pedido en segundos.</p>
-        <p class="form-note" id="tier-note" style="margin-top:8px">Podés comprar sin cuenta. Si iniciás sesión, se aplica tu precio de Socio/Creador.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#packs" id="hero-buy">Comprar en la página</a>
-          <a class="btn btn-outline" id="hero-wa" href="#" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.6-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-.9 1.6-.7 2.5.4 1.8 2.3 4.2 4.6 5.1 1.5.6 2.4.5 3.1.1.5-.3.8-.9.9-1.4 0-.3 0-.5-.1-.6Z"/></svg>
-            Comprar por WhatsApp
-          </a>
-        </div>
-        <ul class="trust">
-          <li><strong>WhatsApp</strong><span>atención personalizada</span></li>
-          <li><strong>Rápido</strong><span>coordinación al momento</span></li>
-          <li><strong>Seguro</strong><span>verificación antes de pagar</span></li>
-        </ul>
-      </div>
-
-      <div class="hero-visual reveal" aria-hidden="true">
-        <div class="orbit orbit-1"></div>
-        <div class="orbit orbit-2"></div>
-        <div class="gem">
-          <svg viewBox="0 0 220 220">
-            <defs>
-              <linearGradient id="dTopL" x1="62" y1="26" x2="80" y2="78" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1aa"/>
-              </linearGradient>
-              <linearGradient id="dTopR" x1="158" y1="26" x2="140" y2="78" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#d4d4d8"/><stop offset="1" stop-color="#71717a"/>
-              </linearGradient>
-              <linearGradient id="dTopC" x1="110" y1="26" x2="110" y2="78" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#ffffff"/><stop offset="1" stop-color="#d4d4d8"/>
-              </linearGradient>
-              <linearGradient id="dPavL" x1="60" y1="78" x2="110" y2="194" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#71717a"/><stop offset="1" stop-color="#18181b"/>
-              </linearGradient>
-              <linearGradient id="dPavR" x1="160" y1="78" x2="110" y2="194" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#3f3f46"/><stop offset="1" stop-color="#09090b"/>
-              </linearGradient>
-              <linearGradient id="dPavC" x1="110" y1="78" x2="110" y2="194" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#a1a1aa"/><stop offset="1" stop-color="#18181b"/>
-              </linearGradient>
-            </defs>
-            <g stroke="#ffffff" stroke-opacity=".24" stroke-width="1.1" stroke-linejoin="round">
-              <path d="M62 26 110 26 80 78 12 78Z" fill="url(#dTopL)"/>
-              <path d="M110 26 158 26 208 78 140 78Z" fill="url(#dTopR)"/>
-              <path d="M110 26 80 78 140 78Z" fill="url(#dTopC)"/>
-              <path d="M12 78 80 78 110 194Z" fill="url(#dPavL)"/>
-              <path d="M208 78 140 78 110 194Z" fill="url(#dPavR)"/>
-              <path d="M80 78 140 78 110 194Z" fill="url(#dPavC)"/>
-            </g>
-            <path d="M62 26 158 26 208 78 110 194 12 78Z" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round"/>
-            <path d="M12 78H208" stroke="#ffffff" stroke-opacity=".3" stroke-width="1"/>
-            <path d="M110 26 80 78M110 26 140 78" stroke="#ffffff" stroke-opacity=".22" stroke-width="1"/>
-            <path d="M151 42l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2Z" fill="#ffffff" opacity=".55"/>
-          </svg>
-        </div>
-        <div class="float-chip chip-b"><span class="check">✓</span> Entrega confirmada</div>
-        <div class="float-chip chip-c"><span class="mini-dot"></span> Instantáneo</div>
-      </div>
-    </section>
-
-    <section class="section" id="como">
-      <div class="section-head reveal">
-        <span class="eyebrow">Simple y rápido</span>
-        <h2>Comprar es así de fácil</h2>
-      </div>
-      <div class="steps">
-        <article class="step reveal">
-          <span class="step-num">01</span>
-          <h3>Elegí el pack</h3>
-          <p>Seleccioná los diamantes que querés y tocá “Comprar”.</p>
-        </article>
-        <article class="step reveal">
-          <span class="step-num">02</span>
-          <h3>Pasá tu ID</h3>
-          <p>Mandanos tu ID y nick del juego por WhatsApp.</p>
-        </article>
-        <article class="step reveal">
-          <span class="step-num">03</span>
-          <h3>Pagá y recibí</h3>
-          <p>Coordinamos el pago según tu país y la recarga cae en minutos.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section benefits-section">
-      <div class="section-head reveal">
-        <span class="eyebrow">Por qué elegirnos</span>
-        <h2>Confianza de jugador a jugador</h2>
-      </div>
-      <div class="benefits">
-        <article class="benefit reveal">
-          <div class="benefit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
-          </div>
-          <h3>Coordinación rápida</h3>
-          <p>Te respondemos por WhatsApp y coordinamos la recarga al momento.</p>
-        </article>
-        <article class="benefit reveal">
-          <div class="benefit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5Z"/><path d="m9 12 2 2 4-5"/></svg>
-          </div>
-          <h3>Compra segura</h3>
-          <p>Verificamos tu ID y nick antes de coordinar el pago. Cero errores.</p>
-        </article>
-        <article class="benefit reveal">
-          <div class="benefit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
-          </div>
-          <h3>Moneda por región</h3>
-          <p>Mostramos la moneda de tu país. Si no está, consultanos.</p>
-        </article>
-        <article class="benefit reveal">
-          <div class="benefit-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/></svg>
-          </div>
-          <h3>Trato directo</h3>
-          <p>Sin bots ni formularios eternos. Hablás con una persona real.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="cta-final reveal">
-      <div class="cta-glow" aria-hidden="true"></div>
-      <img class="cta-logo" src="assets/logo-full-light.png" alt="VetaShop" width="640" height="707">
-      <h2>Tu próxima recarga está a un mensaje</h2>
-      <p>Escribinos y coordinamos el pack que necesitás en el momento.</p>
-    </section>
-    </div>
-
-    <div class="page-view" id="page-shop" data-page-view="shop">
-    <section class="section" id="packs">
-      <div class="section-head reveal">
-        <span class="eyebrow">Elegí tu juego</span>
-        <h2>Packs para cada juego</h2>
-        <p>Elegí el juego, mirá los packs disponibles y armá tu pedido en segundos.</p>
-      </div>
-      <div class="shop-main reveal" id="shop-main">
-        <div class="shop-layout">
-          <aside class="game-rail" aria-label="Juegos">
-            <div class="game-picker-label">Juegos</div>
-            <div class="tab-row game-icon-row" id="game-tabs" role="tablist" aria-label="Juegos"></div>
-          </aside>
-          <div class="shop-content">
-            <div class="shop-banner" id="shop-banner">
-              <div class="shop-banner-media" aria-hidden="true">
-                <img id="shop-banner-img" src="assets/mlbb-promo.jpg" alt="">
-                <span class="shop-banner-fade"></span>
-              </div>
-              <div class="shop-banner-copy">
-                <span class="pill"><span class="pill-dot"></span> Recarga rápida</span>
-                <span class="eyebrow">Promo visual</span>
-                <h3 id="shop-banner-title">Mobile Legends</h3>
-                <p id="shop-banner-sub">Elegí tu pack y pedilo por WhatsApp en segundos.</p>
-                <a class="btn btn-primary btn-sm banner-cta" href="#packs" id="banner-buy">Comprar ahora</a>
-              </div>
-            </div>
-            <div class="tabs">
-              <div class="tab-row tab-row-sub" id="region-tabs" role="tablist" aria-label="Región"></div>
-            </div>
-            <div class="packs" id="packs-grid"></div>
-          </div>
-        </div>
-      </div>
-      <p class="packs-note reveal">¿No encontrás lo que buscás? <a id="custom-wa" href="#" target="_blank" rel="noopener">Escribinos y lo conseguimos</a>.</p>
-    </section>
-
-    <section class="section order-section" id="pedido">
-      <div class="order-grid">
-        <div class="order-copy reveal">
-          <span class="eyebrow">Hacé tu pedido</span>
-          <h2>Ingresá los datos de tu juego y te respondemos</h2>
-          <p>Elegí juego y pack, verificá tu cuenta y abrí WhatsApp con el pedido listo.</p>
-          <ul class="order-points">
-            <li>Solo pedimos ID y server.</li>
-            <li>El nick se obtiene al verificar la cuenta real.</li>
-            <li>Pagás en la moneda disponible para tu país.</li>
-          </ul>
-        </div>
-        <form class="order-form reveal" id="order-form">
-          <details class="profile-box" id="profile-box" open>
-            <summary class="profile-head">
-              <div>
-                <strong>Mis datos</strong>
-                <span>Tu email es necesario para la confirmación. El resto es opcional y se guarda en este dispositivo.</span>
-              </div>
-              <span class="profile-toggle">Abrir</span>
-            </summary>
-            <div class="profile-body">
-              <div class="field-row">
-                <label>Nombre completo
-                  <input id="profile-name" placeholder="Tu nombre" autocomplete="name">
-                </label>
-                <label>DNI
-                  <input id="profile-dni" placeholder="Tu DNI" inputmode="numeric" autocomplete="off">
-                </label>
-              </div>
-              <div class="field-row">
-                <label>Email (para confirmación)
-                  <input id="profile-email" type="email" placeholder="tu@email.com" autocomplete="email" required>
-                </label>
-                <label>Número
-                  <input id="profile-phone" placeholder="WhatsApp / teléfono" inputmode="tel" autocomplete="tel">
-                </label>
-              </div>
-              <div class="profile-actions">
-                <button class="btn btn-ghost btn-sm" type="button" id="profile-clear">Borrar datos guardados</button>
-              </div>
-            </div>
-          </details>
-          <div style="display:none" aria-hidden="true"><input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></div>
-          <div id="turnstile-box" class="turnstile-box" style="display:none;margin:10px 0 4px"></div>
-          <div class="field-row">
-            <label>Juego
-              <select id="order-game"></select>
-            </label>
-            <label>País / región
-              <select id="order-region"></select>
-            </label>
-          </div>
-          <label>Pack
-            <select id="order-pack"></select>
-          </label>
-          <div class="field-row">
-            <label>ID de jugador
-              <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
-            </label>
-            <label id="server-wrap">Server (si aplica)
-              <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
-            </label>
-          </div>
-          <div class="verify-row">
-            <button class="btn btn-outline btn-sm" type="button" id="verify-btn">1. Verificar cuenta</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="verify-skip" style="display:none">Continuar igual</button>
-            <p class="verify-status" id="verify-status" role="status" aria-live="polite">Obligatorio: verificá tu cuenta antes de continuar al pago.</p>
-          </div>
-          <input id="order-nick" type="hidden" autocomplete="off">
-          <div id="nick-box" class="nick-box" aria-live="polite" style="display:none">
-            <span class="nick-label">Nick encontrado</span>
-            <strong id="nick-display"></strong>
-          </div>
-          <div class="field-row">
-            <label>Moneda
-              <select id="order-currency"></select>
-            </label>
-            <label>Método de pago
-              <select id="order-payment"></select>
-            </label>
-          </div>
-          <p class="form-note" style="margin-top:-6px">Elegí la moneda: ARS/PYG/USD cambian la región/precio disponible. Para Binance usá USDT como moneda y Binance como método de pago.</p>
-          <label>Código de creador / caster (opcional)
-            <input id="order-creator-code" placeholder="Ej: VETA10" autocomplete="off" maxlength="40">
-          </label>
-          <input id="order-country" type="hidden" value="Argentina">
-          <button class="btn btn-primary btn-lg" type="submit">2. Continuar al pago</button>
-          <p class="form-note">Primero verificá la cuenta. Después generamos la orden y te llevamos al pago (WhatsApp solo para métodos manuales).</p>
-        </form>
-      </div>
-    </section>
-    </div>
 
     <div class="page-view" id="page-perfil" data-page-view="perfil">
     <section class="section" id="perfil">
@@ -606,44 +523,23 @@
       </div>
     </section>
     </div>
-  </main>
+  </div>
+</main>
 
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <a class="brand" href="#inicio">
-          <span class="brand-mark" aria-hidden="true">
-            <img src="assets/logo-icon-light.png" alt="" width="520" height="416">
-          </span>
-          <span class="brand-text">Veta<em>Shop</em></span>
-        </a>
-        <p class="footer-desc">Recargas digitales para tus juegos favoritos. Atención personalizada y precios claros.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Tienda</h4>
-        <a href="#packs">Packs</a>
-        <a href="#pedido">Armar pedido</a>
-        <a href="#como">Cómo comprar</a>
-        <a href="#faq">Preguntas frecuentes</a>
-      </div>
-      <div class="footer-col">
-        <h4>Contacto</h4>
-        <a id="footer-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span id="year"></span> VetaShop. Todos los derechos reservados.</span>
-      <span>No afiliado a Moonton, Garena, Activision ni NetEase.</span>
-    </div>
-  </footer>
+<footer class="footer">
+  VetaShop · Recargas Mobile &amp; PC · Sin pedir contraseñas. © <span id="year"></span>
+  <nav class="ft-links"><a href="#faq">Centro de ayuda</a><a href="#faq">Preguntas frecuentes</a><a id="footer-wa" href="#" target="_blank" rel="noopener">WhatsApp</a></nav>
+  <small class="muted u-block u-mt6">No afiliado a Moonton, Garena, Activision ni NetEase.</small>
+</footer>
 
-  <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Comprar por WhatsApp">
+<a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Comprar por WhatsApp">
     <svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.6-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.7.7-.9 1.6-.7 2.5.4 1.8 2.3 4.2 4.6 5.1 1.5.6 2.4.5 3.1.1.5-.3.8-.9.9-1.4 0-.3 0-.5-.1-.6Z"/></svg>
   </a>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=20261214s"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js?v=20261215f2"></script>
+<script type="module" src="assets/js/app/main.js?v=20261215f2"></script>
 </body>
 </html>
