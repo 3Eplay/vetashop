@@ -1,4 +1,4 @@
-import { corsHeaders, json, clean, originOk, readJson } from './_lib.js';
+import { corsHeaders, json, clean, originOk, readJson, rateLimit } from './_lib.js';
 
 async function sb(env, path, { method='GET', body, token, prefer } = {}) {
   const url = clean(env.SUPABASE_URL || env.SUPABASE_PROJECT_URL, 300).replace(/\/$/, '');
@@ -38,6 +38,8 @@ export async function onRequestOptions({ request }) { return new Response(null, 
 export async function onRequestGet({ request, env }) {
   const ch = corsHeaders(request);
   if (!originOk(request)) return json({ ok:false, error:'forbidden_origin' }, 403, ch);
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (!rateLimit(`admin:${ip}`, 60, 10*60*1000)) return json({ ok:false, error:'rate_limited' }, 429, ch);
   const token = clean((request.headers.get('authorization')||'').replace(/^Bearer\s+/i,''), 5000);
   const user = await getUser(env, token);
   if (!user) return json({ ok:false, error:'auth_required' }, 401, ch);
@@ -47,7 +49,7 @@ export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   const action = clean(u.searchParams.get('action'), 40);
   if (action === 'users') {
-    const email = clean(u.searchParams.get('email')||'', 120).toLowerCase();
+    const email = clean(u.searchParams.get('email')||'', 120).toLowerCase().replace(/[%*,()]/g,'');
     const q = email ? `/rest/v1/profiles?select=id,email,display_name,role,created_at&email=ilike.*${encodeURIComponent(email)}*&order=created_at.desc&limit=30`
       : `/rest/v1/profiles?select=id,email,display_name,role,created_at&order=created_at.desc&limit=30`;
     const r = await sb(env, q);
@@ -68,6 +70,8 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const ch = corsHeaders(request);
   if (!originOk(request)) return json({ ok:false, error:'forbidden_origin' }, 403, ch);
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (!rateLimit(`adminp:${ip}`, 30, 10*60*1000)) return json({ ok:false, error:'rate_limited' }, 429, ch);
   const token = clean((request.headers.get('authorization')||'').replace(/^Bearer\s+/i,''), 5000);
   const user = await getUser(env, token);
   if (!user) return json({ ok:false, error:'auth_required' }, 401, ch);

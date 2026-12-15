@@ -96,6 +96,24 @@ drop policy if exists "suggestions admin delete" on public.suggestions;
 create policy "suggestions admin delete" on public.suggestions for delete
   using (public.is_admin());
 
+-- Defensa extra: impedir escalada de rol por cliente (service_role/admin API queda permitido)
+create or replace function public.prevent_role_self_escalation()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' and new.role is distinct from old.role then
+    -- allow server-side/service_role (no auth uid) or actual admins
+    if auth.uid() is not null and not public.is_admin() then
+      new.role := old.role;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists trg_prevent_role_self_escalation on public.profiles;
+create trigger trg_prevent_role_self_escalation
+  before update on public.profiles
+  for each row execute procedure public.prevent_role_self_escalation();
+
 -- Sync creator role from Twitch login when user matches whitelist
 create or replace function public.sync_creator_role()
 returns void

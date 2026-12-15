@@ -454,7 +454,7 @@ function escapeHtml(s) {
 function safeHttpUrl(u) {
   try {
     const x = new URL(String(u||''), window.location.origin);
-    return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : '';
+    return (x.protocol === 'https:') ? x.href : '';
   } catch { return ''; }
 }
 async function syncCreatorRole() {
@@ -764,12 +764,12 @@ async function loadAdminUsers(emailFilter='') {
         showToast('Rol actualizado.');
         if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
         loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
-      } catch (e) { console.warn(e); showToast('No se pudo cambiar rol: ' + (e?.message || 'error')); }
+      } catch (e) { console.warn(e); const msg = (e?.message || '').toLowerCase(); showToast(msg.includes('forbidden')||msg.includes('only_owner') ? 'No tenés permiso para ese rol.' : msg.includes('auth') ? 'Sesión inválida, volvé a iniciar sesión.' : 'No se pudo cambiar rol.'); }
     }));
   } catch (e) {
     console.warn(e);
     const msg = (e && e.message) ? e.message : 'error';
-    el.innerHTML = `<div class="eco-empty">No se pudieron cargar usuarios (${escapeHtml(msg)}). Revisá SUPABASE_SECRET_KEY (service_role) en Cloudflare y SQL.</div>`;
+    el.innerHTML = `<div class="eco-empty">No se pudieron cargar usuarios (${escapeHtml(msg)}).</div>`;
   }
 }
 

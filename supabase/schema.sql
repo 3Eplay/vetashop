@@ -121,5 +121,5 @@ create policy "suggestions insert anyone" on public.suggestions for insert to an
 with check (length(trim(message)) between 3 and 1000);
 drop policy if exists "suggestions read admin" on public.suggestions;
 create policy "suggestions read admin" on public.suggestions for select using (
-  exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin')
+  exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('admin','owner','coowner','programador'))
 );
