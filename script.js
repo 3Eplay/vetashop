@@ -692,7 +692,8 @@ async function loadAdminPanel() {
   };
   if (!supabaseClient) return;
   if (!gate()) return;
-  await Promise.all([loadAdminSuggestions(), loadAdminUsers(), loadAdminPerms(), loadAdminBans(), loadAdminCreators(), loadAdminLive(), loadAdminTournaments()]);
+  await loadAdminPerms();
+  await Promise.all([loadAdminSuggestions(), loadAdminUsers(), loadAdminBans(), loadAdminCreators(), loadAdminLive(), loadAdminTournaments()]);
 }
 
 async function loadAdminUsers(emailFilter='') {
@@ -765,12 +766,20 @@ async function loadAdminUsers(emailFilter='') {
   }
 }
 
+function applyRoleOrder(perms=[]) {
+  if (!Array.isArray(perms) || !perms.length) return;
+  const sorted = [...perms].sort((a,b)=> (Number(a.rank??999)-Number(b.rank??999)) || String(a.role).localeCompare(String(b.role)));
+  const roles = sorted.map(p=>String(p.role||'').toLowerCase()).filter(Boolean);
+  if (roles.length) ROLE_ORDER = roles;
+}
+
 async function loadAdminPerms() {
   const el = document.getElementById('admin-perms'); if (!el) return;
   const pickerHost = document.getElementById('admin-perms-role-picker');
   try {
     const j = await adminApi('perms');
     const perms = j.perms || [];
+    applyRoleOrder(perms);
     const roles = sortRoles(perms.map(p => p.role));
     perms.sort((a,b)=>roleRank(a.role)-roleRank(b.role));
     const roleLabel = (r)=>({public:'Público',socio:'Socio',creador:'Creador',capitan:'Capitán',admin:'Admin',programador:'Programador',coowner:'Co-Owner',owner:'Owner'}[r]||r);
@@ -813,13 +822,63 @@ async function loadAdminPerms() {
       if (!p) { el.innerHTML = '<div class="eco-empty">No hay permisos para ese rol.</div>'; return; }
       el.innerHTML = `
         <div class="eco-item">
+          <strong>Jerarquía de roles</strong>
+          <span class="meta">Arriba = más importante. Subí/bajá y guardá el orden.</span>
+          <div class="role-order-list" id="role-order-list">
+            ${roles.map((r,idx)=>`
+              <div class="role-order-row" data-role-order="${escapeHtml(r)}" draggable="true">
+                <span class="role-order-name"><span class="role-dot role-${escapeHtml(r)}"></span>${escapeHtml(roleLabel(r))}</span>
+                <div class="role-order-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" data-role-move="${escapeHtml(r)}" data-dir="up" ${idx===0?'disabled':''}>↑</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-role-move="${escapeHtml(r)}" data-dir="down" ${idx===roles.length-1?'disabled':''}>↓</button>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="eco-actions"><button class="btn btn-outline btn-sm" id="admin-role-order-save">Guardar orden</button></div>
+        </div>
+        <div class="eco-item">
           <strong>${escapeHtml(roleLabel(p.role))}</strong>
-          <span class="meta">Rol: ${escapeHtml(p.role)}</span>
+          <span class="meta">Permisos del rol: ${escapeHtml(p.role)}</span>
           <div class="perm-grid">
             ${fields.map(([k,label]) => `<label class="perm-toggle"><input type="checkbox" data-perm-role="${escapeHtml(p.role)}" data-perm-key="${k}" ${p[k]?'checked':''}> <span>${label}</span></label>`).join('')}
           </div>
           <div class="eco-actions"><button class="btn btn-outline btn-sm" id="admin-perms-save">Guardar permisos</button></div>
         </div>`;
+      el.querySelectorAll('[data-role-move]').forEach(btn => btn.addEventListener('click', () => {
+        const role = btn.dataset.roleMove;
+        const dir = btn.dataset.dir;
+        const i = roles.indexOf(role);
+        if (i < 0) return;
+        const j = dir === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= roles.length) return;
+        [roles[i], roles[j]] = [roles[j], roles[i]];
+        render();
+      }));
+      let dragRole = null;
+      el.querySelectorAll('[data-role-order]').forEach(row => {
+        row.addEventListener('dragstart', ()=>{ dragRole = row.dataset.roleOrder; row.classList.add('dragging'); });
+        row.addEventListener('dragend', ()=>{ row.classList.remove('dragging'); dragRole = null; });
+        row.addEventListener('dragover', (e)=>{ e.preventDefault(); });
+        row.addEventListener('drop', (e)=>{
+          e.preventDefault();
+          const target = row.dataset.roleOrder;
+          if (!dragRole || !target || dragRole === target) return;
+          const from = roles.indexOf(dragRole); const to = roles.indexOf(target);
+          if (from < 0 || to < 0) return;
+          roles.splice(to, 0, roles.splice(from,1)[0]);
+          render();
+        });
+      });
+      el.querySelector('#admin-role-order-save')?.addEventListener('click', async () => {
+        try {
+          const ranks = roles.map((role, idx) => ({ role, rank: (idx + 1) * 10 }));
+          await adminApi('set_role_ranks', { method:'POST', body:{ ranks } });
+          ROLE_ORDER = [...roles];
+          showToast('Orden de roles guardado.');
+          await loadAdminPerms();
+          loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
+        } catch (e) { console.warn(e); showToast('No se pudo guardar el orden: ' + (e?.message || 'error')); }
+      });
       el.querySelector('#admin-perms-save')?.addEventListener('click', async () => {
         const body = { role: p.role };
         el.querySelectorAll(`[data-perm-role="${CSS.escape(p.role)}"]`).forEach(i => { body[i.dataset.permKey] = !!i.checked; });
@@ -1022,7 +1081,7 @@ function requireAuth(msg) {
   openAuthGate(msg || 'Iniciá sesión para continuar.');
   return false;
 }
-const ROLE_ORDER = ['owner','coowner','programador','admin','capitan','creador','socio','public'];
+let ROLE_ORDER = ['owner','coowner','programador','admin','capitan','creador','socio','public'];
 function roleLabel(role = userRole()) {
   return ({public:'Público', socio:'Socio', creador:'Creador', capitan:'Capitán', admin:'Admin', coowner:'Co-Owner', owner:'Owner', programador:'Programador'})[role] || 'Público';
 }

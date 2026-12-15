@@ -54,7 +54,8 @@ export async function onRequestGet({ request, env }) {
     return json({ ok:r.ok, users:r.data||[], error:r.ok?undefined:r.data }, r.ok?200:500, ch);
   }
   if (action === 'perms') {
-    const r = await sb(env, '/rest/v1/role_permissions?select=*&order=role.asc');
+    let r = await sb(env, '/rest/v1/role_permissions?select=*&order=rank.asc,role.asc');
+    if (!r.ok) r = await sb(env, '/rest/v1/role_permissions?select=*&order=role.asc');
     return json({ ok:r.ok, perms:r.data||[], error:r.ok?undefined:r.data }, r.ok?200:500, ch);
   }
   if (action === 'bans') {
@@ -95,9 +96,23 @@ export async function onRequestPost({ request, env }) {
     if (!allowed.includes(role)) return json({ ok:false, error:'bad_role' }, 400, ch);
     const patch = {};
     for (const f of fields) if (typeof data[f] === 'boolean') patch[f] = data[f];
+    if (Number.isFinite(Number(data.rank))) patch.rank = Math.max(1, Math.min(999, Math.round(Number(data.rank))));
     patch.updated_at = new Date().toISOString();
     const r = await sb(env, `/rest/v1/role_permissions?role=eq.${encodeURIComponent(role)}`, { method:'PATCH', prefer:'return=representation', body:patch });
     return json({ ok:r.ok, data:r.data, error:r.ok?undefined:r.data }, r.ok?200:500, ch);
+  }
+
+  if (action === 'set_role_ranks') {
+    const ranks = Array.isArray(data.ranks) ? data.ranks : [];
+    const allowed = new Set(['public','socio','creador','capitan','admin','programador','coowner','owner']);
+    const cleanRanks = ranks.map((x)=>({ role: clean(x?.role,30).toLowerCase(), rank: Math.max(1, Math.min(999, Math.round(Number(x?.rank)))) }))
+      .filter(x => allowed.has(x.role) && Number.isFinite(x.rank));
+    if (!cleanRanks.length) return json({ ok:false, error:'bad_ranks' }, 400, ch);
+    for (const item of cleanRanks) {
+      const r = await sb(env, `/rest/v1/role_permissions?role=eq.${encodeURIComponent(item.role)}`, { method:'PATCH', prefer:'return=minimal', body:{ rank:item.rank, updated_at:new Date().toISOString() } });
+      if (!r.ok) return json({ ok:false, error:r.data || 'rank_save_failed', role:item.role }, 500, ch);
+    }
+    return json({ ok:true }, 200, ch);
   }
 
   if (action === 'add_ban') {

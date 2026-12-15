@@ -2,6 +2,7 @@
 
 create table if not exists public.role_permissions (
   role text primary key check (role in ('public','socio','creador','capitan','admin','programador','coowner','owner')),
+  rank int not null default 100,
   can_buy boolean not null default true,
   can_create_team boolean not null default false,
   can_manage_tournaments boolean not null default false,
@@ -12,18 +13,19 @@ create table if not exists public.role_permissions (
   can_view_suggestions boolean not null default false,
   updated_at timestamptz not null default now()
 );
+alter table public.role_permissions add column if not exists rank int not null default 100;
 
-insert into public.role_permissions (role, can_buy, can_create_team, can_manage_tournaments, can_manage_live, can_manage_creators, can_manage_roles, can_manage_bans, can_view_suggestions)
+insert into public.role_permissions (role, rank, can_buy, can_create_team, can_manage_tournaments, can_manage_live, can_manage_creators, can_manage_roles, can_manage_bans, can_view_suggestions)
 values
-  ('public', true, false, false, false, false, false, false, false),
-  ('socio', true, false, false, false, false, false, false, false),
-  ('creador', true, false, false, false, false, false, false, false),
-  ('capitan', true, true, false, false, false, false, false, false),
-  ('admin', true, true, true, true, true, false, false, true),
-  ('programador', true, true, true, true, true, true, true, true),
-  ('coowner', true, true, true, true, true, true, true, true),
-  ('owner', true, true, true, true, true, true, true, true)
-on conflict (role) do nothing;
+  ('owner', 10, true, true, true, true, true, true, true, true),
+  ('coowner', 20, true, true, true, true, true, true, true, true),
+  ('programador', 30, true, true, true, true, true, true, true, true),
+  ('admin', 40, true, true, true, true, true, false, false, true),
+  ('capitan', 50, true, true, false, false, false, false, false, false),
+  ('creador', 60, true, false, false, false, false, false, false, false),
+  ('socio', 70, true, false, false, false, false, false, false, false),
+  ('public', 80, true, false, false, false, false, false, false, false)
+on conflict (role) do update set rank = excluded.rank where public.role_permissions.rank = 100;
 
 alter table public.role_permissions enable row level security;
 drop policy if exists "role_permissions read all" on public.role_permissions;
