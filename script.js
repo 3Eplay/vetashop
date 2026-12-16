@@ -1264,9 +1264,9 @@ function applyPromosToBanner() {
   if (!banner && !bannerTitle && !bannerSub && !bannerImg) return;
   const GAME_BANNERS = {
     mlbb: { img: "assets/mlbb-promo.jpg", pos: "center 35%", sub: "Recargás diamantes y pases de Mobile Legends al mejor precio.", kicker: "Promo actual", title:"Mobile Legends" },
-    freefire: { img: "assets/ff-banner.jpg", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
-    cod: { img: "assets/cod-banner.jpg", pos: "center 35%", sub: "Temporada actual (S11 Winter Wasteland / Fallout). Recargás CP y pases por WhatsApp.", kicker: "Temporada actual", title:"Call of Duty: Mobile" },
-    bloodstrike: { img: "assets/bloodstrike-banner.png", pos: "center 35%", sub: "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.", kicker: "Evento actual", title:"Blood Strike" },
+    freefire: { img: "assets/ff-banner.webp", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
+    cod: { img: "assets/cod-banner.webp", pos: "center 35%", sub: "Temporada actual (S11 Winter Wasteland / Fallout). Recargás CP y pases por WhatsApp.", kicker: "Temporada actual", title:"Call of Duty: Mobile" },
+    bloodstrike: { img: "assets/bloodstrike-banner.webp", pos: "center 35%", sub: "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.", kicker: "Evento actual", title:"Blood Strike" },
   };
   const b = (window.__VETA_PROMOS && window.__VETA_PROMOS[game.id]) || GAME_BANNERS[game.id] || GAME_BANNERS.mlbb;
   const kicker = document.querySelector("#shop-banner .eyebrow");
@@ -1279,9 +1279,9 @@ function applyPromosToBanner() {
 
 const GAME_COVERS = {
   mlbb: "assets/mlbb-promo.jpg",
-  freefire: "assets/ff-banner.jpg",
-  cod: "assets/cod-banner.jpg",
-  bloodstrike: "assets/bloodstrike-banner.png",
+  freefire: "assets/ff-banner.webp",
+  cod: "assets/cod-banner.webp",
+  bloodstrike: "assets/bloodstrike-banner.webp",
 };
 
 function renderTabs() {
