@@ -224,34 +224,6 @@
         <h2>Packs para cada juego</h2>
         <p>Elegí el juego, mirá los packs disponibles y armá tu pedido en segundos.</p>
       </div>
-      <div class="shop-main reveal" id="shop-main">
-        <div class="shop-layout">
-          <aside class="game-rail" aria-label="Juegos">
-            <div class="game-picker-label">Elegí el juego</div>
-            <div class="game-slider" id="game-tabs" role="tablist" aria-label="Juegos"></div>
-          </aside>
-          <div class="shop-content">
-            <div class="shop-banner" id="shop-banner">
-              <div class="shop-banner-media" aria-hidden="true">
-                <img id="shop-banner-img" src="assets/mlbb-promo.jpg" alt="">
-                <span class="shop-banner-fade"></span>
-              </div>
-              <div class="shop-banner-copy">
-                <span class="pill"><span class="pill-dot"></span> Recarga rápida</span>
-                <span class="eyebrow">Promo visual</span>
-                <h3 id="shop-banner-title">Mobile Legends</h3>
-                <p id="shop-banner-sub">Elegí tu pack y pedilo por WhatsApp en segundos.</p>
-                <a class="btn btn-primary btn-sm banner-cta" href="#packs" id="banner-buy">Comprar ahora</a>
-              </div>
-            </div>
-            <div class="tabs">
-              <div class="tab-row tab-row-sub" id="region-tabs" role="tablist" aria-label="Región"></div>
-            </div>
-            <div class="packs" id="packs-grid"></div>
-          </div>
-        </div>
-      </div>
-      <p class="packs-note reveal">¿No encontrás lo que buscás? <a id="custom-wa" href="#" target="_blank" rel="noopener noreferrer">Escribinos y lo conseguimos</a>.</p>
     </section>
 
     <section class="section order-section" id="pedido">
@@ -259,16 +231,21 @@
         <div class="order-copy reveal">
           <span class="eyebrow">Hacé tu pedido</span>
           <h2>Comprá en 3 pasos</h2>
-          <p>Ingresá tu ID, verificá la cuenta y pagá. Simple y rápido.</p>
+          <p>Elegí el juego, cargá tu ID y completá el pago.</p>
           <ol class="order-steps">
-            <li><span class="step-n">1</span><div><strong>Tu cuenta</strong><span>ID y server (si aplica).</span></div></li>
-            <li><span class="step-n">2</span><div><strong>Verificación</strong><span>Confirmamos el nick real.</span></div></li>
-            <li><span class="step-n">3</span><div><strong>Pago</strong><span>Elegís pack y pagás seguro.</span></div></li>
+            <li><span class="step-n">1</span><div><strong>ID y verificación</strong><span>Ingresá ID/server y confirmá el nick.</span></div></li>
+            <li><span class="step-n">2</span><div><strong>Elegí el paquete</strong><span>Seleccioná el pack a cargar.</span></div></li>
+            <li><span class="step-n">3</span><div><strong>Pago y contacto</strong><span>Moneda, método y datos opcionales.</span></div></li>
           </ol>
         </div>
         <form class="order-form reveal" id="order-form">
           <div class="form-step">
-            <div class="form-step-head"><span class="step-n">1</span><div><strong>Datos de la cuenta</strong><span>Solo tu ID y server.</span></div></div>
+            <div class="form-step-head"><span class="step-n">1</span><div><strong>ID y verificación</strong><span>Elegí el juego, ingresá tu cuenta y confirmá el nick.</span></div></div>
+            <div class="game-picker-label">Juego</div>
+            <div class="game-slider" id="game-tabs" role="tablist" aria-label="Juegos"></div>
+            <div class="tabs region-tabs-wrap">
+              <div class="tab-row tab-row-sub" id="region-tabs" role="tablist" aria-label="Región"></div>
+            </div>
             <div class="field-row">
               <label>ID de jugador
                 <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
@@ -277,10 +254,6 @@
                 <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
               </label>
             </div>
-          </div>
-
-          <div class="form-step">
-            <div class="form-step-head"><span class="step-n">2</span><div><strong>Verificar cuenta</strong><span>Antes de pagar confirmamos el nick.</span></div></div>
             <div class="verify-row">
               <button class="btn btn-outline btn-sm" type="button" id="verify-btn">Verificar cuenta</button>
               <button class="btn btn-ghost btn-sm" type="button" id="verify-skip" style="display:none">Continuar igual</button>
@@ -294,7 +267,7 @@
           </div>
 
           <div class="form-step">
-            <div class="form-step-head"><span class="step-n">3</span><div><strong>Producto y pago</strong><span>Elegí juego, pack y método.</span></div></div>
+            <div class="form-step-head"><span class="step-n">2</span><div><strong>Elegí el paquete</strong><span>Seleccioná juego, región y pack.</span></div></div>
             <div class="field-row">
               <label>Juego
                 <select id="order-game"></select>
@@ -306,6 +279,10 @@
             <label>Pack
               <select id="order-pack"></select>
             </label>
+          </div>
+
+          <div class="form-step">
+            <div class="form-step-head"><span class="step-n">3</span><div><strong>Pago y contacto</strong><span>Método, moneda y datos opcionales.</span></div></div>
             <div class="field-row">
               <label>Moneda
                 <select id="order-currency"></select>
@@ -318,38 +295,38 @@
             <label>Código de creador / caster (opcional)
               <input id="order-creator-code" placeholder="Ej: VETA10" autocomplete="off" maxlength="40">
             </label>
+            <details class="profile-box" id="profile-box">
+              <summary class="profile-head">
+                <div>
+                  <strong>Datos de contacto (opcional)</strong>
+                  <span>Mercado Pago completa tus datos en el pago.</span>
+                </div>
+                <span class="profile-toggle">Abrir</span>
+              </summary>
+              <div class="profile-body">
+                <div class="field-row">
+                  <label>Nombre completo
+                    <input id="profile-name" placeholder="Opcional" autocomplete="name">
+                  </label>
+                  <label>DNI
+                    <input id="profile-dni" placeholder="Opcional" inputmode="numeric" autocomplete="off">
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label>Email
+                    <input id="profile-email" type="email" placeholder="Opcional" autocomplete="email">
+                  </label>
+                  <label>Número
+                    <input id="profile-phone" placeholder="Opcional" inputmode="tel" autocomplete="tel">
+                  </label>
+                </div>
+                <div class="profile-actions">
+                  <button class="btn btn-ghost btn-sm" type="button" id="profile-clear">Borrar datos guardados</button>
+                </div>
+              </div>
+            </details>
           </div>
 
-          <details class="profile-box" id="profile-box">
-            <summary class="profile-head">
-              <div>
-                <strong>Datos de contacto (opcional)</strong>
-                <span>Mercado Pago completa tus datos en el pago. Solo cargalos si querés.</span>
-              </div>
-              <span class="profile-toggle">Abrir</span>
-            </summary>
-            <div class="profile-body">
-              <div class="field-row">
-                <label>Nombre completo
-                  <input id="profile-name" placeholder="Opcional" autocomplete="name">
-                </label>
-                <label>DNI
-                  <input id="profile-dni" placeholder="Opcional" inputmode="numeric" autocomplete="off">
-                </label>
-              </div>
-              <div class="field-row">
-                <label>Email
-                  <input id="profile-email" type="email" placeholder="Opcional" autocomplete="email">
-                </label>
-                <label>Número
-                  <input id="profile-phone" placeholder="Opcional" inputmode="tel" autocomplete="tel">
-                </label>
-              </div>
-              <div class="profile-actions">
-                <button class="btn btn-ghost btn-sm" type="button" id="profile-clear">Borrar datos guardados</button>
-              </div>
-            </div>
-          </details>
           <div style="display:none" aria-hidden="true"><input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></div>
           <div id="turnstile-box" class="turnstile-box" style="display:none;margin:10px 0 4px"></div>
           <input id="order-country" type="hidden" value="Argentina">
@@ -670,6 +647,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
-  <script src="script.js?v=20261215c"></script>
+  <script src="script.js?v=20261215d"></script>
 </body>
 </html>

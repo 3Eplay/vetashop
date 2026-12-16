@@ -1242,6 +1242,7 @@ function applyPromosToBanner() {
   const bannerSub = document.getElementById("shop-banner-sub");
   const bannerImg = document.getElementById("shop-banner-img");
   const banner = document.getElementById("shop-banner");
+  if (!banner && !bannerTitle && !bannerSub && !bannerImg) return;
   const GAME_BANNERS = {
     mlbb: { img: "assets/mlbb-promo.jpg", pos: "center 35%", sub: "Recargás diamantes y pases de Mobile Legends al mejor precio.", kicker: "Promo actual", title:"Mobile Legends" },
     freefire: { img: "assets/ff-banner.jpg", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
@@ -1270,12 +1271,15 @@ function renderTabs() {
   const game = currentGame();
   if (!game.regions.some((r) => r.id === state.region)) state.region = game.regions[0].id;
 
-  $("#game-tabs").innerHTML = games.map(
-    (g) => `<button type="button" class="game-slide ${g.id === state.game ? "active" : ""}" data-game="${g.id}" role="tab" aria-selected="${g.id === state.game}" title="${g.name}">
+  const tabs = document.getElementById('game-tabs');
+  if (tabs) {
+    tabs.innerHTML = games.map(
+      (g) => `<button type="button" class="game-slide ${g.id === state.game ? "active" : ""}" data-game="${g.id}" role="tab" aria-selected="${g.id === state.game}" title="${g.name}">
       <span class="game-slide-media"><img src="${GAME_COVERS[g.id] || "assets/mlbb-promo.jpg"}" alt="${g.name}" loading="lazy"></span>
       <span class="game-slide-name">${gameShortName(g.name)}</span>
     </button>`
-  ).join("");
+    ).join("");
+  }
 
   applyPromosToBanner();
 
@@ -1319,6 +1323,7 @@ function renderCatalog() {
   const game = currentGame();
   const region = currentRegion();
   const grid = $("#packs-grid");
+  if (!grid) return;
   grid.innerHTML = region.groups
     .map(
       (group, gi) => `<details class="pack-group" ${gi === 0 ? "open" : ""}>
