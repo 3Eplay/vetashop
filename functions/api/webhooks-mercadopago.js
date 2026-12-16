@@ -23,6 +23,34 @@ async function verifySignature(request, env, dataId) {
   return { ok: expected === v1, reason: expected === v1 ? 'ok' : 'bad_signature' };
 }
 
+/* "Mis compras": actualiza la copia del pedido en Supabase (user_orders) con la clave del servidor.
+ * Solo toca la fila del comprador que figura en la orden guardada (KV); si falta la orden, no hace nada.
+ * Nunca frena el webhook: cualquier error se ignora. */
+async function syncUserOrder(env, order, orderId, status) {
+  try {
+    const url = clean(env.SUPABASE_URL || env.SUPABASE_PROJECT_URL, 300).replace(/\/$/, '');
+    const key = clean(env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY, 400);
+    if (!url || !key || !order || !order.user_id) return { skipped:true };
+    const headers = { apikey:key, Authorization:`Bearer ${key}`, 'Content-Type':'application/json', Prefer:'return=representation' };
+    const base = `${url}/rest/v1/user_orders?order_id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(order.user_id)}`;
+    // aprobado pisa Pendiente/Cancelado; rechazado solo pisa Pendiente
+    const filter = status === 'Aprobado' ? '&status=in.(Pendiente,Cancelado)' : '&status=eq.Pendiente';
+    const r = await fetch(base + filter, { method:'PATCH', headers, body: JSON.stringify({ status }) });
+    const rows = await r.json().catch(() => null);
+    if (r.ok && Array.isArray(rows) && rows.length) return { updated: rows.length };
+    if (status !== 'Aprobado') return { updated: 0 };
+    // si la copia no existe (el navegador no llegó a guardarla), se crea ya aprobada
+    const ex = await fetch(base + '&select=id', { headers });
+    const have = await ex.json().catch(() => null);
+    if (ex.ok && Array.isArray(have) && have.length) return { updated: 0 };
+    const ins = await fetch(`${url}/rest/v1/user_orders`, { method:'POST', headers, body: JSON.stringify({
+      user_id: order.user_id, order_id: orderId, game: order.game || '-', pack: order.pack || '-',
+      player_id: (order.player_id || '') + (order.server ? ` (${order.server})` : ''), method: order.payment || 'Mercado Pago',
+      total: order.priceLabel || '', status }) });
+    return { inserted: ins.ok };
+  } catch { return { error:true }; }
+}
+
 export async function onRequestOptions({ request }) { return new Response(null, { headers: corsHeaders(request) }); }
 export async function onRequestPost({ request, env }) {
   const ch = corsHeaders(request);
@@ -49,7 +77,13 @@ export async function onRequestPost({ request, env }) {
 
   const status = clean(payment.status, 30);
   const orderId = clean(payment.external_reference, 60);
-  if (status !== 'approved') return json({ ok:true, ignored:true, status }, 200, ch);
+  if (status !== 'approved') {
+    // pago rechazado o cancelado: se refleja en "Mis compras" si la orden es conocida
+    if ((status === 'rejected' || status === 'cancelled') && orderId && env.ORDERS && env.ORDERS.get) {
+      try { const raw = await env.ORDERS.get(`order:${orderId}`); if (raw) await syncUserOrder(env, JSON.parse(raw), orderId, 'Rechazado'); } catch {}
+    }
+    return json({ ok:true, ignored:true, status }, 200, ch);
+  }
   if (!orderId) return json({ ok:false, error:'missing_external_reference' }, 400, ch);
 
   // idempotencia + carga de orden
@@ -81,6 +115,8 @@ export async function onRequestPost({ request, env }) {
       await kv.put(`order:${orderId}`, JSON.stringify(order), { expirationTtl: 60*60*24*30 });
     }
   }
+
+  const userOrder = await syncUserOrder(env, order, orderId, 'Aprobado');
 
   // Notificar solo pago confirmado
   const amount = payment.transaction_amount != null ? `${payment.transaction_amount} ${payment.currency_id||''}` : '';
@@ -133,5 +169,5 @@ export async function onRequestPost({ request, env }) {
     fulfillment = { skipped:true, reason: !auto ? 'auto_disabled' : (!order ? 'order_not_found' : (!firuProduct ? 'no_product_map' : 'missing_firu_key')) };
   }
 
-  return json({ ok:true, orderId, status:'paid', fulfillment }, 200, ch);
+  return json({ ok:true, orderId, status:'paid', fulfillment, userOrder }, 200, ch);
 }

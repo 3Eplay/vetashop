@@ -68,6 +68,8 @@ create or replace view public.player_cards as
   select pp.user_id, coalesce(nullif(trim(p.display_name), ''), 'Jugador') as nick, pp.bio, pp.avatar_url, pp.banner_url,
          pp.main_role, pp.rank, pp.division, pp.stars, pp.rank_status
   from public.player_profiles pp join public.profiles p on p.id = pp.user_id;
+-- Solo lectura: la vista corre con permisos del dueño, así que no se puede escribir a través de ella
+revoke all on public.player_cards from public, anon, authenticated;
 grant select on public.player_cards to anon, authenticated;
 
 -- ---------- mis usuarios de juegos ----------

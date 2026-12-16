@@ -765,7 +765,7 @@ async function loadAdminUsers(emailFilter='') {
         showToast('Rol actualizado.');
         if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
         loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
-      } catch (e) { console.warn(e); const msg = (e?.message || '').toLowerCase(); showToast(msg.includes('forbidden')||msg.includes('only_owner') ? 'No tenés permiso para ese rol.' : msg.includes('auth') ? 'Sesión inválida, volvé a iniciar sesión.' : 'No se pudo cambiar rol.'); }
+      } catch (e) { console.warn(e); const msg = (e?.message || '').toLowerCase(); showToast(msg.includes('cannot_change_own_role') ? 'No podés cambiar tu propio rol.' : (msg.includes('forbidden')||msg.includes('only_owner')||msg.includes('above_yours')) ? 'Solo podés gestionar roles por debajo del tuyo.' : msg.includes('auth') ? 'Sesión inválida, volvé a iniciar sesión.' : 'No se pudo cambiar rol.'); }
     }));
   } catch (e) {
     console.warn(e);

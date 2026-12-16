@@ -201,6 +201,8 @@ create or replace view public.tournament_teams_public as
   from public.tournament_registrations r
   join public.tournaments t on t.id = r.tournament_id
   where t.status <> 'draft';
+-- Solo lectura: la vista corre con permisos del dueño, así que no se puede escribir a través de ella
+revoke all on public.tournament_teams_public from public, anon, authenticated;
 grant select on public.tournament_teams_public to anon, authenticated;
 
 -- =====================================================================
@@ -549,6 +551,8 @@ create or replace view public.community_feed as
   select p.id, p.user_id, p.nick, p.type, p.text, p.created_at,
          (select count(*) from public.community_likes l where l.post_id = p.id)::int as likes
   from public.community_posts p;
+-- Solo lectura: la vista corre con permisos del dueño, así que no se puede escribir a través de ella
+revoke all on public.community_feed from public, anon, authenticated;
 grant select on public.community_feed to anon, authenticated;
 
 create table if not exists public.site_settings (
