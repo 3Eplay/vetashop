@@ -160,6 +160,10 @@ button,input,select { font:inherit; }
 .pack-amount-name .pack-qty { font-size:1rem; line-height:1.25; font-weight:700; min-height:2.5em; }
 .pack-price { margin-top:auto; padding-top:14px; font-family:var(--font-head); font-size:1rem; font-weight:800; color:#f4f4f5; }
 .pack-pick { margin-top:14px; width:100%; min-height:40px; padding:10px 14px; font-size:.8rem; }
+.pack.selected { border-color: rgba(44,255,125,.72); box-shadow: 0 0 0 1px rgba(44,255,125,.35), 0 18px 40px rgba(0,0,0,.35); transform: translateY(-2px); }
+.pack.selected .pack-pick { box-shadow:none; }
+.sr-only-select { position:absolute !important; width:1px !important; height:1px !important; padding:0 !important; margin:-1px !important; overflow:hidden !important; clip:rect(0,0,1px,1px) !important; white-space:nowrap !important; border:0 !important; opacity:0 !important; pointer-events:none !important; }
+#order-pack-display { cursor:default; background: rgba(255,255,255,.04); }
 .packs-note { margin-top:18px; color:var(--muted); font-size:.9rem; }
 .packs-note a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 

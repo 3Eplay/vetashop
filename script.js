@@ -353,12 +353,13 @@ function describeItem(item, group) {
 }
 
 function packCard(item, group, game, region, gi, ii) {
+  const selected = state.game === game.id && state.region === region.id && state.pack && state.pack.gi === gi && state.pack.ii === ii;
   const isQty = item.qty != null;
   const amount = isQty
     ? `<div class="pack-amount"><span class="pack-qty">${QTY_FMT.format(item.qty)}</span><small>${group.unit}</small></div>`
     : `<div class="pack-amount pack-amount-name"><span class="pack-qty">${item.name}</span></div>`;
   const price = priceFor(item, game.id, region.id, activeRole());
-  return `<article class="pack ${item.featured ? "featured" : ""} reveal">
+  return `<article class="pack ${item.featured ? "featured" : ""} ${selected ? "selected" : ""} reveal">
     ${item.featured ? '<span class="pack-badge">Más elegido</span>' : ""}
     <div class="pack-top">
       <span class="pack-icon-wrap">${ICONS[group.kind] || ICONS.diamond}</span>
@@ -366,7 +367,7 @@ function packCard(item, group, game, region, gi, ii) {
     </div>
     ${amount}
     <div class="pack-price">${fmtPrice(price, region.currency)}</div>
-    <button type="button" class="btn btn-primary pack-pick" data-pick-game="${game.id}" data-pick-region="${region.id}" data-pick-group="${gi}" data-pick-item="${ii}">Elegir</button>
+    <button type="button" class="btn ${selected ? "btn-primary" : "btn-outline"} pack-pick" data-pick-game="${game.id}" data-pick-region="${region.id}" data-pick-group="${gi}" data-pick-item="${ii}">${selected ? "Elegido" : "Elegir"}</button>
   </article>`;
 }
 
@@ -1284,7 +1285,7 @@ function renderTabs() {
   applyPromosToBanner();
 
 
-  const regionRow = $("#region-tabs");
+  const regionRow = document.getElementById("region-tabs");
   if (game.regions.length > 1) {
     regionRow.style.display = "";
     regionRow.innerHTML = game.regions.map(
@@ -1322,7 +1323,7 @@ function observeReveal(root) {
 function renderCatalog() {
   const game = currentGame();
   const region = currentRegion();
-  const grid = $("#packs-grid");
+  const grid = document.getElementById("packs-grid");
   if (!grid) return;
   grid.innerHTML = region.groups
     .map(
@@ -1345,15 +1346,18 @@ function fillForm() {
   const game = currentGame();
   const region = currentRegion();
 
-  $("#order-game").innerHTML = games.map(
+  const gameSel = document.getElementById('order-game');
+  if (gameSel) gameSel.innerHTML = games.map(
     (g) => `<option value="${g.id}" ${g.id === state.game ? "selected" : ""}>${g.name}</option>`
   ).join("");
 
-  $("#order-region").innerHTML = game.regions.map(
+  const regionSel = document.getElementById('order-region');
+  if (regionSel) regionSel.innerHTML = game.regions.map(
     (r) => `<option value="${r.id}" ${r.id === state.region ? "selected" : ""}>${r.label}</option>`
   ).join("");
 
-  const packSelect = $("#order-pack");
+  const packSelect = document.getElementById('order-pack');
+  if (!packSelect) return;
   packSelect.innerHTML = region.groups
     .map((group, gi) =>
       group.items
@@ -1376,14 +1380,16 @@ function fillForm() {
   } else {
     state.pack = null;
   }
+  const disp = document.getElementById('order-pack-display');
+  if (disp) disp.value = (packSelect.selectedOptions[0]?.textContent || '').trim();
 }
 
 function paymentMethods() { return ["Mercado Pago", "Tarjeta (crédito/débito)", "Transferencia", "Binance", "Efectivo / acordar por WhatsApp"]; }
 function currencyLabel(c){ return ({ARS:"ARS (pesos argentinos)",PYG:"PYG (guaraníes)",USD:"USD (dólares)",USDT:"USDT (cripto)"})[c]||c; }
 function syncPaymentOptions() {
   const region = currentRegion();
-  const cur = $("#order-currency");
-  const pay = $("#order-payment");
+  const cur = document.getElementById("order-currency");
+  const pay = document.getElementById("order-payment");
   if (pay) {
     const prev = pay.value;
     const opts = paymentMethods();
@@ -1401,7 +1407,7 @@ function syncPaymentOptions() {
 }
 function syncCountryFromRegion() {
   const region = currentRegion();
-  const country = $("#order-country");
+  const country = document.getElementById("order-country");
   if (!country) return;
   const map = { ar: "Argentina", py: "Paraguay", global: "Otro país" };
   country.value = map[region.id] || region.label || "Argentina";
@@ -1536,7 +1542,7 @@ function initNav() {
 let toastTimer;
 
 function showToast(message) {
-  const toast = $("#toast");
+  const toast = document.getElementById("toast");
   if (!toast) return;
   toast.textContent = message;
   toast.classList.add("show");
@@ -1545,10 +1551,10 @@ function showToast(message) {
 }
 
 function scrollToOrder() {
-  const section = $("#pedido");
+  const section = document.getElementById("pedido");
   if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
   setTimeout(() => {
-    const input = $("#order-id");
+    const input = document.getElementById("order-id");
     if (input) input.focus({ preventScroll: true });
   }, 500);
 }
@@ -1568,13 +1574,15 @@ function initPackPicks() {
     state.region = target.dataset.pickRegion;
     state.pack = { gi: Number(target.dataset.pickGroup), ii: Number(target.dataset.pickItem) };
     refresh();
-    const packSel = $("#order-pack");
+    const packSel = document.getElementById("order-pack");
     const val = `${state.pack.gi}:${state.pack.ii}`;
     if (packSel && packSel.querySelector(`option[value="${val}"]`)) packSel.value = val;
+    const disp = document.getElementById('order-pack-display');
+    if (disp && packSel && packSel.selectedOptions[0]) disp.value = packSel.selectedOptions[0].textContent.trim();
     syncCountryFromRegion();
     syncPaymentOptions();
     scrollToOrder();
-    showToast("Pack seleccionado. Completá tu ID y server.");
+    showToast("Pack seleccionado.");
   });
 }
 
@@ -1606,17 +1614,17 @@ function initOrderForm() {
   function verifyRule() { return VERIFY[state.game] || { id: [4, 20], server: [2, 8], serverLabel: "Server (si aplica)", idPh: "Tu ID", serverPh: "Server", needServer: false, hint: "Ingresá tu ID para verificar el formato." }; }
 
   function setVerifyStatus(kind, text) {
-    const el = $("#verify-status");
+    const el = document.getElementById("verify-status");
     if (!el) return;
     el.className = "verify-status " + (kind || "");
     el.textContent = text;
   }
 
   function clearNick() {
-    const nick = $("#order-nick");
-    const box = $("#nick-box");
-    const display = $("#nick-display");
-    const skip = $("#verify-skip");
+    const nick = document.getElementById("order-nick");
+    const box = document.getElementById("nick-box");
+    const display = document.getElementById("nick-display");
+    const skip = document.getElementById("verify-skip");
     if (nick) { nick.value = ""; nick.dataset.verified = ""; }
     if (display) display.textContent = "";
     if (box) box.style.display = "none";
@@ -1625,9 +1633,9 @@ function initOrderForm() {
 
   function applyVerifyUi() {
     const r = verifyRule();
-    const serverWrap = $("#server-wrap");
-    const server = $("#order-server");
-    const id = $("#order-id");
+    const serverWrap = document.getElementById("server-wrap");
+    const server = document.getElementById("order-server");
+    const id = document.getElementById("order-id");
     id.placeholder = r.idPh;
     server.placeholder = r.serverPh;
     serverWrap.childNodes[0].textContent = r.serverLabel + "\n              ";
@@ -1642,33 +1650,33 @@ function initOrderForm() {
 
   function validatePlayerData(showToastOnError) {
     const r = verifyRule();
-    const id = $("#order-id").value.trim();
-    const server = $("#order-server").value.trim();
+    const id = document.getElementById("order-id").value.trim();
+    const server = document.getElementById("order-server").value.trim();
     const idOk = /^\d+$/.test(id) && id.length >= r.id[0] && id.length <= r.id[1];
     const serverOk = r.server === null || !server || (/^\d+$/.test(server) && server.length >= r.server[0] && server.length <= r.server[1]);
     const serverMissing = r.needServer && !server;
 
     if (!id) {
       setVerifyStatus("warn", "Obligatorio: ingresá tu ID y tocá “Verificar cuenta”.");
-      if (showToastOnError) { showToast("Ingresá tu ID y tocá “Verificar cuenta”."); $("#order-id").focus(); }
+      if (showToastOnError) { showToast("Ingresá tu ID y tocá “Verificar cuenta”."); document.getElementById("order-id").focus(); }
       return { ok: false, reason: "id-missing" };
     }
     if (!idOk) {
       const msg = `El ID debe ser numérico y tener entre ${r.id[0]} y ${r.id[1]} dígitos.`;
       setVerifyStatus("err", msg);
-      if (showToastOnError) { showToast(msg); $("#order-id").focus(); }
+      if (showToastOnError) { showToast(msg); document.getElementById("order-id").focus(); }
       return { ok: false, reason: "id-invalid" };
     }
     if (serverMissing) {
       const msg = "Ingresá el server/zone ID para este juego.";
       setVerifyStatus("err", msg);
-      if (showToastOnError) { showToast(msg); $("#order-server").focus(); }
+      if (showToastOnError) { showToast(msg); document.getElementById("order-server").focus(); }
       return { ok: false, reason: "server-missing" };
     }
     if (!serverOk) {
       const msg = `El server debe ser numérico y tener entre ${r.server[0]} y ${r.server[1]} dígitos.`;
       setVerifyStatus("err", msg);
-      if (showToastOnError) { showToast(msg); $("#order-server").focus(); }
+      if (showToastOnError) { showToast(msg); document.getElementById("order-server").focus(); }
       return { ok: false, reason: "server-invalid" };
     }
     return { ok: true };
@@ -1679,9 +1687,9 @@ function initOrderForm() {
     if (!check.ok) return false;
     const game = currentGame();
     const region = currentRegion();
-    const id = $("#order-id").value.trim();
-    const server = $("#order-server").value.trim();
-    const nickInput = $("#order-nick");
+    const id = document.getElementById("order-id").value.trim();
+    const server = document.getElementById("order-server").value.trim();
+    const nickInput = document.getElementById("order-nick");
 
     if (!CONFIG.verifyEndpoint) {
       setVerifyStatus("warn", "Falta conectar la verificación en el servidor.");
@@ -1751,7 +1759,8 @@ function initOrderForm() {
     }
   }
 
-  $("#order-game").addEventListener("change", (event) => {
+  const orderGame = document.getElementById('order-game');
+  if (orderGame) orderGame.addEventListener("change", (event) => {
     state.game = event.target.value;
     const game = currentGame();
     if (!game.regions.some((r) => r.id === state.region)) state.region = game.regions[0].id;
@@ -1759,36 +1768,42 @@ function initOrderForm() {
     refresh();
   });
 
-  $("#order-region").addEventListener("change", (event) => {
+  const orderRegion = document.getElementById('order-region');
+  if (orderRegion) orderRegion.addEventListener("change", (event) => {
     state.region = event.target.value;
     state.pack = null;
     refresh();
   });
 
-  $("#order-pack").addEventListener("change", (event) => {
+  const orderPack = document.getElementById('order-pack');
+  if (orderPack) orderPack.addEventListener("change", (event) => {
     const [gi, ii] = event.target.value.split(":").map(Number);
     state.pack = { gi, ii };
+    const disp = document.getElementById('order-pack-display');
+    if (disp) disp.value = (orderPack.selectedOptions[0]?.textContent || '').trim();
     syncCountryFromRegion();
     syncPaymentOptions();
   });
 
-  $("#order-currency").addEventListener("change", (event) => {
+  const orderCurrency = document.getElementById('order-currency');
+  if (orderCurrency) orderCurrency.addEventListener("change", (event) => {
     const wanted = event.target.value;
     const game = currentGame();
     const match = game.regions.find(r => r.currency === wanted);
     if (match) {
       state.region = match.id;
       refresh();
-      const cur = $("#order-currency"); if (cur) cur.value = wanted;
+      const cur = document.getElementById("order-currency"); if (cur) cur.value = wanted;
     } else {
       syncPaymentOptions();
       showToast(`No hay precios en ${wanted} para este juego. Elegí otra moneda.`);
     }
   });
 
-  $("#order-payment").addEventListener("change", (event) => {
+  const orderPayment = document.getElementById('order-payment');
+  if (orderPayment) orderPayment.addEventListener("change", (event) => {
     const p = String(event.target.value || '');
-    const cur = $("#order-currency");
+    const cur = document.getElementById("order-currency");
     if (/binance/i.test(p) && cur) {
       cur.value = 'USDT';
       cur.disabled = true;
@@ -1805,59 +1820,62 @@ function initOrderForm() {
   }
   function saveProfile() {
     const data = {
-      name: $("#profile-name")?.value.trim() || "",
-      dni: $("#profile-dni")?.value.trim() || "",
-      email: $("#profile-email")?.value.trim() || "",
-      phone: $("#profile-phone")?.value.trim() || "",
-      creatorCode: $("#order-creator-code")?.value.trim() || "",
+      name: document.getElementById("profile-name")?.value.trim() || "",
+      dni: document.getElementById("profile-dni")?.value.trim() || "",
+      email: document.getElementById("profile-email")?.value.trim() || "",
+      phone: document.getElementById("profile-phone")?.value.trim() || "",
+      creatorCode: document.getElementById("order-creator-code")?.value.trim() || "",
       game: state.game,
       region: state.region,
-      id: $("#order-id")?.value.trim() || "",
-      server: $("#order-server")?.value.trim() || "",
-      payment: $("#order-payment")?.value || "",
+      id: document.getElementById("order-id")?.value.trim() || "",
+      server: document.getElementById("order-server")?.value.trim() || "",
+      payment: document.getElementById("order-payment")?.value || "",
     };
     localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
   }
   function applyProfile() {
     const d = loadProfile();
-    if ($("#profile-name")) $("#profile-name").value = d.name || "";
-    if ($("#profile-dni")) $("#profile-dni").value = d.dni || "";
-    if ($("#profile-email")) $("#profile-email").value = d.email || "";
-    if ($("#profile-phone")) $("#profile-phone").value = d.phone || "";
-    if ($("#order-creator-code")) $("#order-creator-code").value = d.creatorCode || "";
+    if (document.getElementById("profile-name")) document.getElementById("profile-name").value = d.name || "";
+    if (document.getElementById("profile-dni")) document.getElementById("profile-dni").value = d.dni || "";
+    if (document.getElementById("profile-email")) document.getElementById("profile-email").value = d.email || "";
+    if (document.getElementById("profile-phone")) document.getElementById("profile-phone").value = d.phone || "";
+    if (document.getElementById("order-creator-code")) document.getElementById("order-creator-code").value = d.creatorCode || "";
     if (d.game && GAMES.some(g => g.id === d.game)) state.game = d.game;
     const game = currentGame();
     if (d.region && game.regions.some(r => r.id === d.region)) state.region = d.region;
     refresh();
-    if ($("#order-id") && d.id) $("#order-id").value = d.id;
-    if ($("#order-server") && d.server) $("#order-server").value = d.server;
-    if ($("#order-payment") && d.payment && [...$("#order-payment").options].some(o => o.value === d.payment)) $("#order-payment").value = d.payment;
+    if (document.getElementById("order-id") && d.id) document.getElementById("order-id").value = d.id;
+    if (document.getElementById("order-server") && d.server) document.getElementById("order-server").value = d.server;
+    if (document.getElementById("order-payment") && d.payment && [...document.getElementById("order-payment").options].some(o => o.value === d.payment)) document.getElementById("order-payment").value = d.payment;
     syncCountryFromRegion();
     syncPaymentOptions();
     applyVerifyUi();
   }
 
-  $("#verify-btn").addEventListener("click", async () => {
+  const verifyBtn = document.getElementById('verify-btn');
+  if (verifyBtn) verifyBtn.addEventListener("click", async () => {
     const ok = await lookupNick();
     if (ok) showToast("Nick verificado.");
     saveProfile();
   });
-  $("#verify-skip")?.addEventListener("click", () => {
+  document.getElementById("verify-skip")?.addEventListener("click", () => {
     const check = validatePlayerData(true);
     if (!check.ok) return;
-    const nickInput = $("#order-nick");
+    const nickInput = document.getElementById("order-nick");
     nickInput.dataset.verified = "unverified";
     setVerifyStatus("warn", "Continuás sin confirmación automática. Revisá bien tu ID/Server antes de pagar.");
     saveProfile();
     showToast("Podés continuar, pero verificá bien el ID/Server.");
   });
-  $("#order-id").addEventListener("input", () => { clearNick(); if ($("#order-id").value.trim()) validatePlayerData(false); else setVerifyStatus("", verifyRule().hint); saveProfile(); });
-  $("#order-server").addEventListener("input", () => { clearNick(); if ($("#order-server").value.trim() || $("#order-id").value.trim()) validatePlayerData(false); saveProfile(); });
+  const orderIdInput = document.getElementById("order-id");
+  if (orderIdInput) orderIdInput.addEventListener("input", () => { clearNick(); if (orderIdInput.value.trim()) validatePlayerData(false); else setVerifyStatus("", verifyRule().hint); saveProfile(); });
+  const orderServerInput = document.getElementById("order-server");
+  if (orderServerInput) orderServerInput.addEventListener("input", () => { clearNick(); if (orderServerInput.value.trim() || (document.getElementById("order-id")?.value.trim()||'')) validatePlayerData(false); saveProfile(); });
   ["profile-name","profile-dni","profile-email","profile-phone","order-payment","order-pack","order-creator-code"].forEach(id => {
     const el = document.getElementById(id); if (!el) return;
     el.addEventListener("input", saveProfile); el.addEventListener("change", saveProfile);
   });
-  $("#profile-clear")?.addEventListener("click", () => {
+  document.getElementById('profile-clear')?.addEventListener("click", () => {
     localStorage.removeItem(PROFILE_KEY);
     ["profile-name","profile-dni","profile-email","profile-phone","order-id","order-server","order-nick","order-creator-code"].forEach(id => { const el=document.getElementById(id); if(el) el.value=""; });
     clearNick(); setVerifyStatus("", verifyRule().hint); showToast("Datos borrados de este dispositivo.");
@@ -1866,23 +1884,24 @@ function initOrderForm() {
   applyProfile();
   syncFaq();
 
-  $("#order-form").addEventListener("submit", async (event) => {
+  const orderForm = document.getElementById("order-form");
+  if (orderForm) orderForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
     // compra permitida sin cuenta
     const check = validatePlayerData(true);
     if (!check.ok) return;
-    const nickInput = $("#order-nick");
+    const nickInput = document.getElementById("order-nick");
     const v = nickInput.dataset.verified;
     if (CONFIG.verifyEndpoint && v !== "1" && v !== "unverified") {
       const ok = await lookupNick();
-      if (!ok) { showToast('Antes de pagar tenés que verificar la cuenta (o tocar “Continuar igual” si aparece).'); $("#verify-btn")?.focus(); return; }
+      if (!ok) { showToast('Antes de pagar tenés que verificar la cuenta (o tocar “Continuar igual” si aparece).'); document.getElementById('verify-btn')?.focus(); return; }
     }
-    const id = $("#order-id").value.trim();
+    const id = document.getElementById("order-id").value.trim();
 
     const game = currentGame();
     const region = currentRegion();
-    const [gi, ii] = $("#order-pack").value.split(":").map(Number);
+    const [gi, ii] = document.getElementById("order-pack").value.split(":").map(Number);
     const item = region.groups[gi]?.items[ii];
     if (!item) return;
 
@@ -1896,29 +1915,29 @@ function initOrderForm() {
       `Precio: ${fmtPrice(shownPrice, region.currency)}`,
       `ID: ${id}`,
     ];
-    const server = $("#order-server").value.trim();
+    const server = document.getElementById("order-server").value.trim();
     const nick = nickInput.value.trim();
-    const country = $("#order-country").value.trim();
-    const payment = $("#order-payment").value;
-    let currency = $("#order-currency")?.value || region.currency;
+    const country = document.getElementById("order-country").value.trim();
+    const payment = document.getElementById("order-payment").value;
+    let currency = document.getElementById("order-currency")?.value || region.currency;
     const isBinance = /binance/i.test(String(payment||''));
     if (isBinance) {
       currency = 'USDT';
-      const cur = $("#order-currency"); if (cur) cur.value = 'USDT';
+      const cur = document.getElementById("order-currency"); if (cur) cur.value = 'USDT';
     } else if (currency !== region.currency) {
       showToast(`El cobro se hace en ${region.currency} para esta región/pack.`);
-      $("#order-currency").value = region.currency;
+      document.getElementById("order-currency").value = region.currency;
       currency = region.currency;
     }
-    const fullName = $("#profile-name")?.value.trim();
-    const dni = $("#profile-dni")?.value.trim();
-    const email = $("#profile-email")?.value.trim();
-    const phone = $("#profile-phone")?.value.trim();
-    const creatorCode = ($("#order-creator-code")?.value.trim() || "").slice(0, 40);
+    const fullName = document.getElementById("profile-name")?.value.trim();
+    const dni = document.getElementById("profile-dni")?.value.trim();
+    const email = document.getElementById("profile-email")?.value.trim();
+    const phone = document.getElementById("profile-phone")?.value.trim();
+    const creatorCode = (document.getElementById("order-creator-code")?.value.trim() || "").slice(0, 40);
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showToast("El email no parece válido.");
       const box=document.getElementById('profile-box'); if(box) box.open=true;
-      $("#profile-email")?.focus();
+      document.getElementById("profile-email")?.focus();
       return;
     }
     if (server) lines.push(`Server: ${server}`);
@@ -1934,7 +1953,7 @@ function initOrderForm() {
     saveProfile();
 
     try { window.track && window.track("submit_order", { game: game.id, region: region.id, price: shownPrice, currency: region.currency }); } catch {}
-    const btn = $("#order-form button[type=submit]");
+    const btn = orderForm.querySelector('button[type=submit]');
     const oldBtn = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Generando pedido...'; }
     let orderId = '';
@@ -1951,7 +1970,7 @@ function initOrderForm() {
           name: fullName||'', dni:dni||'', email:email||'', phone:phone||'', country:country||'', payment:payment||'',
           gameId: game.id, regionId: region.id, groupIndex: gi, itemIndex: ii,
           id:String(id), server:String(server||''), nick:String(nick||''), creatorCode,
-          website: ($("#website")?.value || ""),
+          website: (document.getElementById("website")?.value || ""),
           turnstileToken: turnstileToken || '',
           authToken,
           role: userRole()
@@ -2006,7 +2025,7 @@ function initOrderForm() {
       console.error('order submit error', e);
       const msg = (e && e.message) ? `Error al procesar el pedido: ${e.message}` : 'Error al procesar el pedido. Revisá los datos e intentá de nuevo.';
       showToast(msg);
-      const btn = $("#order-form button[type=submit]");
+      const btn = orderForm.querySelector('button[type=submit]');
       if (btn) { btn.disabled = false; btn.textContent = 'Continuar al pago'; }
     }
   });
@@ -2079,5 +2098,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   initTilt();
   observeReveal(document);
   loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
-  $("#year").textContent = new Date().getFullYear();
+  const yearEl = document.getElementById("year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
 });

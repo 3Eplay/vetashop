@@ -224,6 +224,19 @@
         <h2>Packs para cada juego</h2>
         <p>Elegí el juego, mirá los packs disponibles y armá tu pedido en segundos.</p>
       </div>
+      <div class="shop-main reveal" id="shop-main">
+        <div class="shop-layout">
+          <div class="shop-content">
+            <div class="game-picker-label">Elegí el juego</div>
+            <div class="game-slider" id="game-tabs" role="tablist" aria-label="Juegos"></div>
+            <div class="tabs">
+              <div class="tab-row tab-row-sub" id="region-tabs" role="tablist" aria-label="Región"></div>
+            </div>
+            <div class="packs" id="packs-grid"></div>
+          </div>
+        </div>
+      </div>
+      <p class="packs-note reveal">¿No encontrás lo que buscás? <a id="custom-wa" href="#" target="_blank" rel="noopener noreferrer">Escribinos y lo conseguimos</a>.</p>
     </section>
 
     <section class="section order-section" id="pedido">
@@ -240,12 +253,7 @@
         </div>
         <form class="order-form reveal" id="order-form">
           <div class="form-step">
-            <div class="form-step-head"><span class="step-n">1</span><div><strong>ID y verificación</strong><span>Elegí el juego, ingresá tu cuenta y confirmá el nick.</span></div></div>
-            <div class="game-picker-label">Juego</div>
-            <div class="game-slider" id="game-tabs" role="tablist" aria-label="Juegos"></div>
-            <div class="tabs region-tabs-wrap">
-              <div class="tab-row tab-row-sub" id="region-tabs" role="tablist" aria-label="Región"></div>
-            </div>
+            <div class="form-step-head"><span class="step-n">1</span><div><strong>ID y verificación</strong><span>Ingresá tu cuenta y confirmá el nick.</span></div></div>
             <div class="field-row">
               <label>ID de jugador
                 <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
@@ -267,22 +275,15 @@
           </div>
 
           <div class="form-step">
-            <div class="form-step-head"><span class="step-n">2</span><div><strong>Elegí el paquete</strong><span>Seleccioná juego, región y pack.</span></div></div>
-            <div class="field-row">
-              <label>Juego
-                <select id="order-game"></select>
-              </label>
-              <label>País / región
-                <select id="order-region"></select>
-              </label>
-            </div>
-            <label>Pack
-              <select id="order-pack"></select>
+            <div class="form-step-head"><span class="step-n">2</span><div><strong>Elegí el paquete</strong><span>Elegilo en la lista de arriba (botón “Elegir”).</span></div></div>
+            <label>Pack seleccionado
+              <input id="order-pack-display" type="text" readonly placeholder="Elegí un pack arriba">
             </label>
+            <select id="order-pack" class="sr-only-select" aria-hidden="true" tabindex="-1"></select>
           </div>
 
           <div class="form-step">
-            <div class="form-step-head"><span class="step-n">3</span><div><strong>Pago y contacto</strong><span>Método, moneda y datos opcionales.</span></div></div>
+            <div class="form-step-head"><span class="step-n">3</span><div><strong>Pago y contacto</strong><span>Moneda, método y datos opcionales.</span></div></div>
             <div class="field-row">
               <label>Moneda
                 <select id="order-currency"></select>
@@ -647,6 +648,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
-  <script src="script.js?v=20261215e"></script>
+  <script src="script.js?v=20261215f"></script>
 </body>
 </html>
