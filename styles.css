@@ -97,17 +97,18 @@ button,input,select { font:inherit; }
 .step p { color:var(--muted); font-size:.92rem; }
 
 /* Shop */
-.shop-layout { display:grid; grid-template-columns:92px minmax(0,1fr); gap:24px; align-items:start; }
-.game-rail { position:sticky; top:96px; }
-.game-picker-label { font-size:.68rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted-2); margin:0 0 12px; text-align:center; }
-.game-icon-row { display:flex; flex-direction:column; gap:12px; align-items:center; }
-.game-tab { display:flex; flex-direction:column; align-items:center; gap:8px; padding:0; background:transparent; border:0; color:var(--muted); cursor:pointer; width:100%; }
-.game-tab-icon { width:62px; height:62px; border-radius:18px; display:grid; place-items:center; background:#141416; border:1px solid var(--line); color:#cfcfd4; transition:all .2s; }
-.game-tab-icon svg { width:28px; height:28px; }
-.game-tab:hover .game-tab-icon { transform:translateY(-2px); border-color:var(--line-strong); color:var(--ink); }
-.game-tab.active .game-tab-icon { background:linear-gradient(180deg,#202024,#121214); border-color:#7a7a84; color:#fff; box-shadow:0 10px 24px -16px rgba(0,0,0,.9); }
-.game-tab-name { font-size:.67rem; font-weight:600; line-height:1.2; text-align:center; }
-.game-tab.active .game-tab-name { color:var(--ink); }
+.shop-layout { display:grid; grid-template-columns:1fr; gap:18px; align-items:start; }
+.game-rail { position:static; }
+.game-picker-label{font-size:.72rem;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em;padding:4px 2px 10px;text-align:left}
+.game-slider{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,220px);gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.game-slide{scroll-snap-align:start}
+.game-slide{position:relative;display:block;width:100%;padding:0;border-radius:16px;border:1px solid #2a2a2f;background:#101012;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.game-slide:hover{transform:translateY(-2px);border-color:#6a6a72}
+.game-slide.active{border-color:#35d07f;box-shadow:0 0 0 1px rgba(53,208,127,.35),0 12px 28px -18px rgba(0,0,0,.9)}
+.game-slide-media{display:block;aspect-ratio:16/9;background:#0c0c0e}
+.game-slide-media img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85) brightness(.72);transition:transform .25s,filter .25s}
+.game-slide:hover .game-slide-media img,.game-slide.active .game-slide-media img{transform:scale(1.03);filter:saturate(1) brightness(.9)}
+.game-slide-name{position:absolute;left:10px;bottom:10px;padding:6px 10px;border-radius:999px;background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.12);font-size:.72rem;font-weight:700;color:#fff;backdrop-filter:blur(6px)}
 .shop-content { min-width:0; }
 .shop-banner { position:relative; overflow:hidden; display:flex; align-items:flex-end; min-height:300px; padding:34px; margin:0 0 22px; background:#101012; border:1px solid var(--line); border-radius:28px; width:100%; }
 .shop-banner-media { position:absolute; inset:0; }
@@ -171,6 +172,14 @@ button,input,select { font:inherit; }
 .order-points { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
 .order-points li { position:relative; padding-left:18px; color:var(--muted); }
 .order-points li::before { content:""; position:absolute; left:0; top:.7em; width:6px; height:6px; border-radius:50%; background:#d4d4d8; }
+.order-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.order-steps li,.form-step-head{display:flex;gap:12px;align-items:flex-start}
+.step-n{width:28px;height:28px;min-width:28px;border-radius:999px;display:grid;place-items:center;background:rgba(53,208,127,.14);border:1px solid rgba(53,208,127,.35);color:#7af0b0;font-size:.8rem;font-weight:800}
+.order-steps strong,.form-step-head strong{display:block;color:#f4f4f5;font-size:.92rem}
+.order-steps span,.form-step-head span{display:block;color:var(--muted);font-size:.82rem;line-height:1.45}
+.form-step{padding:16px 0;border-bottom:1px solid var(--line)}
+.form-step:first-child{padding-top:0}
+.form-step-head{margin-bottom:14px}
 .order-form { background:linear-gradient(180deg,#141416,#101012); border:1px solid var(--line); border-radius:24px; padding:28px; box-shadow:var(--shadow); min-width:0; }
 .field-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 .order-form label { display:block; margin-bottom:14px; font-size:.84rem; font-weight:600; color:#e4e4e7; }
@@ -268,11 +277,7 @@ button,input,select { font:inherit; }
   .section { padding:48px 18px; }
   .section-head { margin-bottom:24px; }
   .steps { grid-template-columns:1fr; }
-  .shop-layout { grid-template-columns:1fr; gap:14px; }
-  .game-rail { position:static; }
-  .game-picker-label { text-align:left; margin-bottom:8px; }
-  .game-icon-row { flex-direction:row; overflow-x:auto; gap:10px; padding:4px 2px; -webkit-overflow-scrolling:touch; }
-  .game-tab { min-width:72px; width:auto; flex:0 0 auto; }
+  .game-slider{grid-auto-columns:76%;}
   .shop-banner { min-height:200px; padding:20px; align-items:flex-end; }
   .shop-banner-copy { max-width:none; }
   .shop-banner-copy p { max-width:none; font-size:.95rem }

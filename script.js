@@ -1257,6 +1257,13 @@ function applyPromosToBanner() {
   if (banner) banner.dataset.game = game.id;
 }
 
+const GAME_COVERS = {
+  mlbb: "assets/mlbb-promo.jpg",
+  freefire: "assets/ff-banner.jpg",
+  cod: "assets/cod-banner.jpg",
+  bloodstrike: "assets/bloodstrike-banner.png",
+};
+
 function renderTabs() {
   const games = getCatalog();
   if (!games.some((g) => g.id === state.game)) state.game = games[0].id;
@@ -1264,9 +1271,9 @@ function renderTabs() {
   if (!game.regions.some((r) => r.id === state.region)) state.region = game.regions[0].id;
 
   $("#game-tabs").innerHTML = games.map(
-    (g) => `<button type="button" class="tab ${g.id === state.game ? "active" : ""}" data-game="${g.id}" role="tab" aria-selected="${g.id === state.game}" title="${g.name}">
-      <span class="game-tab-icon">${GAME_ICONS[g.id] || ICONS.diamond}</span>
-      <span class="game-tab-name">${gameShortName(g.name)}</span>
+    (g) => `<button type="button" class="game-slide ${g.id === state.game ? "active" : ""}" data-game="${g.id}" role="tab" aria-selected="${g.id === state.game}" title="${g.name}">
+      <span class="game-slide-media"><img src="${GAME_COVERS[g.id] || "assets/mlbb-promo.jpg"}" alt="${g.name}" loading="lazy"></span>
+      <span class="game-slide-name">${gameShortName(g.name)}</span>
     </button>`
   ).join("");
 

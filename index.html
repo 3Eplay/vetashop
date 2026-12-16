@@ -227,8 +227,8 @@
       <div class="shop-main reveal" id="shop-main">
         <div class="shop-layout">
           <aside class="game-rail" aria-label="Juegos">
-            <div class="game-picker-label">Juegos</div>
-            <div class="tab-row game-icon-row" id="game-tabs" role="tablist" aria-label="Juegos"></div>
+            <div class="game-picker-label">Elegí el juego</div>
+            <div class="game-slider" id="game-tabs" role="tablist" aria-label="Juegos"></div>
           </aside>
           <div class="shop-content">
             <div class="shop-banner" id="shop-banner">
@@ -258,56 +258,68 @@
       <div class="order-grid">
         <div class="order-copy reveal">
           <span class="eyebrow">Hacé tu pedido</span>
-          <h2>Ingresá tu ID y te llevamos al pago</h2>
-          <p>Poné tu ID, elegí el pack y verificá la cuenta. El resto lo completa Mercado Pago.</p>
-          <ul class="order-points">
-            <li>Solo pedís con ID y server.</li>
-            <li>El nick se confirma al verificar la cuenta real.</li>
-            <li>Datos de contacto opcionales (MP los pide en el pago).</li>
-          </ul>
+          <h2>Comprá en 3 pasos</h2>
+          <p>Ingresá tu ID, verificá la cuenta y pagá. Simple y rápido.</p>
+          <ol class="order-steps">
+            <li><span class="step-n">1</span><div><strong>Tu cuenta</strong><span>ID y server (si aplica).</span></div></li>
+            <li><span class="step-n">2</span><div><strong>Verificación</strong><span>Confirmamos el nick real.</span></div></li>
+            <li><span class="step-n">3</span><div><strong>Pago</strong><span>Elegís pack y pagás seguro.</span></div></li>
+          </ol>
         </div>
         <form class="order-form reveal" id="order-form">
-          <div class="field-row">
-            <label>ID de jugador
-              <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
+          <div class="form-step">
+            <div class="form-step-head"><span class="step-n">1</span><div><strong>Datos de la cuenta</strong><span>Solo tu ID y server.</span></div></div>
+            <div class="field-row">
+              <label>ID de jugador
+                <input id="order-id" required inputmode="numeric" placeholder="Ej: 123456789" autocomplete="off">
+              </label>
+              <label id="server-wrap">Server (si aplica)
+                <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
+              </label>
+            </div>
+          </div>
+
+          <div class="form-step">
+            <div class="form-step-head"><span class="step-n">2</span><div><strong>Verificar cuenta</strong><span>Antes de pagar confirmamos el nick.</span></div></div>
+            <div class="verify-row">
+              <button class="btn btn-outline btn-sm" type="button" id="verify-btn">Verificar cuenta</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="verify-skip" style="display:none">Continuar igual</button>
+              <p class="verify-status" id="verify-status" role="status" aria-live="polite">Obligatorio: verificá tu cuenta antes de continuar al pago.</p>
+            </div>
+            <input id="order-nick" type="hidden" autocomplete="off">
+            <div id="nick-box" class="nick-box" aria-live="polite" style="display:none">
+              <span class="nick-label">Nick encontrado</span>
+              <strong id="nick-display"></strong>
+            </div>
+          </div>
+
+          <div class="form-step">
+            <div class="form-step-head"><span class="step-n">3</span><div><strong>Producto y pago</strong><span>Elegí juego, pack y método.</span></div></div>
+            <div class="field-row">
+              <label>Juego
+                <select id="order-game"></select>
+              </label>
+              <label>País / región
+                <select id="order-region"></select>
+              </label>
+            </div>
+            <label>Pack
+              <select id="order-pack"></select>
             </label>
-            <label id="server-wrap">Server (si aplica)
-              <input id="order-server" placeholder="Ej: 2001" inputmode="numeric" autocomplete="off">
+            <div class="field-row">
+              <label>Moneda
+                <select id="order-currency"></select>
+              </label>
+              <label>Método de pago
+                <select id="order-payment"></select>
+              </label>
+            </div>
+            <p class="form-note" style="margin-top:-6px">Para Binance usá USDT como moneda y Binance como método de pago.</p>
+            <label>Código de creador / caster (opcional)
+              <input id="order-creator-code" placeholder="Ej: VETA10" autocomplete="off" maxlength="40">
             </label>
           </div>
-          <div class="field-row">
-            <label>Juego
-              <select id="order-game"></select>
-            </label>
-            <label>País / región
-              <select id="order-region"></select>
-            </label>
-          </div>
-          <label>Pack
-            <select id="order-pack"></select>
-          </label>
-          <div class="verify-row">
-            <button class="btn btn-outline btn-sm" type="button" id="verify-btn">1. Verificar cuenta</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="verify-skip" style="display:none">Continuar igual</button>
-            <p class="verify-status" id="verify-status" role="status" aria-live="polite">Obligatorio: verificá tu cuenta antes de continuar al pago.</p>
-          </div>
-          <input id="order-nick" type="hidden" autocomplete="off">
-          <div id="nick-box" class="nick-box" aria-live="polite" style="display:none">
-            <span class="nick-label">Nick encontrado</span>
-            <strong id="nick-display"></strong>
-          </div>
-          <div class="field-row">
-            <label>Moneda
-              <select id="order-currency"></select>
-            </label>
-            <label>Método de pago
-              <select id="order-payment"></select>
-            </label>
-          </div>
-          <p class="form-note" style="margin-top:-6px">Elegí la moneda: ARS/PYG/USD cambian la región/precio disponible. Para Binance usá USDT como moneda y Binance como método de pago.</p>
-          <label>Código de creador / caster (opcional)
-            <input id="order-creator-code" placeholder="Ej: VETA10" autocomplete="off" maxlength="40">
-          </label>
+
           <details class="profile-box" id="profile-box">
             <summary class="profile-head">
               <div>
@@ -341,7 +353,7 @@
           <div style="display:none" aria-hidden="true"><input type="text" id="website" name="website" autocomplete="off" tabindex="-1" value=""></div>
           <div id="turnstile-box" class="turnstile-box" style="display:none;margin:10px 0 4px"></div>
           <input id="order-country" type="hidden" value="Argentina">
-          <button class="btn btn-primary btn-lg" type="submit">2. Continuar al pago</button>
+          <button class="btn btn-primary btn-lg" type="submit">Continuar al pago</button>
           <p class="form-note">Verificá la cuenta y te llevamos al pago. WhatsApp solo para métodos manuales.</p>
         </form>
       </div>
@@ -658,6 +670,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
-  <script src="script.js?v=20261215b"></script>
+  <script src="script.js?v=20261215c"></script>
 </body>
 </html>
