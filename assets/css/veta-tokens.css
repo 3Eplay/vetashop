@@ -1,0 +1,48 @@
+/* VetaShop · Fase 1 · tokens de la maqueta
+ * Redefine las variables que ya usa styles.css (--bg, --surface, --ink, --muted, --line, --radius, --shadow, fuentes)
+ * y agrega las de la maqueta. Solo presentación: no hay selectores de ID ni reglas que oculten elementos.
+ */
+:root {
+  color-scheme: dark;
+
+  /* paleta de la maqueta */
+  --v-1: #4e2ef5;
+  --v-2: #7c41ff;
+  --v-3: #9d5cff;
+  --v-sky: #6b8cff;
+  --v-bg: #090818;
+  --v-surface: #13102b;
+  --v-surface-2: #1c173d;
+  --v-glass: rgba(14, 11, 34, 0.92);
+  --v-text: #f6f4ff;
+  --v-muted: #a69fd1;
+  --v-muted-2: #7f78b0;
+  --v-line: rgba(165, 148, 255, 0.14);
+  --v-line-strong: rgba(186, 168, 255, 0.32);
+  --v-grad: linear-gradient(135deg, var(--v-1), var(--v-2));
+  --v-glow: 0 12px 30px -12px rgba(124, 65, 255, 0.85);
+  --v-r-sm: 10px;
+  --v-r-md: 14px;
+  --v-r-lg: 20px;
+  --v-r-xl: 24px;
+  --v-shadow: 0 26px 64px -18px rgba(4, 2, 18, 0.88);
+  --v-font-h: 'Chakra Petch', 'Space Grotesk', Inter, system-ui, sans-serif;
+  --v-font-brand: 'Michroma', 'Chakra Petch', sans-serif;
+  --v-font-b: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* variables existentes de styles.css, con los valores de la maqueta */
+  --bg: var(--v-bg);
+  --bg-soft: #0e0b24;
+  --surface: var(--v-surface);
+  --surface-2: var(--v-surface-2);
+  --ink: var(--v-text);
+  --muted: var(--v-muted);
+  --muted-2: var(--v-muted-2);
+  --line: var(--v-line);
+  --line-strong: var(--v-line-strong);
+  --radius: var(--v-r-lg);
+  --shadow: var(--v-shadow);
+  --font-head: var(--v-font-h);
+  --font-body: var(--v-font-b);
+  --font-accent: var(--v-font-h);
+}

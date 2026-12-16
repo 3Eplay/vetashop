@@ -1,0 +1,123 @@
+/* VetaShop · Fase 1 · páginas: Inicio, FAQ y soporte con la visual de la maqueta
+ * Las demás páginas (tienda, torneos, equipos, en vivo, perfil, admin) toman los tokens y componentes
+ * de veta-shell.css; su rediseño completo corresponde a las fases siguientes.
+ */
+
+/* ---------- Inicio: hero como tarjeta grande ---------- */
+.hero {
+  position: relative;
+  margin-top: 22px;
+  margin-left: max(16px, 2vw);
+  margin-right: max(16px, 2vw);
+  max-width: none;
+  border-radius: var(--v-r-xl);
+  border: 1px solid var(--v-line-strong);
+  background:
+    radial-gradient(600px 420px at 78% 50%, rgba(124, 65, 255, 0.35), transparent 65%),
+    linear-gradient(135deg, rgba(78, 46, 245, 0.30), rgba(19, 16, 43, 0.95) 55%, rgba(14, 11, 34, 0.98));
+  box-shadow: 0 30px 70px -30px rgba(78, 46, 245, 0.55);
+  overflow: hidden;
+  min-height: auto;
+  padding-top: clamp(40px, 6vw, 72px);
+  padding-bottom: clamp(36px, 5vw, 64px);
+}
+.hero h1 {
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+.hero .accent {
+  font-family: var(--v-font-h);
+  font-style: italic;
+  background: linear-gradient(90deg, #b9a6ff, var(--v-sky));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-sub { color: #cfc8f2; }
+
+/* "WhatsApp / Rápido / Seguro" como recuadros de datos */
+.trust { gap: 10px; }
+.trust li {
+  flex: 1 1 150px;
+  flex-direction: column-reverse;
+  padding: 12px 14px;
+  border-radius: var(--v-r-md);
+  border: 1px solid var(--v-line);
+  background: rgba(9, 8, 24, 0.55);
+}
+.trust span { color: var(--v-muted); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+.trust strong { color: var(--v-text); font-size: 14px; }
+
+/* arte del hero: brillo violeta */
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  width: min(420px, 80%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124, 65, 255, 0.55), transparent 68%);
+  filter: blur(4px);
+}
+.orbit { border-color: rgba(165, 148, 255, 0.20); }
+.orbit-2 { border-style: dashed; border-color: rgba(165, 148, 255, 0.14); }
+.gem { filter: drop-shadow(0 0 34px rgba(124, 65, 255, 0.55)) drop-shadow(0 30px 50px rgba(4, 2, 18, 0.6)); }
+.float-chip {
+  background: var(--v-glass);
+  border: 1px solid var(--v-line-strong);
+  color: var(--v-text);
+}
+.check { color: #b9a6ff; }
+.mini-dot { background: var(--v-3); }
+
+/* ---------- Cómo comprar ---------- */
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--v-grad);
+  color: #fff;
+  font-family: var(--v-font-h);
+  font-size: 13px;
+  letter-spacing: 0;
+  box-shadow: var(--v-glow);
+}
+.step h3, .benefit h3 { font-family: var(--v-font-h); }
+.step p, .benefit p { color: var(--v-muted); }
+
+/* ---------- Beneficios ---------- */
+.benefit-icon {
+  background: linear-gradient(135deg, rgba(78, 46, 245, 0.55), rgba(124, 65, 255, 0.30));
+  border: 1px solid var(--v-line-strong);
+  color: #fff;
+  border-radius: var(--v-r-md);
+}
+
+/* ---------- Cierre ---------- */
+.cta-final {
+  border: 1px solid var(--v-line-strong);
+  border-radius: var(--v-r-xl);
+  background: linear-gradient(180deg, rgba(28, 23, 61, 0.9), rgba(14, 11, 34, 0.96));
+  box-shadow: var(--v-shadow);
+}
+.cta-glow { background: radial-gradient(circle, rgba(124, 65, 255, 0.45), transparent 65%); }
+.cta-logo { filter: drop-shadow(0 0 40px rgba(124, 65, 255, 0.6)); }
+.cta-final h2 { font-style: italic; text-transform: uppercase; }
+
+/* ---------- FAQ y sugerencias (Centro de ayuda) ---------- */
+.faq-item { box-shadow: none; border-radius: var(--v-r-md); }
+.faq-item summary { font-family: var(--v-font-h); font-weight: 600; color: var(--v-text); }
+.faq-item p { color: var(--v-muted); }
+.faq-plus::before, .faq-plus::after { background: #b9a6ff; }
+.suggestion-box h3 { font-family: var(--v-font-h); }
+
+/* ---------- WhatsApp flotante (se mantiene verde: es la marca de WhatsApp) ---------- */
+.wa-float { box-shadow: 0 14px 34px -10px rgba(37, 211, 102, 0.55); }
+
+@media (max-width: 760px) {
+  .hero { margin-top: 12px; border-radius: var(--v-r-lg); padding-left: 20px; padding-right: 20px; }
+  .trust li { flex-basis: 100%; }
+}
