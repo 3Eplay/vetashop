@@ -2101,6 +2101,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   closeAuthGate();
   try { await loadConfig(); } catch {}
   try { await loadCatalog(); } catch {}
+  /* La navegación arranca antes de conectar con Supabase: si Supabase tarda, el menú y los links directos funcionan igual */
+  wireLinks();
+  initNav();
+  initPages();
   try { await initAuth(); } catch (e) { console.warn('initAuth', e); }
   try { await loadEcosystem(); } catch (e) { console.warn('loadEcosystem', e); }
   wireEcosystem();
@@ -2114,9 +2118,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     initOrderForm();
     initPackPicks();
   }
-  wireLinks();
-  initNav();
-  initPages();
+  /* #admin necesita el rol: se reintenta cuando ya se sabe quién inició sesión */
+  if ((location.hash || '').toLowerCase() === '#admin' && isOwnerRole()) goPage('admin', false);
   closeAuthGate();
   initTilt();
   observeReveal(document);
