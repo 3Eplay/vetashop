@@ -1429,7 +1429,9 @@ function syncUrl() {
 }
 
 function initTabs() {
-  $("#game-tabs").addEventListener("click", async (event) => {
+  const gameTabs = document.getElementById("game-tabs");
+  if (!gameTabs) return;
+  gameTabs.addEventListener("click", async (event) => {
     const btn = event.target.closest("[data-game]");
     if (!btn || btn.dataset.game === state.game) return;
     state.game = btn.dataset.game;
@@ -1450,7 +1452,8 @@ function initTabs() {
     } catch {}
   });
 
-  $("#region-tabs").addEventListener("click", (event) => {
+  const regionTabs = document.getElementById("region-tabs");
+  if (regionTabs) regionTabs.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-region]");
     if (!btn || btn.dataset.region === state.region) return;
     state.region = btn.dataset.region;
@@ -1462,12 +1465,12 @@ function initTabs() {
 function wireLinks() {
   const hero = `${CONFIG.greeting} Quiero ver los packs disponibles.`;
   const custom = `${CONFIG.greeting} Necesito un pack que no está en la lista.`;
-  $("#hero-wa").href = waLink(hero);
-  $("#footer-wa").href = waLink(hero);
-  $("#wa-float").href = waLink(hero);
-  $("#custom-wa").href = waLink(custom);
+  const heroWa = document.getElementById('hero-wa'); if (heroWa) heroWa.href = waLink(hero);
+  const footerWa = document.getElementById('footer-wa'); if (footerWa) footerWa.href = waLink(hero);
+  const floatWa = document.getElementById('wa-float'); if (floatWa) floatWa.href = waLink(hero);
+  const customWa = document.getElementById('custom-wa'); if (customWa) customWa.href = waLink(custom);
   ["#hero-wa","#footer-wa","#wa-float","#custom-wa"].forEach(sel => {
-    const el = $(sel); if (!el) return;
+    const el = document.querySelector(sel); if (!el) return;
     // compra/contacto permitido sin cuenta
   });
 }
@@ -1475,6 +1478,7 @@ function wireLinks() {
 function goPage(page, pushHash = true) {
   const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin']);
   let target = allowed.has(page) ? page : 'home';
+  if (target === 'admin' && !isOwnerRole()) target = 'home';
   document.querySelectorAll('[data-page-view]').forEach(p => p.classList.toggle('active', p.dataset.pageView === target));
   document.querySelectorAll('.nav-links [data-page]').forEach(a => a.classList.toggle('active', a.dataset.page === target));
   document.querySelectorAll(`[data-page-view="${target}"] .reveal`).forEach(el => el.classList.add('show'));
@@ -1484,7 +1488,7 @@ function goPage(page, pushHash = true) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   if (target === 'perfil' || target === 'equipos' || target === 'torneos' || target === 'en-vivo') loadEcosystem();
-  if (target === 'admin' && isOwnerRole()) loadAdminPanel();
+  if (target === 'admin') loadAdminPanel();
 }
 function initPages() {
   document.querySelectorAll('.nav-links [data-page]').forEach(a => {
@@ -1549,7 +1553,7 @@ function scrollToOrder() {
   }, 500);
 }
 function scrollToPacks() {
-  const section = $("#packs");
+  const section = document.getElementById("packs") || document.getElementById("pedido") || document.getElementById("game-tabs");
   if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
