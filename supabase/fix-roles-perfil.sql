@@ -1,3 +1,4 @@
+-- REEMPLAZADO por supabase/fix-roles-jerarquia.sql: no aplicar este archivo.
 -- =====================================================================
 -- VetaShop · Corrección de seguridad: un usuario no puede cambiarse el rol
 -- NO aplicar sin autorización del dueño del proyecto.
