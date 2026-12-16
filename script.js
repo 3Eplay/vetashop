@@ -765,7 +765,7 @@ async function loadAdminUsers(emailFilter='') {
         showToast('Rol actualizado.');
         if (currentUser && currentUser.id === id) { currentProfile = { ...(currentProfile||{}), role }; updateAuthUI(); }
         loadAdminUsers(document.getElementById('admin-user-email')?.value.trim() || '');
-      } catch (e) { console.warn(e); const msg = (e?.message || '').toLowerCase(); showToast(msg.includes('forbidden')||msg.includes('only_owner') ? 'No tenés permiso para ese rol.' : msg.includes('auth') ? 'Sesión inválida, volvé a iniciar sesión.' : 'No se pudo cambiar rol.'); }
+      } catch (e) { console.warn(e); const msg = (e?.message || '').toLowerCase(); showToast(msg.includes('cannot_change_own_role') ? 'No podés cambiar tu propio rol.' : (msg.includes('forbidden')||msg.includes('only_owner')||msg.includes('above_yours')) ? 'Solo podés gestionar roles por debajo del tuyo.' : msg.includes('auth') ? 'Sesión inválida, volvé a iniciar sesión.' : 'No se pudo cambiar rol.'); }
     }));
   } catch (e) {
     console.warn(e);
@@ -1124,7 +1124,25 @@ function updateAuthUI() {
   if (document.getElementById('packs-grid') && document.getElementById('order-pack')) {
     try { renderCatalog(); fillForm(); } catch {}
   }
+  /* Fase 2: avisa a la tienda nueva (assets/js/app) quién inició sesión y con qué rol */
+  try { window.dispatchEvent(new CustomEvent('veta:auth', { detail: { authed, role, email: (currentUser && currentUser.email) || '' } })); } catch {}
 }
+
+/* Fase 2: puente para assets/js/app. Expone lo que ya existe; no agrega lógica nueva. */
+window.VetaLegacy = {
+  goPage: (page) => goPage(page),
+  openAuthGate: (msg) => openAuthGate(msg),
+  showToast: (msg) => showToast(msg),
+  role: () => userRole(),
+  user: () => currentUser,
+  catalog: () => getCatalog(),
+  sb: () => supabaseClient,
+  reloadEcosystem: () => { ecoLoadedFor = ''; return loadEcosystem(); },
+  profile: () => currentProfile,
+  token: async () => { try { return (await supabaseClient?.auth.getSession())?.data?.session?.access_token || ''; } catch { return ''; } },
+  turnstileToken: () => turnstileToken,
+  resetTurnstile: () => { if (window.turnstile && turnstileWidgetId !== null) { try { window.turnstile.reset(turnstileWidgetId); } catch {} turnstileToken = ''; } },
+};
 async function initAuth() {
   document.body.classList.remove('needs-auth');
   if (!CONFIG.supabaseUrl || !CONFIG.supabasePublishableKey || !window.supabase) {
@@ -1246,9 +1264,9 @@ function applyPromosToBanner() {
   if (!banner && !bannerTitle && !bannerSub && !bannerImg) return;
   const GAME_BANNERS = {
     mlbb: { img: "assets/mlbb-promo.jpg", pos: "center 35%", sub: "Recargás diamantes y pases de Mobile Legends al mejor precio.", kicker: "Promo actual", title:"Mobile Legends" },
-    freefire: { img: "assets/ff-banner.jpg", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
-    cod: { img: "assets/cod-banner.jpg", pos: "center 35%", sub: "Temporada actual (S11 Winter Wasteland / Fallout). Recargás CP y pases por WhatsApp.", kicker: "Temporada actual", title:"Call of Duty: Mobile" },
-    bloodstrike: { img: "assets/bloodstrike-banner.png", pos: "center 35%", sub: "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.", kicker: "Evento actual", title:"Blood Strike" },
+    freefire: { img: "assets/ff-banner.webp", pos: "center 25%", sub: "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.", kicker: "Collab actual", title:"Free Fire" },
+    cod: { img: "assets/cod-banner.webp", pos: "center 35%", sub: "Temporada actual (S11 Winter Wasteland / Fallout). Recargás CP y pases por WhatsApp.", kicker: "Temporada actual", title:"Call of Duty: Mobile" },
+    bloodstrike: { img: "assets/bloodstrike-banner.webp", pos: "center 35%", sub: "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.", kicker: "Evento actual", title:"Blood Strike" },
   };
   const b = (window.__VETA_PROMOS && window.__VETA_PROMOS[game.id]) || GAME_BANNERS[game.id] || GAME_BANNERS.mlbb;
   const kicker = document.querySelector("#shop-banner .eyebrow");
@@ -1261,9 +1279,9 @@ function applyPromosToBanner() {
 
 const GAME_COVERS = {
   mlbb: "assets/mlbb-promo.jpg",
-  freefire: "assets/ff-banner.jpg",
-  cod: "assets/cod-banner.jpg",
-  bloodstrike: "assets/bloodstrike-banner.png",
+  freefire: "assets/ff-banner.webp",
+  cod: "assets/cod-banner.webp",
+  bloodstrike: "assets/bloodstrike-banner.webp",
 };
 
 function renderTabs() {
@@ -1482,7 +1500,7 @@ function wireLinks() {
 }
 
 function goPage(page, pushHash = true) {
-  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin']);
+  const allowed = new Set(['home','shop','torneos','equipos','perfil','faq','en-vivo','admin','arena','jugadores','scrims','ranking','comunidad','dashboard','notificaciones','mis-compras','mis-inscripciones','mis-equipos','mis-usuarios','novedades','soporte','reglamento','panel-superadmin','panel-admin','panel-staff','panel-creador']);
   let target = allowed.has(page) ? page : 'home';
   if (target === 'admin' && !isOwnerRole()) target = 'home';
   document.querySelectorAll('[data-page-view]').forEach(p => p.classList.toggle('active', p.dataset.pageView === target));
@@ -1495,6 +1513,7 @@ function goPage(page, pushHash = true) {
   }
   if (target === 'perfil' || target === 'equipos' || target === 'torneos' || target === 'en-vivo') loadEcosystem();
   if (target === 'admin') loadAdminPanel();
+  try { window.dispatchEvent(new CustomEvent('veta:page', { detail: { page: target } })); } catch {}
 }
 function initPages() {
   document.querySelectorAll('.nav-links [data-page]').forEach(a => {
@@ -1504,7 +1523,7 @@ function initPages() {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => { e.preventDefault(); goPage('en-vivo'); });
   });
-  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin' };
+  const map = { inicio:'home', '':'home', tienda:'shop', packs:'shop', pedido:'shop', comprar:'shop', torneos:'torneos', equipos:'equipos', perfil:'perfil', 'mi-cuenta':'perfil', ecosistema:'perfil', faq:'faq', 'en-vivo':'en-vivo', envivo:'en-vivo', live:'en-vivo', admin:'admin', arena:'arena', playoff:'arena', llave:'arena', teams:'equipos', jugadores:'jugadores', players:'jugadores', scrims:'scrims', ranking:'ranking', comunidad:'comunidad', community:'comunidad', rosters:'comunidad', dashboard:'dashboard', notificaciones:'notificaciones', 'mis-compras':'mis-compras', orders:'mis-compras', compras:'mis-compras', 'historial-pagos':'mis-compras', carrito:'mis-compras', 'mis-inscripciones':'mis-inscripciones', 'mis-equipos':'mis-equipos', 'mis-usuarios':'mis-usuarios', novedades:'novedades', soporte:'soporte', ayuda:'soporte', reglamento:'reglamento', 'panel-superadmin':'panel-superadmin', 'panel-admin':'panel-admin', 'panel-staff':'panel-staff', 'panel-creador':'panel-creador' };
   document.querySelectorAll('a[href="#pedido"], a[href="#packs"]').forEach(a => {
     if (a.closest('.nav-links')) return;
     a.addEventListener('click', (e) => {
@@ -2082,21 +2101,28 @@ document.addEventListener("DOMContentLoaded", async () => {
   closeAuthGate();
   try { await loadConfig(); } catch {}
   try { await loadCatalog(); } catch {}
-  try { await initAuth(); } catch (e) { console.warn('initAuth', e); }
-  try { await loadEcosystem(); } catch (e) { console.warn('loadEcosystem', e); }
-  wireEcosystem();
-  renderTabs();
-  renderCatalog();
-  fillForm();
-  initTabs();
-  initOrderForm();
-  initPackPicks();
+  /* La navegación arranca antes de conectar con Supabase: si Supabase tarda, el menú y los links directos funcionan igual */
   wireLinks();
   initNav();
   initPages();
+  try { await initAuth(); } catch (e) { console.warn('initAuth', e); }
+  try { await loadEcosystem(); } catch (e) { console.warn('loadEcosystem', e); }
+  wireEcosystem();
+  /* Fase 2: la tienda y el pedido nuevos están en assets/js/app/. El formulario anterior solo existe en legacy.html. */
+  const legacyShop = !!document.getElementById('order-form');
+  if (legacyShop) {
+    renderTabs();
+    renderCatalog();
+    fillForm();
+    initTabs();
+    initOrderForm();
+    initPackPicks();
+  }
+  /* #admin necesita el rol: se reintenta cuando ya se sabe quién inició sesión */
+  if ((location.hash || '').toLowerCase() === '#admin' && isOwnerRole()) goPage('admin', false);
   closeAuthGate();
   initTilt();
   observeReveal(document);
-  loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
+  if (legacyShop) loadPromos().then(() => { applyPromosToBanner(); }).catch(() => {});
   const yearEl = document.getElementById("year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
 });

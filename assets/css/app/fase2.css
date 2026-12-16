@@ -1,0 +1,91 @@
+/* VetaShop · Fase 2 · ajustes sobre el CSS de la maqueta
+ * - Clases utilitarias que reemplazan los style="" de la maqueta (el CSP no permite estilos inline).
+ * - Botones del header con los IDs que usa script.js (#auth-open, #auth-logout, #user-pill).
+ * - Ventana de ingreso actual (#auth-gate) presentada como el modal de la maqueta.
+ * - Estados de carga, vacío, error y "próximamente".
+ */
+
+/* ---------- utilitarias (equivalentes exactos de los style="" de la maqueta) ---------- */
+.u-block{display:block}
+.u-click{cursor:pointer}
+.u-m0{margin:0}
+.u-mt6{margin-top:6px}.u-mt8{margin-top:8px}.u-mt10{margin-top:10px}.u-mt22{margin-top:22px}
+.u-mb10{margin-bottom:10px}.u-mb12{margin-bottom:12px}
+.u-fs11{font-size:11px}.u-fs115{font-size:11.5px}.u-fs12{font-size:12px}.u-fs135{font-size:13.5px}.u-fs145{font-size:14.5px}
+.u-row{display:flex;align-items:center}
+.u-row8{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.u-row14{display:flex;align-items:center;gap:14px}
+.u-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.u-box50{width:50px;height:50px}
+.u-maxw220{max-width:220px}
+.u-h17{margin:0;font-size:17px}
+.u-card-h{margin:10px 0 4px}
+.u-card-p{margin:0 0 12px;font-size:12.5px}
+.sprite{display:none}
+
+/* ---------- header: mismos tamaños que #loginBtn / #cartBtn de la maqueta ---------- */
+#vetaCartBtn{order:2}#vetaProfileBtn,#auth-open{order:3}#auth-logout{order:4}
+#vetaCartBtn,#vetaProfileBtn,#auth-open,#auth-logout{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;position:relative}
+#vetaProfileBtn,#auth-open{overflow:hidden;border:2px solid var(--line-strong);font-size:18px}
+#vetaProfileBtn:hover,#auth-open:hover{border-color:#a98bff}
+#vetaCartBtn .btn-label,#vetaProfileBtn .btn-label,#auth-logout .btn-label{display:none}
+#vetaCartBtn .cart-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;display:grid;place-items:center;border-radius:99px;font-size:10px;padding:0 4px}
+#vetaCartBtn .ic,#vetaProfileBtn .ic{width:19px;height:19px}
+/* "Ingresar": script.js le pone el texto; se muestra como el ícono de perfil de la maqueta */
+#auth-open{font-size:0;color:transparent}
+#auth-open::before{content:"";width:19px;height:19px;background:var(--text);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4.5 14.5-4.5 16 0'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4.5 14.5-4.5 16 0'/%3E%3C/svg%3E") center/contain no-repeat}
+body:not(.authed) #vetaProfileBtn{display:none}
+#auth-logout{font-size:15px;color:var(--muted)}
+.user-pill{order:1;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.user-pill:empty{display:none}
+#nav-admin{color:#ffd38a}
+@media (max-width:720px){.user-pill{display:none!important}}
+
+/* ---------- inicio ---------- */
+.vhero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media (max-width:1024px){.vhero-cta{justify-content:center}}
+
+/* ---------- tienda ---------- */
+.packs-note{margin:14px 0 0;color:var(--muted);font-size:13px}
+.packs-note a{color:#b9a6ff;text-decoration:underline}
+.verify-msg.err{color:#ff8aa0;font-weight:600}
+.verify-row{flex-wrap:wrap;gap:10px}
+.turnstile-box:empty{display:none}
+.turnstile-box{margin-top:12px}
+#shopRegion[hidden]{display:none}
+
+/* ---------- estados ---------- */
+.v-state{grid-column:1/-1;padding:22px 18px;border:1px dashed var(--line-strong);border-radius:var(--radius-md);color:var(--muted);text-align:center;font-size:13px}
+.v-state.is-error{border-color:rgba(255,138,160,.5);color:#ff8aa0}
+.v-state.is-denied{border-style:solid}
+.v-pending{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#e6defe;background:rgba(157,92,255,.14);border:1px solid var(--line-strong)}
+
+/* ---------- ingreso actual como modal de la maqueta ---------- */
+.legacy-scope .auth-gate.show{position:fixed;inset:0;z-index:90;display:grid;place-items:center;max-width:none;margin:0;padding:16px;background:rgba(5,3,20,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.legacy-scope .auth-gate .auth-card{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:var(--radius-lg)}
+
+/* ---------- secciones actuales dentro del diseño nuevo ---------- */
+.legacy-scope .section{max-width:none}
+.legacy-scope .page-view.active{animation:fadeUp .2s ease}
+
+/* ---------- WhatsApp flotante (función del sitio actual) ---------- */
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:60;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#25d366;box-shadow:0 14px 34px -10px rgba(37,211,102,.55)}
+.wa-float:hover{transform:translateY(-2px)}
+body:has(#page-shop.active) .wa-float{bottom:104px}
+@media (max-width:720px){.wa-float{width:50px;height:50px;right:14px;bottom:84px}body:has(#page-shop.active) .wa-float{bottom:150px}}
+
+/* ---------- footer ---------- */
+.footer a{color:inherit}
+
+/* Selector de juegos deslizable dentro de la tienda */
+.game-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,240px);gap:12px;overflow-x:auto;padding:4px 2px 10px;margin-top:14px;scroll-snap-type:x proximity;min-width:0}
+.game-strip>*{scroll-snap-align:start}
+@media (max-width:640px){
+  .game-strip{grid-auto-columns:104px;gap:8px;margin-top:10px;padding-bottom:6px}
+  .game-strip .game-tile{min-height:0;gap:6px;padding-bottom:8px}
+  .game-strip .game-tile .badge,.game-strip .game-tile small{display:none}
+  .game-strip .game-tile b{font-size:11.5px;line-height:1.2}
+  .game-strip .game-emblem:not(.has-logo){width:48px;height:48px;font-size:24px;margin-top:10px}
+}

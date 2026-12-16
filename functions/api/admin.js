@@ -29,6 +29,12 @@ async function getProfile(env, userId) {
   return r.data[0];
 }
 
+/* Jerarquía fija, igual a public.role_level() de supabase/fix-roles-jerarquia.sql */
+const ROLE_LEVEL = { owner:100, coowner:90, programador:80, admin:70, capitan:40, creador:30, socio:20, public:10 };
+const level = (r) => ROLE_LEVEL[String(r||'').toLowerCase()] || 10;
+/* owner puede todo; el resto solo actúa sobre roles por debajo del suyo */
+const outranks = (actor, r) => String(actor||'').toLowerCase() === 'owner' || level(actor) > level(r);
+
 function allowedByRole(role) {
   return ['admin','owner','coowner','programador'].includes(String(role||'').toLowerCase());
 }
@@ -88,7 +94,12 @@ export async function onRequestPost({ request, env }) {
     const role = clean(data.role, 30).toLowerCase();
     const allowed = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
     if (!id || !allowed.includes(role)) return json({ ok:false, error:'bad_input' }, 400, ch);
-    if (role === 'owner' && !['owner','programador'].includes(String(profile.role||'').toLowerCase())) return json({ ok:false, error:'only_owner_can_assign_owner' }, 403, ch);
+    if (role === 'owner' && String(profile.role||'').toLowerCase() !== 'owner') return json({ ok:false, error:'only_owner_can_assign_owner' }, 403, ch);
+    if (id === user.id && String(profile.role||'').toLowerCase() !== 'owner') return json({ ok:false, error:'cannot_change_own_role' }, 403, ch);
+    if (!outranks(profile.role, role)) return json({ ok:false, error:'role_above_yours' }, 403, ch);
+    const target = await getProfile(env, id);
+    if (!target) return json({ ok:false, error:'user_not_found' }, 404, ch);
+    if (!outranks(profile.role, target.role)) return json({ ok:false, error:'target_above_yours' }, 403, ch);
     const r = await sb(env, `/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, { method:'PATCH', prefer:'return=representation', body:{ role } });
     return json({ ok:r.ok, data:r.data, error:r.ok?undefined:r.data }, r.ok?200:500, ch);
   }
@@ -98,6 +109,7 @@ export async function onRequestPost({ request, env }) {
     const allowed = ['public','socio','creador','capitan','admin','programador','coowner','owner'];
     const fields = ['can_buy','can_create_team','can_manage_tournaments','can_manage_live','can_manage_creators','can_manage_roles','can_manage_bans','can_view_suggestions'];
     if (!allowed.includes(role)) return json({ ok:false, error:'bad_role' }, 400, ch);
+    if (!outranks(profile.role, role)) return json({ ok:false, error:'role_above_yours' }, 403, ch);
     const patch = {};
     for (const f of fields) if (typeof data[f] === 'boolean') patch[f] = data[f];
     if (Number.isFinite(Number(data.rank))) patch.rank = Math.max(1, Math.min(999, Math.round(Number(data.rank))));

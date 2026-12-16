@@ -13,21 +13,21 @@
       "title": "Free Fire",
       "kicker": "Collab actual",
       "sub": "Collab del momento (Ben 10). Recargás diamantes y pases por WhatsApp.",
-      "img": "assets/ff-banner.jpg",
+      "img": "assets/ff-banner.webp",
       "pos": "center 25%"
     },
     "cod": {
       "title": "Call of Duty: Mobile",
       "kicker": "Temporada actual",
       "sub": "Temporada actual (S10 7th Anniversary). Recargás CP y pases por WhatsApp.",
-      "img": "assets/cod-banner.jpg",
+      "img": "assets/cod-banner.webp",
       "pos": "center 35%"
     },
     "bloodstrike": {
       "title": "Blood Strike",
       "kicker": "Evento actual",
       "sub": "Collab/evento del momento (Tokyo Ghoul). Recargás oro y pases por WhatsApp.",
-      "img": "assets/bloodstrike-banner.png",
+      "img": "assets/bloodstrike-banner.webp",
       "pos": "center 35%"
     }
   }
