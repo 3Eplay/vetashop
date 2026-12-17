@@ -89,3 +89,10 @@ body:has(#page-shop.active) .wa-float{bottom:104px}
 /* FAQ: caja de sugerencias debajo de las preguntas */
 .fq-sug{margin-top:18px}
 .fq-sug form{display:grid;gap:8px}
+
+/* Carrusel: posición de la imagen elegida en el panel (arriba, centro o abajo) */
+.cs.has-img{background:linear-gradient(90deg,rgba(6,5,26,.88) 0%,rgba(6,5,26,.35) 70%),var(--img) var(--pos,center 35%)/cover}
+/* Panel: miniatura de cada diapositiva */
+.pn-thumb{width:120px;aspect-ratio:16/6;border-radius:10px;flex:0 0 auto;background:linear-gradient(135deg,#6d28d9,#2563eb) center/cover;border:1px solid rgba(255,255,255,.12)}
+.pn-slide{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pn-slide>div:nth-child(2){flex:1 1 180px;min-width:0}

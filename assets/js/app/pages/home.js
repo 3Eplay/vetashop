@@ -8,6 +8,7 @@ import { gameTile } from '../components/gameTile.js';
 import { packCard } from '../components/packCard.js';
 import { mountCarousel } from '../components/carousel.js';
 import { selectGame } from './shop.js';
+import * as slidesDb from '../services/slides.js';
 
 const openShop = (gameId, pack) => { selectGame(gameId, { pack }); bridge.goPage('shop'); };
 
@@ -16,20 +17,34 @@ function minPack(g) {
   return packs.length ? packs.reduce((a, b) => (b.price < a.price ? b : a)) : null;
 }
 
-export function renderHome() {
+/* Imagen y textos de cada diapositiva. Prioridad: panel de administrador (home_slides) > promos.json > juego.
+ * Una imagen vacía cargada desde el panel deja el fondo de color, como en la maqueta. */
+export function slideFor(g, over = slidesDb.cached()) {
+  const promo = g.catalogId ? cat.promoFor(g.catalogId) : null, o = over[g.id] || null;
+  const image = o && o.image_url != null ? o.image_url : ((promo && promo.img) || g.banner || '');
+  const source = o && o.image_url != null ? (o.image_url ? 'panel' : 'none') : image ? 'promos' : 'none';
+  return { image, source, pos: (o && o.pos) || (promo && promo.pos) || 'center 35%',
+    kicker: (o && o.kicker) || (promo && promo.kicker) || (g.quote ? 'Cotización por WhatsApp' : g.sla),
+    sub: (o && o.sub) || (promo && promo.sub) || g.sub };
+}
+function paintCarousel() {
   /* carrusel: todos los juegos; los del catálogo con su precio real, el resto "Cotizá por WhatsApp" */
   const slides = GAMES.map(g => {
-    const promo = g.catalogId ? cat.promoFor(g.catalogId) : null, min = g.catalogId ? minPack(g) : null;
+    const min = g.catalogId ? minPack(g) : null, sl = slideFor(g);
     return {
-      title: g.name, logo: g.logo, icon: g.icon,
-      image: (promo && promo.img) || g.banner || '',
-      kicker: (promo && promo.kicker) || (g.quote ? 'Cotización por WhatsApp' : g.sla),
-      text: ((promo && promo.sub) || g.sub) + (min ? ' · Packs desde ' + min.priceLabel : g.quote ? ' · Cotizá por WhatsApp' : ''),
+      title: g.name, logo: g.logo, icon: g.icon, image: sl.image, pos: sl.pos, kicker: sl.kicker,
+      text: sl.sub + (min ? ' · Packs desde ' + min.priceLabel : g.quote ? ' · Cotizá por WhatsApp' : ''),
       cta: g.quote ? 'Cotizar ahora' : 'Recargar ahora',
       onClick: () => openShop(g.id)
     };
   });
   mountCarousel($('promo'), slides);
+}
+export async function refreshCarousel() { await slidesDb.load(true); paintCarousel(); }
+
+export function renderHome() {
+  paintCarousel();
+  slidesDb.load().then(paintCarousel).catch(() => {});
 
   $('homeGamesGrid').replaceChildren(...GAMES.map(g => gameTile(g, false, x => openShop(x.id))));
 
