@@ -19,6 +19,7 @@ import * as community from './pages/community.js';
 import * as live from './pages/live.js';
 import * as account from './pages/account.js';
 import * as panels from './pages/panels.js';
+import { startIcons } from './core/icons.js';
 
 /* botones de la maqueta que llevan a otra sección (data-goto) → rutas del sitio */
 const GOTO = { home: 'home', shop: 'shop', orders: 'mis-compras', 'historial-pagos': 'mis-compras', dashboard: 'dashboard', novedades: 'novedades', soporte: 'soporte', reglamento: 'reglamento', arena: 'arena', torneos: 'torneos', teams: 'equipos', players: 'jugadores', scrims: 'scrims', ranking: 'ranking',
@@ -27,12 +28,19 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-goto]'); if (t) { e.preventDefault(); bridge.goPage(GOTO[t.dataset.goto] || 'home'); return; }
   const s = e.target.closest('.es-tabs [data-page]'); if (s) { e.preventDefault(); bridge.goPage(s.dataset.page); return; }
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); bridge.goPage(g.dataset.go); return; }
-  if (e.target.closest('[data-back]')) { e.preventDefault(); bridge.goPage('perfil'); }
+  if (e.target.closest('[data-back]')) { e.preventDefault(); bridge.goPage('perfil'); return; }
+  /* FAQ: pestañas de categoría (Tienda, Pagos, Torneos, Cuenta) */
+  const f = e.target.closest('#fqTabs [data-f]');
+  if (f) {
+    document.querySelectorAll('#fqTabs [data-f]').forEach(b => b.classList.toggle('sel', b === f));
+    document.querySelectorAll('#page-faq [data-fq]').forEach(d => { d.hidden = d.dataset.fq !== f.dataset.f; });
+  }
 });
 $('vetaCartBtn').addEventListener('click', () => bridge.goPage('mis-compras'));
 $('vetaProfileBtn').addEventListener('click', () => bridge.goPage('perfil'));
 $('user-pill').addEventListener('click', () => bridge.goPage('perfil'));
 wireModal();
+startIcons();
 
 /* páginas nuevas: se dibujan al entrar (datos frescos de Supabase) */
 const ES = ['torneos', 'arena', 'equipos', 'jugadores', 'scrims', 'ranking'];
