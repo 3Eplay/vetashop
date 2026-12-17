@@ -7,6 +7,7 @@ const state = {
   search: '',
   method: 'Mercado Pago',
   otherMethod: '',
+  idStepOpen: false,
   verify: { key: '', status: '', nick: '' }, // status: '', 'ok', 'unverified'
   role: 'public',
   authed: false,

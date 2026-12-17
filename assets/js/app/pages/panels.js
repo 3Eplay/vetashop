@@ -1,7 +1,11 @@
 /* Paneles por rol: superadmin, administrador, staff y creador. La base de datos valida cada acción (RLS);
  * acá solo se muestran las herramientas que corresponden al rol. */
 import { $, toast } from '../core/dom.js';
-import { el, btn, busyBtn, sel, inp, confirmBox, loading, errorBox, emptyBox, fmtDT, fmtDate } from '../core/ui.js';
+import { el, btn, busyBtn, sel, inp, field, modal, closeM, confirmBox, loading, errorBox, emptyBox, fmtDT, fmtDate } from '../core/ui.js';
+import { GAMES } from '../services/games.js';
+import * as slides from '../services/slides.js';
+import { pickFile } from '../services/images.js';
+import { slideFor, refreshCarousel } from './home.js';
 import { gameName } from '../services/sb.js';
 import * as acc from '../services/account.js';
 import * as es from '../services/esports.js';
@@ -69,7 +73,7 @@ export async function renderAdmin() {
     const rg = el('div');
     pub.slice(-15).reverse().forEach(r => { const t = ts.find(x => x.id === r.tournament_id); rg.append(row(r.team_name, (t ? t.title : 'Torneo') + ' · ' + (r.players || []).length + ' jugadores', btn('Ver torneo', 'btn-ghost', () => openArena(r.tournament_id)))); });
     if (!pub.length) rg.append(emptyBox('No hay inscripciones.'));
-    body.replaceChildren(section('Torneos', top, list), section('Scrims', scb), section('Inscripciones recientes', rg));
+    body.replaceChildren(section('Carrusel del inicio', carouselEditor()), section('Torneos', top, list), section('Scrims', scb), section('Inscripciones recientes', rg));
   } catch (e) { body.replaceChildren(errorBox(e)); }
 }
 
@@ -101,4 +105,47 @@ export async function renderCreator() {
     const cb = el('div'); cs.forEach(c => cb.append(row(c.name, c.role_text || ''))); if (!cs.length) cb.append(emptyBox('Sin casters oficiales.'));
     body.replaceChildren(section('Novedades', nb), section('Programación del en vivo', eb, go(['en-vivo', 'Editar en En vivo'])), section('Casters', cb, go(['en-vivo', 'Editar en En vivo'])));
   } catch (e) { body.replaceChildren(errorBox(e)); }
+}
+
+/* ---------- Carrusel del inicio: imagen y textos de cada juego ---------- */
+const POS = [['center 15%', 'Arriba'], ['center 35%', 'Centro-arriba'], ['center center', 'Centro'], ['center 70%', 'Abajo']];
+const SRC = { panel: 'Imagen cargada en el panel', promos: 'Imagen por defecto', none: 'Sin imagen: fondo de color' };
+function carouselEditor() {
+  const box = el('div');
+  box.append(el('p', 'muted u-fs12', 'Medida ideal: 1600 × 600 px (PNG, JPG o WebP, hasta 5 MB). La imagen se achica sola antes de subirse.'));
+  const list = el('div'); box.append(list);
+  const paint = async () => {
+    list.replaceChildren(loading());
+    let over;
+    try { over = await slides.list(); }
+    catch (e) { list.replaceChildren(errorBox(e)); return; }
+    list.replaceChildren(...GAMES.map(g => {
+      const sl = slideFor(g, over), r = el('div', 'list-item pn-slide'), th = el('div', 'pn-thumb'), info = el('div'), acts = el('div', 'pn-acts');
+      if (sl.image) { th.style.backgroundImage = 'url("' + new URL(sl.image, location.href).href.replace(/"/g, '%22') + '")'; th.style.backgroundPosition = sl.pos; }
+      info.append(el('b', null, g.name), el('small', null, SRC[sl.source] + ' · ' + sl.kicker));
+      const done = async msg => { toast(msg); await refreshCarousel(); paint(); };
+      acts.append(
+        busyBtn(sl.source === 'panel' ? 'Cambiar imagen' : 'Subir imagen', 'btn-primary', async () => {
+          const f = await pickFile(); if (!f) return;
+          const url = await slides.uploadImage(f);
+          await slides.save({ ...(over[g.id] || { game_id: g.id }), game_id: g.id, image_url: url });
+          await done('Imagen del carrusel actualizada');
+        }),
+        btn('Textos', 'btn-ghost', () => editTexts(g, sl, over[g.id], () => done('Textos del carrusel guardados'))),
+        ...(sl.image ? [busyBtn('Quitar imagen', 'btn-ghost', async () => { await slides.save({ ...(over[g.id] || {}), game_id: g.id, image_url: '' }); await done('Se muestra el fondo de color'); })] : []),
+        ...(over[g.id] ? [btn('Volver a lo original', 'btn-ghost', () => confirmBox('Volver a lo original', 'Se borra lo cargado en el panel para ' + g.name + ' y vuelve a la imagen por defecto o al fondo de color.', 'Volver', async () => { await slides.reset(g.id); await done('Diapositiva restablecida'); }))] : []));
+      r.append(th, info, acts); return r;
+    }));
+  };
+  paint();
+  return box;
+}
+function editTexts(g, sl, row, after) {
+  const kicker = inp('text', sl.kicker, 'Ej. Promo actual', 40), sub = inp('text', sl.sub, 'Ej. Recargás diamantes al mejor precio', 140), pos = sel(POS, sl.pos);
+  const body = el('div'); body.append(field('Etiqueta (arriba del título)', kicker), field('Texto', sub), field('Encuadre de la imagen', pos));
+  modal('Carrusel · ' + g.name, body, [btn('Cancelar', 'btn-ghost', closeM), busyBtn('Guardar', 'btn-primary', async () => {
+    await slides.save({ ...(row || {}), game_id: g.id, kicker: kicker.value.trim() || null, sub: sub.value.trim() || null, pos: pos.value,
+      image_url: row && row.image_url != null ? row.image_url : null });
+    closeM(); after();
+  })]);
 }

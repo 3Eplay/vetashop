@@ -1,4 +1,4 @@
-/* Tienda con el diseño de la maqueta: 1) ID y verificación, 2) pack, 3) cómo pagar.
+/* Tienda con el diseño de la maqueta: 1) pack, 2) cómo pagar, 3) ID y servidor → pagar.
  * Precios, verificación y pedido usan los mismos datos y contratos que el sitio anterior. */
 import { $, h, toast, stateBox } from '../core/dom.js';
 import * as store from '../core/store.js';
@@ -9,7 +9,6 @@ import { recordOrder } from '../services/account.js';
 import { loadBuyer, saveBuyer } from '../services/buyer.js';
 import { GAMES, ID_RULES, gameById, gameByCatalogId } from '../services/games.js';
 import { packCard } from '../components/packCard.js';
-import { gameTile } from '../components/gameTile.js';
 
 const TABS = [['all', 'Todos'], ['Diamantes', '💎 Monedas / Puntos'], ['Pases', '🎟️ Pases'], ['Combos', '📦 Combos']];
 const S = () => store.get();
@@ -96,19 +95,13 @@ function renderSummary() {
   const btn = $('confirmOrderBtn');
   if (S().paying) return;
   btn.disabled = false;
-  btn.textContent = g.quote ? 'PEDIR COTIZACIÓN POR WHATSAPP >'
+  btn.textContent = !S().idStepOpen ? 'COMPRAR PRODUCTO >'
+    : g.quote ? 'PEDIR COTIZACIÓN POR WHATSAPP >'
     : isOnline(payLabel()) ? 'CONTINUAR Y PAGAR CON ' + (/tarjeta/i.test(payLabel()) ? 'TARJETA' : 'MERCADO PAGO') + ' >'
     : 'CONTINUAR POR WHATSAPP >';
 }
 
-function renderGames() {
-  const box = $('shopGameSlider');
-  box.replaceChildren(...GAMES.map(g => gameTile(g, g.id === S().gameId, x => selectGame(x.id))));
-  const on = box.querySelector('.active');
-  if (on) box.scrollLeft = on.offsetLeft - box.offsetLeft;
-}
-
-export function renderShop() { renderGames(); renderHeader(); renderPacks(); renderMethods(); renderSummary(); }
+export function renderShop() { renderHeader(); renderPacks(); renderMethods(); renderSummary(); }
 
 /* ---------- acciones ---------- */
 function choosePack(p) {
@@ -119,9 +112,9 @@ function choosePack(p) {
 export function selectGame(id, opts = {}) {
   const g = gameById(id) || gameByCatalogId(id); if (!g) return;
   const changed = g.id !== S().gameId;
-  store.set({ gameId: g.id, pack: opts.pack || (changed ? null : S().pack), tab: 'all', search: changed ? '' : S().search });
+  store.set({ gameId: g.id, pack: opts.pack || (changed ? null : S().pack), tab: 'all', search: changed ? '' : S().search, idStepOpen: changed ? false : S().idStepOpen });
   if (opts.regionId) store.set({ regionId: opts.regionId });
-  if (changed || opts.force) { $('searchPack').value = S().search; renderFields(); }
+  if (changed || opts.force) { $('searchPack').value = S().search; $('idStep').hidden = !S().idStepOpen; renderFields(); }
   renderShop();
   if (g.catalogId) cat.loadLivePricing(g.catalogId).then(updated => { if (updated && S().gameId === g.id) renderPacks(); });
 }
@@ -206,6 +199,11 @@ async function buy() {
   const g = game(), p = selectedPack();
   if (!p) { toast('Elegí un pack primero.'); $('packsGrid').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (S().method === 'Otros' && !S().otherMethod) { toast('Elegí cómo querés pagar.'); $('paymentSection').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!S().idStepOpen) {
+    store.set({ idStepOpen: true }); $('idStep').hidden = false; renderSummary();
+    $('idStep').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('gfId') && $('gfId').focus({ preventScroll: true }), 350);
+    return;
+  }
   const v = id => (($(id) || {}).value || '').trim();
   const email = v('orderEmail'), name = v('orderName'), dni = v('orderDni'), phone = v('orderPhone'), creatorCode = v('creatorCode').slice(0, 40);
   if (dni && !/^[0-9A-Za-z.\- ]{4,20}$/.test(dni)) { toast('El DNI no es válido.'); $('orderDni').focus(); return; }

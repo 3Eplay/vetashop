@@ -130,7 +130,7 @@ export async function renderOrders() {
   wire();
   const S = store.get(), cart = $('cartNow');
   if (S.pack) { const c = el('div', 'lv-panel'); c.append(el('h3', null, 'En tu carrito'), el('p', null, (S.pack.name || 'Pack') + ' · ' + (S.pack.priceLabel || '')), btn('Ir a pagar', 'btn-primary', () => { bridge.goPage('shop'); setTimeout(() => $('paymentSection') && $('paymentSection').scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); })); cart.replaceChildren(c); }
-  else { const c = el('div', 'lv-panel'); c.append(el('p', 'muted', 'Tu carrito está vacío.'), btn('Ir a la tienda', 'btn-primary', () => bridge.goPage('shop'))); cart.replaceChildren(c); }
+  else { const c = el('div', 'lv-panel'); c.append(el('h3', null, 'En tu carrito'), el('p', 'muted', 'Todavía no elegiste ningún pack.'), btn('Ir a la tienda', 'btn-ghost btn-sm', () => bridge.goPage('shop'))); cart.replaceChildren(c); }
   const body = $('ordersBody'), empty = $('ordersEmpty');
   if (!uid()) { body.replaceChildren(); empty.hidden = false; empty.textContent = 'Iniciá sesión para ver tus compras. Si compraste sin cuenta, tu número de orden está en el WhatsApp o el mail de confirmación.'; return; }
   body.replaceChildren(); empty.hidden = true;
@@ -213,8 +213,15 @@ export async function renderNews() {
     const list = await acc.news();
     box.replaceChildren(...list.map(n => { const c = el('article', 'lv-panel'); c.append(el('h3', null, n.title), el('span', 'badge blue', n.type), el('p', null, n.text), el('small', 'muted', fmtDate(n.created_at)));
       if (creator) c.append(btn('Quitar', 'btn-ghost', () => confirmBox('Quitar novedad', n.title, 'Quitar', async () => { try { await acc.deleteNews(n.id); renderNews(); } catch (e) { toast(e.message); } }))); return c; }));
-    if (!list.length) box.append(emptyBox('No hay novedades por ahora.'));
-  } catch (e) { box.replaceChildren(errorBox(e)); }
+    if (!list.length) box.replaceChildren(...defaultNews());
+  } catch (e) { box.replaceChildren(...defaultNews()); if (creator) box.append(errorBox(e)); }
+}
+/* Novedades fijas de la maqueta: se muestran mientras no haya publicadas */
+const DEFAULT_NEWS = [
+  { type: 'Lanzamiento', title: 'Más juegos en la tienda', text: 'Ya podés pedir recargas a cotizar de Roblox, Fortnite, Genshin Impact y más.' },
+  { type: 'Actualización', title: 'Torneos de la comunidad', text: 'Creá tu propio torneo desde Veta Esports.' }];
+function defaultNews() {
+  return DEFAULT_NEWS.map(n => { const c = el('article', 'lv-panel'); c.append(el('h3', null, n.title), el('span', 'badge blue', n.type), el('p', null, n.text)); return c; });
 }
 export function addNews(after) {
   const type = sel(['Lanzamiento', 'Actualización', 'Oferta', 'Torneo'], 'Actualización'), title = inp('text', '', '', 80), text = ta('', 4, 400);
