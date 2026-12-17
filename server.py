@@ -55,6 +55,10 @@ def json_bytes(obj, status=200):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # Windows a veces registra .js como text/plain y el navegador bloquea los módulos (assets/js/app)
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
+        '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+        '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.html': 'text/html'}
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 

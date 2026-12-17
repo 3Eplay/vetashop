@@ -13,6 +13,7 @@ Landing/tienda estática para recargas (MLBB, Free Fire, COD Mobile, Blood Strik
 ```bash
 cp .env.example .env   # completar valores
 python3 server.py      # http://127.0.0.1:8099
+# En Windows: doble clic en tools\abrir-local.bat (no abrir index.html con doble clic: el navegador bloquea los módulos)
 ```
 
 ## Producción (Cloudflare Pages)

@@ -2094,6 +2094,14 @@ function handlePaymentReturn() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  if (location.protocol === 'file:') {
+    /* Abierto con doble clic: el navegador bloquea los módulos y la configuración. Se avisa cómo abrirlo bien. */
+    const warn = document.createElement('div');
+    warn.setAttribute('role', 'alert');
+    warn.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:14px 16px;border-radius:14px;background:#1b1240;color:#fff;border:1px solid #ffb020;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)';
+    warn.textContent = 'Así el sitio no funciona completo: abierto con doble clic, el navegador bloquea el carrusel, la tienda y varios botones. Abrilo con tools\\abrir-local.bat (o "python server.py") y entrá a http://127.0.0.1:8099';
+    document.body.appendChild(warn);
+  }
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0,0);
   initFromUrl();
